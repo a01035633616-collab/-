@@ -377,7 +377,7 @@ def follow_card(fr, t):
     e = ease_out(lt / 0.35)
     fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(170 * e))))
     y0 = 520 + (1 - e) * 200
-    rrect(fr, (90, y0, 990, y0 + 820), 44, (18, 18, 24, int(245 * e)), GOLD[1] + (int(255 * e),), 5)
+    rrect(fr, (90, y0, 990, y0 + 640), 44, (18, 18, 24, int(245 * e)), GOLD[1] + (int(255 * e),), 5)
     cx, cy = W / 2, y0 + 150
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
     d.ellipse((cx - 98, cy - 98, cx + 98, cy + 98), outline=(255, 120, 60, int(255 * e)), width=8)
@@ -405,9 +405,6 @@ def follow_card(fr, t):
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         ImageDraw.Draw(lay).ellipse((px - 34, py - 34, px + 34, py + 34), fill=(255, 255, 255, 200), outline=(0, 0, 0, 200), width=4)
         fr.alpha_composite(lay)
-    a2 = clamp01((lt - 0.6) / 0.3)
-    badge(fr, "NEXT 대결 · EP.3", cx, y0 + 670, 36, (160, 20, 30), WHITE, a2)
-    paste(fr, text_img("매매 vs 전세, 진짜 승자는?", 56, glow=(255, 190, 80)), cx, y0 + 750, 1 if a2 < 1 else 1 + 0.03 * math.sin(t * 8), a2)
 
 def render(fi):
     random.seed(fi)
@@ -474,7 +471,7 @@ def build_audio():
         b += beat / 2; i += 1
     bgm *= 0.3 / np.abs(bgm).max()
     env = np.convolve(np.abs(voice), np.ones(2205) / 2205, mode="same")
-    bgm *= 1 - 0.5 * np.clip(env / 0.05, 0, 1)
+    bgm *= 1 - 0.65 * np.clip(env / 0.04, 0, 1)
     sfx = np.zeros(N, np.float32)
     tp = np.arange(int(0.3 * SR)) / SR
     punch = (np.sin(2 * np.pi * (60 + 200 * np.exp(-tp * 40)) * tp) * 1.2 + rng.standard_normal(len(tp)) * np.exp(-tp * 30) * 0.8) * np.exp(-tp * 12)
