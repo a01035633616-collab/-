@@ -1,4 +1,5 @@
 // Renders index.html to a 1080x1920 30fps MP4 (Instagram Reels).
+// Run narrate.py first (makes timeline.js + out/narration.wav).
 // Usage: node render.js [--shots 1.5,5,10]   (FONT_DIR=path/to/@fontsource optional, for offline fonts)
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
@@ -37,11 +38,11 @@ const shotsArg = process.argv.indexOf('--shots');
       await page.evaluate(t => seek(t), i / FPS);
       await stage.screenshot({ path: path.join(framesDir, String(i).padStart(4, '0') + '.jpg'), type: 'jpeg', quality: 92 });
     }
-    await page.evaluate(() => seek(1.9));
+    await page.evaluate(() => seek(2.2));
     await stage.screenshot({ path: path.join(out, 'cover.jpg'), type: 'jpeg', quality: 95 });
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(framesDir, '%04d.jpg'),
-      '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-shortest',
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart',
+      '-i', path.join(out, 'narration.wav'), '-shortest',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
       path.join(out, 'reel.mp4')]);
     fs.rmSync(framesDir, { recursive: true });
   }

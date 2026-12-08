@@ -1,2 +1,4 @@
 reel/out/frames/
+reel/out/audio/
+reel/out/narration.wav
 node_modules/
