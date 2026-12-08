@@ -1,4 +1,6 @@
 reel/out/frames/
 reel/out/audio/
 reel/out/narration.wav
+reel/out/bgm.wav
+reel/out/video_only.mp4
 node_modules/
