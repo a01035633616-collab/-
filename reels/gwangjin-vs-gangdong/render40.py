@@ -191,7 +191,7 @@ def drop_blocks(fr, t, t_hit, cx, top_y, txt, col):
 # ---------- HUD ----------
 def hud(fr, t, k):
     rrect(fr, (60, 112, 60 + (W - 120) * (t / TOTAL), 120), 4, GOLD[1] + (255,))
-    badge(fr, "부동산 링 | 매일 밤 10시", 330, 180, 32, (160, 20, 30), WHITE, 1); paste(fr, emoji("🥊", 52), 82, 180, 1, 1); badge(fr, "EP.30", W - 110, 180, 32, (40, 40, 50), WHITE, 1)
+    badge(fr, "부동산 링", 230, 180, 34, (160, 20, 30), WHITE, 1); paste(fr, emoji("🥊", 52), 82, 180, 1, 1); badge(fr, "EP.30", W - 110, 180, 32, (40, 40, 50), WHITE, 1)
     if k >= 1 and t < T_FOLLOW:
         a = clamp01((t - BND[1]) / 0.3)
         av, sv = hp_at(t)
