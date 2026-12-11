@@ -7,39 +7,37 @@ import asyncio, json, os, subprocess, sys
 import edge_tts
 
 VOICE = os.environ.get("VOICE", "ko-KR-SunHiNeural")
-RATE = os.environ.get("RATE", "+38%")
+RATE = os.environ.get("RATE", "+40%")
 PITCH = os.environ.get("PITCH", "+6Hz")
 HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = os.path.join(HERE, "out", "audio")
 
 LINES = [
-    # scene 1 — hook (VS quiz)
-    ("s1a", "스크롤 멈춰!", "스크롤 멈춰! ✋"),
-    ("s1b", "전세 이억짜리 빌라 두 채.", "전세 [[2억]] 빌라 두 채"),
-    ("s1c", "한 곳은 보증보험도 안 돼요. 어디게?", "한 곳은 [[보증보험 ❌]] 어디게?"),
-    # scene 2 — formula
-    ("s2a", "공식 딱 하나!", "공식 딱 하나!"),
-    ("s2b", "공시가격 곱하기 백이십육 퍼센트.", "공시가격 × [[126%]]"),
-    ("s2c", "넘으면 보증보험 거절!", "넘으면 [[보증보험 거절]] 🚫"),
-    # scene 3 — villa A
-    ("s3a", "에이 빌라, 공시가격 일억 이천.", "A빌라 공시가격 [[1억 2천]]"),
-    ("s3b", "한도 일억 오천백이십만 원!", "한도 [[1억 5,120만 원]]"),
-    ("s3c", "전세 이억? 헐, 탈락!", "전세 [[2억]]? 헐, 탈락 ❌"),
-    # scene 4 — villa B
-    ("s4a", "비 빌라, 공시가격 일억 팔천.", "B빌라 공시가격 [[1억 8천]]"),
-    ("s4b", "한도 이억 이천육백팔십만 원. 통과!", "한도 [[2억 2,680만 원]] → 통과 ✅"),
-    # scene 5 — caution
-    ("s5a", "잠깐! 집주인 대출도 더해서 계산!", "잠깐! [[집주인 대출]]도 더해서 계산!"),
-    ("s5b", "등기부등본도 꼭 확인!", "[[등기부등본]]도 꼭 확인 📄"),
+    # scene 1 — hook
+    ("s1a", "잠깐! 전세 구해?", "잠깐! [[전세]] 구해? ✋"),
+    ("s1b", "돈 지키는 꿀팁 네 개! 저장부터!", "돈 지키는 [[꿀팁 4개]], 저장부터 📌"),
+    # scene 2 — tip 1: 126%
+    ("s2a", "첫째! 공시가격 곱하기 백이십육 퍼센트.", "① 공시가격 × [[126%]]"),
+    ("s2b", "전세금이 이거 넘으면 보증보험 거절!", "넘으면 [[보증보험 거절]] 🚫"),
+    ("s2c", "공시가 일억 이천 빌라에 전세 이억? 헐, 탈락!", "공시가 [[1억 2천]]에 전세 [[2억]]? 탈락 ❌"),
+    # scene 3 — tip 2: brokerage fee
+    ("s3a", "둘째! 전세 이억 복비,", "② 전세 [[2억]] 복비"),
+    ("s3b", "최대 육십만 원! 넘게 받으면 불법!", "최대 [[60만 원]]! 넘게 받으면 불법 🙅"),
+    # scene 4 — tip 3: move-in day
+    ("s4a", "셋째! 이사 당일 전입신고랑 확정일자!", "③ 이사 당일 [[전입신고 + 확정일자]]"),
+    ("s4b", "효력은 다음 날 0시부터예요.", "효력은 [[다음 날 0시]]부터 ⏰"),
+    # scene 5 — tip 4: tax
+    ("s5a", "넷째! 전세대출 갚은 돈, 사십 퍼센트 소득공제!", "④ 전세대출 상환액 [[40% 소득공제]]"),
+    ("s5b", "연말정산 때 꼭 챙겨!", "[[연말정산]] 때 꼭 챙기기 💰"),
     # scene 6 — CTA
-    ("s6a", "공시가격 알리미에서 무료 조회!", "[[부동산공시가격알리미]]에서 무료 조회 🔍"),
-    ("s6c", "저장하고 팔로우 꾹!", "📌 저장 + 팔로우 꾹!"),
+    ("s6a", "전세 구하는 친구한테 공유하고,", "전세 구하는 친구한테 [[공유]]하고"),
+    ("s6c", "팔로우하면 매일 하나씩 알려줄게!", "팔로우하면 [[매일 1개]]씩 📌"),
 ]
 GAP = 0.05         # pause between lines in a scene
 SCENE_GAP = 0.12   # extra pause when the scene changes
 LEAD = 0.15        # silence before the first line
 TAIL = 0.7         # hold after the last line
-HOLD = {"s1c": .25, "s2c": .15, "s3c": .35, "s4b": .3, "s5b": .1}  # extra beat after punchlines
+HOLD = {"s1b": .2, "s2c": .3, "s3b": .25, "s4b": .25, "s5b": .25}  # extra beat after punchlines
 
 
 def dur(path):
@@ -81,9 +79,11 @@ async def main():
     cue = {l["id"]: l["start"] for l in lines}
     scene_starts = sorted({l["scene"]: l["start"] for l in reversed(lines)}.values())
     sfx = [(s - 0.12, "whoosh") for s in scene_starts[1:]]
-    sfx += [(0.0, "siren"), (0.05, "boom"), (cue["s1c"], "buzz"), (cue["s2b"], "pop"), (cue["s2c"], "stamp"),
-            (cue["s3a"], "pop"), (cue["s3b"], "cash"), (cue["s3c"] + 1.0, "buzz"), (cue["s3c"] + 1.0, "stamp"),
-            (cue["s4a"], "pop"), (cue["s4b"] + 1.3, "cash"), (cue["s5a"], "boom"), (cue["s5b"], "tick"),
+    sfx += [(0.0, "siren"), (0.05, "boom"), (cue["s1b"] + .5, "stamp"),
+            (cue["s2a"], "pop"), (cue["s2b"], "stamp"), (cue["s2c"] + 2.0, "buzz"), (cue["s2c"] + 2.0, "stamp"),
+            (cue["s3a"], "pop"), (cue["s3b"], "cash"), (cue["s3b"] + 1.4, "stamp"),
+            (cue["s4a"], "pop"), (cue["s4a"] + .9, "tick"), (cue["s4a"] + 1.3, "tick"), (cue["s4b"], "boom"),
+            (cue["s5a"], "pop"), (cue["s5a"] + 1.4, "cash"), (cue["s5b"], "stamp"),
             (cue["s6a"], "pop"), (cue["s6c"], "pop")]
     synth = {
         "pop":    "aevalsrc='0.5*sin(2*PI*(500+3000*t)*t)*exp(-30*t)':d=0.12",

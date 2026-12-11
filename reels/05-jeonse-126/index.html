@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>돈 아끼는 꿀팁 #05 · 전세보증보험 126% 릴스</title>
+<title>돈 아끼는 꿀팁 #05 · 전세 돈 지키는 꿀팁 4개 릴스</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
@@ -96,10 +96,13 @@
   .row{display:flex;align-items:baseline;justify-content:center;gap:26px}
   .row .op{font-size:76px;font-weight:900;color:var(--gold2)}
   .result.ok{background:linear-gradient(180deg,#0f7a3d,#073d1f);border-color:#5dff9a;box-shadow:0 0 60px rgba(93,255,154,.5)}
-  .bigx{position:relative;width:440px;font-size:120px;color:#fff;padding:10px 0;border:14px solid var(--red);border-radius:30px;background:rgba(224,36,43,.55);transform:rotate(-12deg);box-shadow:0 0 80px rgba(224,36,43,.9)}
+  .bigx{display:inline-block;margin-left:20px;padding:4px 26px !important;font-size:80px;color:#fff;padding:10px 0;border:14px solid var(--red);border-radius:30px;background:rgba(224,36,43,.55);transform:rotate(-12deg);box-shadow:0 0 80px rgba(224,36,43,.9)}
   .pass{font-size:130px;color:#5dff9a;text-shadow:0 0 40px rgba(93,255,154,.8),0 8px 0 #000}
   #flash{position:absolute;inset:0;background:#ff1d25;opacity:0;pointer-events:none;mix-blend-mode:screen}
   #sub b{color:#ffd400}
+  .chip{display:inline-block;padding:10px 26px;border-radius:40px;background:rgba(255,255,255,.1);border:3px solid var(--gold2);font-weight:900;font-size:40px}
+  #s1list{gap:14px;flex-wrap:wrap}
+  #s2r{gap:16px}
   #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font:14px sans-serif;color:#777}
 </style>
 </head>
@@ -109,61 +112,59 @@
   <div id="brand">REALTY VAULT <b>돈 아끼는 꿀팁 #05</b></div>
   <div id="flash"></div>
 
-  <!-- S1 HOOK: VS quiz -->
+  <!-- S1 HOOK -->
   <div class="scene" id="s1">
-    <div class="el hd brush" id="s1a">🚨 스크롤 멈춰! 🚨</div>
-    <div class="vs">
-      <div class="el villa" id="vA"><div class="tag">A빌라</div><div class="ico">🏚️</div><div class="s">전세</div><div class="hd gold" style="font-size:120px">2억</div><div class="q hd">?</div></div>
-      <div class="el vsmark hd" id="vsm">VS</div>
-      <div class="el villa" id="vB"><div class="tag">B빌라</div><div class="ico">🏠</div><div class="s">전세</div><div class="hd gold" style="font-size:120px">2억</div><div class="q hd">?</div></div>
-    </div>
-    <div class="el hd m shadow" id="s1c">한 곳은 <span class="red">보증보험 ❌</span><br>어디게? 🤔</div>
+    <div class="el hd brush" id="s1a">🚨 잠깐! 🚨</div>
+    <div class="el hd m shadow" id="s1m">전세 구하는 사람</div>
+    <div class="el hd xl gold" id="s1x">꿀팁 4개</div>
+    <div class="el row" id="s1list"><span class="chip">보증보험</span><span class="chip">복비</span><span class="chip">전입신고</span><span class="chip">연말정산</span></div>
+    <div class="el stamp" id="s1s">📌 저장부터!</div>
   </div>
 
-  <!-- S2 FORMULA -->
-  <div class="scene" id="s2">
-    <div class="el pill" id="s2a">정답 공식 딱 하나 ☝️</div>
-    <div class="el card" id="s2b"><div class="s">공시가격</div><div class="eq"><span class="op">×</span><span class="hd gold" style="font-size:230px">126%</span></div></div>
-    <div class="el stamp" id="s2c">넘으면 보증보험 거절 🚫</div>
-    <div class="el xs" id="s2d">빌라(연립·다세대) · HUG 전세보증 기준</div>
+  <!-- S2 TIP 1 -->
+  <div class="scene" id="s2" style="gap:16px">
+    <div class="el pill" id="s2p">꿀팁 ① 보증보험 되는 집?</div>
+    <div class="el card" id="s2f" style="padding:24px 40px"><div class="s">공시가격</div><div class="eq"><span class="op">×</span><span class="hd gold" style="font-size:150px">126%</span></div></div>
+    <div class="el stamp" id="s2s">넘으면 보증보험 거절 🚫</div>
+    <div class="el row" id="s2r"><span class="s" style="white-space:nowrap">공시가 1억 2천 → 한도</span><span class="hd gold" style="font-size:72px;white-space:nowrap">1억 5,120만</span></div>
+    <div class="el row" id="s2r2"><span class="s">내 전세금</span><span class="hd" style="font-size:100px;color:#ff5a5f">2억</span><span class="bigx hd" id="s2x">탈락</span></div>
+    <div class="el xs" id="s2n">빌라·HUG 기준 · 집주인 대출도 합산</div>
   </div>
 
-  <!-- S3 VILLA A -->
+  <!-- S3 TIP 2 -->
   <div class="scene" id="s3">
-    <div class="el pill" id="s3a">🏚️ A빌라</div>
-    <div class="el row" id="s3r1"><span class="s">공시가격</span><span class="hd gold" style="font-size:120px">1억 2천</span></div>
-    <div class="el row" id="s3r2"><span class="op">× 126% =</span></div>
-    <div class="el result" id="s3d"><div class="lbl">보증 한도</div><div class="hd gold" style="font-size:150px" id="cntA">1억 5,120만</div></div>
-    <div class="el row" id="s3r3"><span class="s">내 전세금</span><span class="hd" style="font-size:120px;color:#ff5a5f">2억</span></div>
-    <div class="el bigx hd" id="s3x">탈락</div>
+    <div class="el pill" id="s3p">꿀팁 ② 복비(중개보수)</div>
+    <div class="el hd m shadow" id="s3m">전세 2억 복비 상한</div>
+    <div class="el result" id="s3d"><div class="lbl">최대</div><div class="hd gold" style="font-size:210px" id="cnt">60만 원</div></div>
+    <div class="el xs" id="s3n">요율 0.3% · 부가세 별도 · 협의 가능</div>
+    <div class="el stamp" id="s3s">넘게 받으면 불법 🙅</div>
   </div>
 
-  <!-- S4 VILLA B -->
+  <!-- S4 TIP 3 -->
   <div class="scene" id="s4">
-    <div class="el pill" id="s4a">🏠 B빌라</div>
-    <div class="el row" id="s4r1"><span class="s">공시가격</span><span class="hd gold" style="font-size:120px">1억 8천</span></div>
-    <div class="el row" id="s4r2"><span class="op">× 126% =</span></div>
-    <div class="el result ok" id="s4d"><div class="lbl">보증 한도</div><div class="hd gold" style="font-size:150px" id="cntB">2억 2,680만</div></div>
-    <div class="el row" id="s4r3"><span class="s">내 전세금</span><span class="hd" style="font-size:120px;color:#5dff9a">2억</span></div>
-    <div class="el pass hd" id="s4p">통과 ✅</div>
+    <div class="el pill" id="s4p">꿀팁 ③ 이사 당일</div>
+    <div class="checks">
+      <div class="el chk" id="c1"><div class="ic">✓</div><div class="t">전입신고<small>정부24 앱 또는 주민센터</small></div></div>
+      <div class="el chk" id="c2"><div class="ic">✓</div><div class="t">확정일자<small>전입신고할 때 같이 신청</small></div></div>
+    </div>
+    <div class="el result" id="s4d"><div class="lbl">효력 발생</div><div class="hd gold" style="font-size:130px">다음 날 0시 ⏰</div></div>
+    <div class="el xs" id="s4n">그래서 '잔금일 집주인 추가 대출 금지' 특약 넣기</div>
   </div>
 
-  <!-- S5 CAUTION -->
+  <!-- S5 TIP 4 -->
   <div class="scene" id="s5">
-    <div class="el hd m shadow" id="s5a">⚠️ 잠깐! 이것까지</div>
-    <div class="el card" id="s5f"><div class="s" style="line-height:1.5">전세금 <span class="gold hd" style="font-size:80px">+</span> 집주인 대출<br><span class="gold hd" style="font-size:80px">≤</span> 공시가격 × 126%</div></div>
-    <div class="warn">
-      <div class="el w" id="w1">등기부등본 꼭 확인 📄<small>근저당·압류·신탁 있는지 계약 전·잔금 전 2번</small></div>
-      <div class="el w" id="w2">보증보험 = 100% 안전 ❌<small>가입돼도 다른 위험은 따로 체크</small></div>
-    </div>
+    <div class="el pill" id="s5p">꿀팁 ④ 연말정산</div>
+    <div class="el hd m shadow" id="s5m">전세대출 갚은 돈</div>
+    <div class="el hd xl gold" id="s5x">40%</div>
+    <div class="el stamp" id="s5s">소득공제 💰</div>
+    <div class="el xs" id="s5n">연 400만 원 공제 한도(청약저축 공제와 합산)<br>무주택 세대주 · 국민주택규모 등 조건 있음</div>
   </div>
 
   <!-- S6 CTA -->
   <div class="scene" id="s6">
-    <div class="el hd m shadow" id="s6a">공시가격 조회는 무료</div>
-    <div class="el card" id="s6b"><div class="s"><span class="gold hd" style="font-size:88px">부동산공시가격<br>알리미</span><br>주소만 치면 끝 🔍</div></div>
-    <div class="el hd brush" id="s6c" style="font-size:64px">📌 저장 + 팔로우 꾹!</div>
-    <div class="el xs" id="s6d">매일 1분, 내 보증금 지키는 법 💸</div>
+    <div class="el hd m shadow" id="s6a">전세 구하는 친구한테</div>
+    <div class="el hd brush" id="s6b" style="font-size:80px">공유 + 저장 📌</div>
+    <div class="el card" id="s6c"><div class="s">팔로우하면<br><span class="gold hd" style="font-size:96px">매일 1개씩</span><br>돈 지키는 꿀팁 💸</div></div>
   </div>
   <div id="sub"><span id="subt"></span></div>
 </div>
@@ -204,26 +205,25 @@ order.forEach((sc, k) => {
 });
 add($('bar'), [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], 0, DURATION, 'linear');
 
-// S1 hook: siren flash + zoom-in shake
+// S1 hook: siren flash + zoom-in
 add($('flash'), [{opacity:.55},{opacity:0},{opacity:.4},{opacity:0}], 0, .9, 'linear', 'none');
 add($('s1'), [{scale:'1.25'},{scale:'1'}], 0, .5, 'cubic-bezier(.2,.9,.25,1)', 'none');
-fx('s1a','brush',0,.25); shake('s1a',.3);
-fx('vA','left',C('s1b'),.35); fx('vB','pop',C('s1b')+.2,.35); fx('vsm','slam',C('s1b')+.45,.3); shake('vsm',C('s1b')+.75);
-fx('s1c','up',C('s1c')); pulse('vA',C('s1c')+1.2); pulse('vB',C('s1c')+1.5);
+fx('s1a','brush',0,.25); shake('s1a',.3); fx('s1m','up',.5);
+fx('s1x','slam',C('s1b'),.35); shake('s1x',C('s1b')+.35); fx('s1list','up',C('s1b')+.6); fx('s1s','stamp',C('s1b')+1.5,.35);
 // S2
-fx('s2a','pop',C('s2a')); fx('s2b','slam',C('s2b'),.35); shake('s2b',C('s2b')+.4); fx('s2c','stamp',C('s2c'),.35); fx('s2d','up',C('s2c')+.3);
+fx('s2p','pop',C('s2a')-.05); fx('s2f','slam',C('s2a')+.3,.35); fx('s2s','stamp',C('s2b'),.35);
+fx('s2r','left',C('s2c')); fx('s2r2','left',C('s2c')+1.1); fx('s2x','stamp',C('s2c')+2.0,.35); shake('s2',C('s2c')+2.2);
+add($('flash'), [{opacity:.45},{opacity:0}], C('s2c')+2.0, .35, 'linear', 'none'); fx('s2n','up',C('s2c')+2.3);
 // S3
-fx('s3a','pop',C('s3a')-.05); fx('s3r1','left',C('s3a')+.4); fx('s3r2','left',C('s3b')-.2); fx('s3d','pop',C('s3b'));
-fx('s3r3','left',C('s3c')); fx('s3x','stamp',C('s3c')+1.0,.35); shake('s3', C('s3c')+1.2);
-add($('flash'), [{opacity:.45},{opacity:0}], C('s3c')+1.0, .35, 'linear', 'none');
+fx('s3p','pop',C('s3a')-.05); fx('s3m','up',C('s3a')+.2); fx('s3d','pop',C('s3b')); pulse('s3d',C('s3b')+.6);
+fx('s3n','up',C('s3b')+.5); fx('s3s','stamp',C('s3b')+1.4,.35);
 // S4
-fx('s4a','pop',C('s4a')-.05); fx('s4r1','left',C('s4a')+.4); fx('s4r2','left',C('s4b')-.2); fx('s4d','pop',C('s4b'));
-fx('s4r3','left',C('s4b')+.8); fx('s4p','slam',C('s4b')+1.3,.35);
+fx('s4p','pop',C('s4a')-.05); fx('c1','left',C('s4a')+.9); fx('c2','left',C('s4a')+1.3); fx('s4d','slam',C('s4b'),.35); fx('s4n','up',C('s4b')+.8);
 // S5
-fx('s5a','slam',C('s5a'),.35); shake('s5a',C('s5a')+.35); fx('s5f','up',C('s5a')+.6); fx('w1','left',C('s5b')); fx('w2','left',C('s5b')+.6);
+fx('s5p','pop',C('s5a')-.05); fx('s5m','up',C('s5a')+.3); fx('s5x','slam',C('s5a')+1.4,.35); shake('s5x',C('s5a')+1.75);
+fx('s5s','stamp',C('s5b'),.35); fx('s5n','up',C('s5b')+.3);
 // S6
-fx('s6a','slam',C('s6a'),.35); fx('s6b','up',C('s6a')+.4); fx('s6c','brush',C('s6c')-.1,.3); fx('s6d','up',C('s6c')+.3);
-pulse('s6c', C('s6c')+.5, 'rotate(-3deg)');
+fx('s6a','slam',C('s6a'),.35); fx('s6b','brush',C('s6a')+.6,.3); fx('s6c','up',C('s6c'),.4); pulse('s6b', C('s6c')+.6, 'rotate(-3deg)');
 
 const subt = $('subt');
 let curSub = null;
