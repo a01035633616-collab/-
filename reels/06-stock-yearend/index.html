@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>돈 아끼는 꿀팁 #06 · 연말 주식 계좌 꿀팁 4개 릴스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+  :root{
+    --gold1:#fff3c4; --gold2:#f5c04a; --gold3:#b7791f;
+    --red:#e0242b; --ink:#0b0d12; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;color:#fff}
+
+  /* 1080x1920 stage, scaled to fit the window in preview */
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;flex:none;
+    background:
+      radial-gradient(900px 700px at 80% 10%, rgba(245,192,74,.22), transparent 60%),
+      radial-gradient(800px 800px at 10% 95%, rgba(224,36,43,.18), transparent 60%),
+      linear-gradient(180deg,#14161d 0%,#07080c 100%);
+    transform-origin:center center}
+  #stage::before{content:"";position:absolute;inset:0;opacity:.07;
+    background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);
+    background-size:90px 90px}
+
+  .gold{background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 45%,var(--gold3) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 0 rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(245,192,74,.35))}
+  .hd{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:-1px;line-height:1.12}
+  .shadow{text-shadow:0 6px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.6)}
+
+  /* persistent header (kept inside Reels safe zone) */
+  #brand{position:absolute;top:230px;left:0;right:0;text-align:center;font-weight:700;font-size:34px;letter-spacing:8px;color:#e9d9a8}
+  #brand b{display:inline-block;margin-left:14px;padding:6px 18px;border-radius:40px;background:var(--red);color:#fff;letter-spacing:1px;font-size:30px}
+  #bar{position:absolute;top:0;left:0;height:12px;width:100%;transform-origin:left;background:linear-gradient(90deg,var(--gold3),var(--gold2),var(--gold1))}
+
+  .scene{position:absolute;left:0;right:0;top:320px;bottom:560px;opacity:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 70px;gap:24px}
+  .el{will-change:transform,opacity}
+
+  .brush{display:inline-block;padding:14px 50px;font-size:84px;color:#fff;
+    background:linear-gradient(100deg,transparent 0 2%,var(--red) 4% 96%,transparent 98%);
+    transform:rotate(-3deg);border-radius:12px}
+  .big{font-size:190px}
+  .xl{font-size:250px}
+  .m{font-size:96px}
+  .s{font-size:60px;font-weight:900}
+  .xs{font-size:44px;font-weight:700;color:#d8d8e0}
+  .strikewrap{position:relative;display:inline-block}
+  .strike{position:absolute;left:-10px;right:-10px;top:52%;height:16px;background:var(--red);transform-origin:left;border-radius:8px;box-shadow:0 0 18px rgba(224,36,43,.8)}
+
+  .card{width:100%;border-radius:36px;padding:40px 44px;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+    border:3px solid rgba(245,192,74,.55);box-shadow:0 20px 60px rgba(0,0,0,.5), inset 0 0 40px rgba(245,192,74,.08)}
+  .pill{display:inline-block;padding:12px 36px;border-radius:60px;font-weight:900;font-size:50px;color:#1a1206;
+    background:linear-gradient(180deg,var(--gold1),var(--gold2))}
+  .stamp{display:inline-block;padding:18px 40px;border:8px solid var(--red);border-radius:22px;color:#fff;
+    font-size:68px;font-weight:900;background:rgba(224,36,43,.18);transform:rotate(-6deg)}
+
+  .eq{display:flex;align-items:baseline;justify-content:center;gap:22px;font-weight:900}
+  .eq .op{color:var(--gold2);font-size:80px}
+  .result{border-radius:36px;padding:26px 60px;background:linear-gradient(180deg,#a3121a,#5e0a0f);
+    border:4px solid #ff5a5f;box-shadow:0 0 60px rgba(224,36,43,.7)}
+  .result .lbl{font-size:46px;font-weight:900;color:#ffd7a0}
+
+  .checks{display:flex;flex-direction:column;gap:16px;width:100%;text-align:left}
+  .chk{display:flex;gap:24px;align-items:center;padding:16px 28px;border-radius:26px;
+    background:rgba(255,255,255,.06);border:2px solid rgba(245,192,74,.35)}
+  .chk .ic{flex:none;font-family:'Black Han Sans',sans-serif;width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:48px;font-weight:900;color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2))}
+  .chk .t{font-size:44px;font-weight:900;line-height:1.25}
+  .chk .t small{display:block;font-size:32px;font-weight:700;color:#cfcfd8}
+  .chk.hot{border-color:var(--red);background:rgba(224,36,43,.14)}
+  .chk.hot .ic{background:var(--red);color:#fff}
+
+  .warn{display:flex;flex-direction:column;gap:24px;width:100%;text-align:left}
+  .warn .w{font-size:50px;font-weight:900;padding:26px 34px;border-left:12px solid var(--gold2);background:rgba(255,255,255,.06);border-radius:0 24px 24px 0;line-height:1.3}
+  .warn .w small{display:block;font-size:36px;font-weight:700;color:#cfcfd8}
+
+  .money{position:absolute;font-size:110px;top:-160px;opacity:0}
+  #sub{position:absolute;left:60px;right:60px;top:1395px;display:flex;justify-content:center;pointer-events:none}
+  #sub span{display:inline-block;max-width:100%;padding:14px 34px;border-radius:22px;background:rgba(0,0,0,.72);
+    border:3px solid rgba(245,192,74,.6);font-weight:900;font-size:54px;line-height:1.25;color:#fff;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #sub span:empty{display:none}
+  .red{color:#ff4b52}
+  .vs{display:flex;align-items:center;justify-content:center;gap:10px;width:100%}
+  .villa{position:relative;width:400px;padding:30px 10px 40px;border-radius:36px;background:rgba(255,255,255,.07);border:4px solid rgba(245,192,74,.6);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .villa .tag{display:inline-block;padding:8px 30px;border-radius:40px;background:var(--red);font-weight:900;font-size:48px}
+  .villa .ico{font-size:130px;line-height:1.25}
+  .villa .q{position:absolute;right:-6px;top:-30px;width:100px;height:100px;border-radius:50%;background:#ffd400;color:#111;font-size:76px;display:flex;align-items:center;justify-content:center;transform:rotate(12deg);box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .vsmark{font-size:110px;color:#ffd400;text-shadow:0 0 30px rgba(255,212,0,.8),0 8px 0 #000}
+  .row{display:flex;align-items:baseline;justify-content:center;gap:26px}
+  .row .op{font-size:76px;font-weight:900;color:var(--gold2)}
+  .result.ok{background:linear-gradient(180deg,#0f7a3d,#073d1f);border-color:#5dff9a;box-shadow:0 0 60px rgba(93,255,154,.5)}
+  .bigx{display:inline-block;margin-left:20px;padding:4px 26px !important;font-size:80px;color:#fff;padding:10px 0;border:14px solid var(--red);border-radius:30px;background:rgba(224,36,43,.55);transform:rotate(-12deg);box-shadow:0 0 80px rgba(224,36,43,.9)}
+  .pass{font-size:130px;color:#5dff9a;text-shadow:0 0 40px rgba(93,255,154,.8),0 8px 0 #000}
+  #flash{position:absolute;inset:0;background:#ff1d25;opacity:0;pointer-events:none;mix-blend-mode:screen}
+  #sub b{color:#ffd400}
+  .chip{display:inline-block;padding:10px 26px;border-radius:40px;background:rgba(255,255,255,.1);border:3px solid var(--gold2);font-weight:900;font-size:40px}
+  #s1list{gap:14px;flex-wrap:wrap}
+  #s2r{gap:16px}
+  #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font:14px sans-serif;color:#777}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bar"></div>
+  <div id="brand">REALTY VAULT <b>돈 아끼는 꿀팁 #06</b></div>
+  <div id="flash"></div>
+
+  <!-- S1 HOOK -->
+  <div class="scene" id="s1">
+    <div class="el hd brush" id="s1a">🚨 잠깐! 🚨</div>
+    <div class="el hd m shadow" id="s1m">주식 하는 사람 📈</div>
+    <div class="el hd s" id="s1d" style="font-size:70px">12월 31일 지나면</div>
+    <div class="el hd xl gold" id="s1x">148만 원</div>
+    <div class="el stamp" id="s1s">증발 😱</div>
+    <div class="el xs" id="s1n">최대 금액 · 조건 있음</div>
+  </div>
+
+  <!-- S2 TIP 1 -->
+  <div class="scene" id="s2" style="gap:18px">
+    <div class="el pill" id="s2p">꿀팁 ① 연금저축 + IRP</div>
+    <div class="el card" id="s2f" style="padding:26px 40px"><div class="s" style="line-height:1.5">연금저축 600만 + IRP 300만<br>= <span class="gold hd" style="font-size:100px">900만 원</span> 넣으면</div></div>
+    <div class="el result ok" id="s2d"><div class="lbl">세금 최대 환급</div><div class="hd gold" style="font-size:150px">148만 원</div></div>
+    <div class="el xs" id="s2n">총급여 5,500만↓ 16.5% · 초과 13.2%(118만)</div>
+    <div class="el stamp" id="s2s">⏰ 12/31 입금분까지!</div>
+  </div>
+
+  <!-- S3 TIP 2 -->
+  <div class="scene" id="s3">
+    <div class="el pill" id="s3p">꿀팁 ② 해외주식 양도세</div>
+    <div class="el hd m shadow" id="s3m">1년 수익 250만 원까지</div>
+    <div class="el hd xl gold" id="s3x">세금 0원</div>
+    <div class="el stamp" id="s3s">초과분은 22% 💸</div>
+    <div class="el xs" id="s3n">1년간 판 종목 손익 합산 · 1인당 기본공제</div>
+  </div>
+
+  <!-- S4 TIP 3 -->
+  <div class="scene" id="s4">
+    <div class="el pill" id="s4p">꿀팁 ③ 물린 종목 정리</div>
+    <div class="el card" id="s4f" style="padding:22px 30px"><div class="s" style="line-height:1.5;font-size:54px">
+      수익 <span style="color:#5dff9a">+500만</span> · 손실 <span style="color:#ff5a5f">−300만</span><br>
+      과세 대상 <span class="gold hd" style="font-size:80px">200만</span> <span style="white-space:nowrap">≤ 공제 250만</span></div></div>
+    <div class="vs" id="s4vs">
+      <div class="el villa" id="vA" style="width:420px"><div class="tag">안 팔면</div><div class="hd" style="font-size:96px;color:#ff5a5f;margin-top:14px">55만 원</div><div class="xs">(500−250)×22%</div></div>
+      <div class="el villa" id="vB" style="width:420px;border-color:#5dff9a"><div class="tag" style="background:#0f7a3d">팔고 퉁치면</div><div class="hd gold" style="font-size:120px;margin-top:4px">0원</div></div>
+    </div>
+    <div class="el xs" id="s4n">미국주식: 현지 12/30 매도분까지 (결제일 기준)</div>
+  </div>
+
+  <!-- S5 TIP 4 -->
+  <div class="scene" id="s5">
+    <div class="el pill" id="s5p">꿀팁 ④ ISA 계좌</div>
+    <div class="el hd m shadow" id="s5m">수익</div>
+    <div class="el hd xl gold" id="s5x">200만 원</div>
+    <div class="el stamp" id="s5s">까지 비과세 🙌</div>
+    <div class="el s" id="s5b" style="font-size:64px">서민형은 <span class="gold hd" style="font-size:96px">400만 원</span></div>
+    <div class="el xs" id="s5n">초과분 9.9% 분리과세 · 3년 유지 조건</div>
+  </div>
+
+  <!-- S6 CTA -->
+  <div class="scene" id="s6">
+    <div class="el hd m shadow" id="s6a">주식 하는 친구한테</div>
+    <div class="el hd brush" id="s6b" style="font-size:80px">공유 + 저장 📌</div>
+    <div class="el card" id="s6c"><div class="s">팔로우하면<br><span class="gold hd" style="font-size:96px">매일 1개씩</span><br>돈 되는 꿀팁 💸</div></div>
+    <div class="el xs" id="s6n">※ 2026년 기준 · 투자 권유 아님</div>
+  </div>
+  <div id="sub"><span id="subt"></span></div>
+</div>
+<audio id="vo" src="out/narration.wav" preload="auto"></audio>
+<div id="hint">클릭하면 소리와 함께 처음부터 재생 · 스페이스: 일시정지</div>
+
+<script src="timeline.js"></script>
+<script>
+// All timing comes from timeline.js (generated by narrate.py) so visuals land on the voice.
+const TL = window.TL, DURATION = TL.duration;
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => L[id].start, E = id => L[id].end;
+const $ = id => document.getElementById(id);
+const anims = [];
+const add = (el, kf, at, dur, easing='cubic-bezier(.2,.9,.25,1.25)', fill='both') => {
+  const a = el.animate(kf, {delay: Math.max(0, at)*1000, duration: dur*1000, easing, fill});
+  a.pause(); anims.push(a); return a;
+};
+const FX = {
+  up:    [{opacity:0, transform:'translateY(80px)'}, {opacity:1, transform:'translateY(0)'}],
+  pop:   [{opacity:0, transform:'scale(.3)'}, {opacity:1, transform:'scale(1.08)', offset:.7}, {opacity:1, transform:'scale(1)'}],
+  slam:  [{opacity:0, transform:'scale(2.6)'}, {opacity:1, transform:'scale(.95)', offset:.75}, {opacity:1, transform:'scale(1)'}],
+  stamp: [{opacity:0, transform:'scale(3) rotate(-20deg)'}, {opacity:1, transform:'scale(.95) rotate(-6deg)', offset:.7}, {opacity:1, transform:'scale(1) rotate(-6deg)'}],
+  left:  [{opacity:0, transform:'translateX(-140px)'}, {opacity:1, transform:'translateX(0)'}],
+  brush: [{opacity:0, transform:'rotate(-3deg) scaleX(0)'}, {opacity:1, transform:'rotate(-3deg) scaleX(1)'}],
+};
+const fx = (id, type, at, dur=.4) => add($(id), FX[type], at, dur);
+const shake = (id, at) => add($(id), [0,1,2,3,4,5,6].map(k=>({translate: k===6?'0 0':`${(k%2?1:-1)*14}px ${(k%3-1)*8}px`})), at, .35, 'linear', 'none');
+const pulse = (id, at, base='') => add($(id), [{transform:base+' scale(1)'},{transform:base+' scale(1.07)'},{transform:base+' scale(1)'}], at, .5, 'ease-in-out', 'none');
+
+// scenes: each starts at its first narration line and ends where the next begins
+const order = ['s1','s2','s3','s4','s5','s6'];
+const sceneIn = order.map(sc => Math.max(0, TL.lines.find(l => l.scene === sc).start - .12));
+order.forEach((sc, k) => {
+  const i = k ? sceneIn[k] : 0, o = order[k+1] ? sceneIn[k+1] : DURATION + 1;
+  add($(sc), [{opacity:0},{opacity:1}], i, .18, 'linear', 'both');
+  add($(sc), [{opacity:1, filter:'blur(0)'},{opacity:0, filter:'blur(12px)'}], o-.18, .18, 'linear', 'forwards');
+});
+add($('bar'), [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], 0, DURATION, 'linear');
+
+// S1 hook: siren flash + zoom-in
+add($('flash'), [{opacity:.55},{opacity:0},{opacity:.4},{opacity:0}], 0, .9, 'linear', 'none');
+add($('s1'), [{scale:'1.25'},{scale:'1'}], 0, .5, 'cubic-bezier(.2,.9,.25,1)', 'none');
+fx('s1a','brush',0,.25); shake('s1a',.3); fx('s1m','up',.5);
+fx('s1d','up',C('s1b')); fx('s1x','slam',C('s1b')+1.3,.35); shake('s1x',C('s1b')+1.65);
+fx('s1s','stamp',C('s1b')+2.2,.35); fx('s1n','up',C('s1b')+2.4);
+add($('flash'), [{opacity:.4},{opacity:0}], C('s1b')+2.2, .3, 'linear', 'none');
+// S2
+fx('s2p','pop',C('s2a')-.05); fx('s2f','up',C('s2a')+.3); fx('s2d','pop',C('s2b')); pulse('s2d',C('s2b')+.8);
+fx('s2n','up',C('s2b')+1.2); fx('s2s','stamp',C('s2c'),.35); shake('s2s',C('s2c')+.4);
+// S3
+fx('s3p','pop',C('s3a')-.05); fx('s3m','up',C('s3a')+.3); fx('s3x','slam',C('s3a')+1.6,.35); shake('s3x',C('s3a')+1.95);
+fx('s3s','stamp',C('s3b'),.35); fx('s3n','up',C('s3b')+.4);
+// S4
+fx('s4p','pop',C('s4a')-.05); fx('s4f','up',C('s4a')+.6); fx('vA','left',C('s4b')); fx('vB','pop',C('s4b')+1.0,.35); shake('vB',C('s4b')+1.35);
+fx('s4n','up',C('s4b')+1.3);
+// S5
+fx('s5p','pop',C('s5a')-.05); fx('s5m','up',C('s5a')+.4); fx('s5x','slam',C('s5a')+1.0,.35); fx('s5s','stamp',C('s5a')+1.8,.35);
+fx('s5b','up',C('s5b')); fx('s5n','up',C('s5b')+.4);
+// S6
+fx('s6a','slam',C('s6a'),.35); fx('s6b','brush',C('s6a')+.6,.3); fx('s6c','up',C('s6c'),.4); fx('s6n','up',C('s6c')+.3);
+pulse('s6b', C('s6c')+.6, 'rotate(-3deg)');
+
+const subt = $('subt');
+let curSub = null;
+function seek(t){
+  for (const a of anims) a.currentTime = t*1000;
+  // subtitle: current line (held through short pauses)
+  let line = null;
+  for (const l of TL.lines) if (t >= l.start - .05 && t < l.end + .35) line = l;
+  if (line !== curSub) { curSub = line; subt.innerHTML = line ? line.sub.replace(/\[\[(.+?)\]\]/g,'<b>$1</b>') : ''; }
+  if (line) { const q = Math.min(1, (t - line.start + .05)/.12); subt.style.transform = `scale(${.85 + .15*q})`; subt.style.opacity = q; }
+}
+window.seek = seek; window.DURATION = DURATION;
+
+function fit(){ const s = Math.min(innerWidth/1080, innerHeight/1920); $('stage').style.transform = `scale(${s})`; }
+if (location.search.includes('render')) {
+  $('hint').remove(); seek(0);
+} else {
+  // preview: the narration audio is the clock (click to start with sound)
+  fit(); addEventListener('resize', fit);
+  const vo = $('vo'); let t0 = performance.now(), useAudio = false;
+  const loop = now => {
+    const t = useAudio ? vo.currentTime : ((now - t0)/1000) % DURATION;
+    seek(Math.min(t, DURATION)); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  vo.addEventListener('ended', () => { vo.currentTime = 0; vo.play(); });
+  addEventListener('click', () => { vo.currentTime = 0; vo.play().then(() => useAudio = true).catch(() => { t0 = performance.now(); }); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && useAudio) vo.paused ? vo.play() : vo.pause(); });
+}
+</script>
+</body>
+</html>
