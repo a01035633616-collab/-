@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>썸네일 템플릿 (강한 버전, 예시: #06)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700;900&display=swap">
+<style>
+  /* Bold thumbnail template: bright yellow, huge outlined number, red circle + arrow.
+     Key content stays inside y 240–1680 so the 3:4 profile-grid crop keeps it. */
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000}
+  #thumb{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:'Noto Sans KR',sans-serif;
+    background:radial-gradient(circle at 50% 50%, #fff7b0 0%, #ffd400 38%, #ffb000 100%)}
+  #thumb::before{content:"";position:absolute;inset:-60%;opacity:.35;
+    background:repeating-conic-gradient(from 0deg at 50% 50%, #ffffff 0deg 6deg, transparent 6deg 18deg)}
+  .hd{font-family:'Black Han Sans',sans-serif;letter-spacing:-3px;line-height:1}
+  .c{position:absolute;left:0;right:0;text-align:center}
+  /* red banner across the top of the safe area */
+  .banner{top:250px;height:150px;background:#e3001b;transform:rotate(-3deg) scaleX(1.1);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 14px 0 #000}
+  .banner span{color:#fff;font-size:92px}
+  .l1{top:470px;font-size:150px;color:#111;-webkit-text-stroke:0;text-shadow:6px 6px 0 #fff}
+  .num{top:720px;font-size:330px;white-space:nowrap;color:#e3001b;-webkit-text-stroke:14px #000;paint-order:stroke fill;
+    text-shadow:16px 16px 0 #000}
+  .num small{font-size:180px;margin-left:6px}
+  .l2{top:1160px;font-size:230px;color:#000;text-shadow:8px 8px 0 #fff}
+  .stamp{position:absolute;top:1430px;left:90px;padding:18px 44px;border:12px solid #e3001b;border-radius:24px;background:#fff;
+    color:#e3001b;font-size:96px;transform:rotate(-8deg);box-shadow:10px 10px 0 #000}
+  .emoji{position:absolute;filter:drop-shadow(10px 10px 0 rgba(0,0,0,.85))}
+  .cond{top:1660px;font-size:38px;font-weight:900;color:#000;opacity:.85}
+  svg{position:absolute;overflow:visible}
+</style>
+</head>
+<body>
+<div id="thumb">
+  <div class="c banner"><span class="hd">🚨 주식 하는 사람 필독 🚨</span></div>
+  <div class="c hd l1">12월 31일 지나면</div>
+  <div class="c hd num">148만<small>원</small></div>
+  <!-- hand-drawn red circle around the number -->
+  <svg style="left:0;top:640px" width="1080" height="520" viewBox="0 0 1080 520">
+    <ellipse cx="540" cy="260" rx="510" ry="215" fill="none" stroke="#e3001b" stroke-width="18" transform="rotate(-4 540 260)" stroke-dasharray="2900 300"/>
+  </svg>
+  <div class="c hd l2">증발?!</div>
+  <!-- red arrow pointing at the number -->
+  <svg style="left:30px;top:1020px" width="260" height="220" viewBox="0 0 260 220">
+    <path d="M20 200 C 60 120, 120 70, 200 40" fill="none" stroke="#000" stroke-width="40" stroke-linecap="round"/>
+    <path d="M20 200 C 60 120, 120 70, 200 40" fill="none" stroke="#e3001b" stroke-width="26" stroke-linecap="round"/>
+    <polygon points="245,20 170,10 205,80" fill="#e3001b" stroke="#000" stroke-width="8" stroke-linejoin="round"/>
+  </svg>
+  <div class="emoji" style="top:1290px;right:50px;font-size:250px;transform:rotate(8deg)">😱</div>
+  <div class="stamp hd">모르면 손해</div>
+  <div class="c cond">※ 최대 금액 · 총급여 5,500만 원 이하 · 조건 있음</div>
+</div>
+</body>
+</html>
