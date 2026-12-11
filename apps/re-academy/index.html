@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>부동산 실무 60일</title>
+<meta name="claude:search" content="부동산 비전공자를 위한 60일 실무 취업 교육 앱. 매일 수업 카드, 실무용어 사전과 암기 카드, 자동 채점 테스트와 오답노트, 사업수지·NOI·Cap Rate·IRR·DSCR 계산기, 학습 통계와 포트폴리오 관리를 제공한다. 네이비와 화이트의 금융 앱 스타일 모바일 화면이다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0a1020);--bg2:light-dark(#f3f5f9,#111a30);--card:light-dark(#ffffff,#131d36);
+--ink:light-dark(#0e1a33,#e9edf7);--mut:light-dark(#5a6680,#9ba7c4);--line:light-dark(#e2e7f0,#25304f);
+--navy:#0f2350;--navy2:#1b3570;--acc:light-dark(#2457e6,#6f9bff);--accbg:light-dark(#eaf0ff,#1b2a55);
+--ok:light-dark(#0c8a5b,#3fd19a);--okbg:light-dark(#e5f6ee,#10332a);--bad:light-dark(#d23c41,#ff7a7e);--badbg:light-dark(#fdecec,#3a1719);
+--hl:light-dark(#fff3c4,#4a3d0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;word-break:keep-all}
+a{color:var(--acc)}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3,h4{line-height:1.25;margin:0}
+h2{font-size:22px;font-weight:750}
+h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}
+header.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));padding-top:max(10px,env(safe-area-inset-top))}
+header.top b{font-size:17px;font-weight:750;flex:1}
+header.top .sync{font-size:13px;opacity:.75}
+.back{background:none;border:0;color:#fff;font-size:15px;min-height:40px;padding:0 6px 0 0}
+main{max-width:760px;margin:0 auto;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;font-size:13px;color:var(--mut);text-decoration:none;min-height:56px}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a.on{color:var(--acc);font-weight:700}
+.hero{background:var(--navy);color:#fff;margin:0 -16px;padding:18px 16px 22px}
+.hero .lbl{font-size:14px;opacity:.8}
+.hero h1{font-size:clamp(26px,7vw,38px);font-weight:800;margin:4px 0 6px;line-height:1.15}
+.hero .sub{opacity:.85;font-size:15px}
+.grid60{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:16px 0 10px}
+.grid60 a{aspect-ratio:1;border-radius:5px;background:#2a4283;display:flex;align-items:center;justify-content:center;font-size:11px;color:#c9d4f2;text-decoration:none}
+.grid60 a.done{background:#fff;color:var(--navy);font-weight:700}
+.grid60 a.cur{background:#5b8cff;color:#fff;font-weight:800;outline:2px solid #fff}
+.grid60 a.plan{outline:2px dashed #9db6ff}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;opacity:.85}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font-weight:700;text-decoration:none;font-size:16px}
+.hero .btn{background:#fff;color:var(--navy)}
+.ghost{background:var(--bg2);color:var(--ink);border:1px solid var(--line);min-height:44px;padding:0 14px;border-radius:10px;font-size:15px}
+.ghost.on{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:16px 0}
+.stat{background:var(--bg2);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mut)}
+@media(max-width:420px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+section.blk{margin:22px 0}
+section.blk>h3{margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.list{display:grid;gap:8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-decoration:none;color:inherit;min-height:52px}
+.item .grow{flex:1}
+.item small,.mut{color:var(--mut);font-size:14px}
+.pill{display:inline-block;font-size:13px;padding:2px 8px;border-radius:999px;background:var(--bg2);color:var(--mut);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.acc{background:var(--accbg);color:var(--acc)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips button{flex:none}
+.bar{height:8px;border-radius:99px;background:var(--bg2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.hero .bar{background:#2a4283}.hero .bar i{background:#fff}
+details.part{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+details.part>summary{list-style:none;cursor:pointer;padding:14px;display:flex;align-items:center;gap:10px;min-height:56px}
+details.part>summary::-webkit-details-marker{display:none}
+details.part>summary .pn{font-size:12px;font-weight:800;color:var(--acc);background:var(--accbg);border-radius:6px;padding:2px 6px;white-space:nowrap}
+details.part>summary b{flex:1;font-size:16px}
+details.part>summary:after{content:"";width:9px;height:9px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .2s}
+details.part[open]>summary:after{transform:rotate(225deg)}
+details.part>.in{padding:0 14px 16px}
+details.sm{border-top:1px solid var(--line);padding:8px 0}
+details.sm summary{cursor:pointer;font-weight:600;min-height:36px;display:flex;align-items:center}
+.kp{display:grid;gap:8px;margin:8px 0}
+.kp div{background:var(--bg2);border-radius:10px;padding:10px 12px}
+.kp b{display:block}
+mark,.y{background:var(--hl);color:inherit;border-radius:3px;padding:0 2px}
+.term{border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;background:var(--card)}
+.term h4{font-size:18px}
+.term .ko{color:var(--mut);font-size:14px}
+.tf{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:15px;margin-top:8px}
+.tf dt{color:var(--mut)}.tf dd{margin:0}
+.fx{font-variant-numeric:tabular-nums;background:var(--accbg);border-radius:6px;padding:1px 6px}
+.lv{display:inline-flex;gap:3px;vertical-align:middle}.lv i{width:8px;height:8px;border-radius:50%;background:var(--line)}.lv i.f{background:var(--acc)}
+.fld{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.fld i{font-style:normal;opacity:.8}
+input[type=number],input[type=text],input[type=time],input[type=search],textarea,select{width:100%;font-size:16px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+textarea{min-height:110px;resize:vertical;line-height:1.55}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.out{margin:12px 0;display:grid;gap:6px}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:10px;background:var(--bg2);font-variant-numeric:tabular-nums}
+.kv b{font-weight:750}
+.kv.hi{background:var(--navy);color:#fff}
+.note{font-size:14px;color:var(--mut);border-left:3px solid var(--line);padding-left:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{padding:7px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td.neg{background:var(--badbg);color:var(--bad)}td.pos{background:var(--okbg);color:var(--ok)}td.base{outline:2px solid var(--acc);outline-offset:-2px}
+.cols2{display:flex;gap:2px;height:170px;position:relative;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.cols2 span{flex:1;position:relative}
+.cols2 i{position:absolute;left:0;right:0;background:var(--acc);min-height:1px}
+.cols2 i.n{background:var(--bad)}
+.hbar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.hbar .t{height:14px;border-radius:4px;background:var(--acc)}
+.hbar .t.c{background:var(--mut)}.hbar .t.p{background:var(--ok)}.hbar .t.b{background:var(--bad)}
+.hbar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.flow{display:grid;gap:6px}
+.flow .nd{background:var(--bg2);border-radius:10px;padding:9px 12px}
+.flow .nd b{display:block}
+.flow .ar{font-size:13px;color:var(--acc);padding-left:16px}
+.steps{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.steps span{background:var(--bg2);border-radius:8px;padding:5px 9px}
+.steps em{color:var(--mut);font-style:normal}
+.stack{display:grid;gap:3px}
+.stack div{border-radius:6px;padding:8px 12px;color:#fff;display:flex;justify-content:space-between;font-size:14px}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0;background:var(--card)}
+.q.ok{border-color:var(--ok)}.q.bad{border-color:var(--bad)}
+.qh{display:flex;gap:8px;align-items:center;font-size:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:10px;border:1px solid var(--line);margin:6px 0;cursor:pointer;min-height:44px}
+.opt input{margin-top:4px;width:18px;height:18px;flex:none}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.ex{background:var(--bg2);border-radius:10px;padding:10px;margin-top:8px;font-size:15px}
+.score{display:flex;align-items:baseline;gap:8px;background:var(--navy);color:#fff;border-radius:14px;padding:14px 16px;margin:10px 0}
+.score b{font-size:40px;font-weight:800;line-height:1}
+.ai{background:var(--bg2);border-radius:12px;padding:12px 14px;font-size:15.5px}
+.ai h3,.ai h4{margin:14px 0 6px;font-size:17px}
+.ai ul{padding-left:1.2em;margin:.3em 0}
+.chk{display:flex;gap:10px;align-items:center;padding:8px 0;min-height:44px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--acc)}
+.msg{padding:10px 12px;border-radius:12px;margin:8px 0;max-width:92%;white-space:pre-wrap}
+.msg.u{background:var(--acc);color:#fff;margin-left:auto}
+.msg.a{background:var(--bg2)}
+.banner{display:flex;gap:10px;align-items:center;background:var(--accbg);border-radius:12px;padding:10px 12px;margin:10px 0;color:var(--ink);text-decoration:none}
+.banner b{color:var(--acc)}
+.card-fl{min-height:210px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:var(--navy);color:#fff;border-radius:18px;padding:22px;cursor:pointer}
+.card-fl h2{font-size:32px}
+.empty{color:var(--mut);text-align:center;padding:24px 8px}
+.sticky-sub{position:sticky;top:56px;z-index:10;background:var(--bg);padding:8px 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><button class="back" id="back" hidden aria-label="뒤로">← 뒤로</button><b id="ttl">부동산 실무 60일</b><span class="sync" id="sync">불러오는 중</span></header>
+<main id="view"><p class="empty">앱을 불러오는 중입니다…</p></main>
+<nav class="tabs" id="tabs">
+<a href="#home" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>홈</a>
+<a href="#curriculum" data-tab="curriculum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>커리큘럼</a>
+<a href="#terms" data-tab="terms"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>용어</a>
+<a href="#calc" data-tab="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M8 6h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/></svg>계산기</a>
+<a href="#more" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>통계·더보기</a>
+</nav>
+<script src="days.js"></script>
+<script src="terms.js"></script>
+<script>
+{
+/* ---------- 기본 유틸 ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const START=new Date(2026,11,11);
+const dayDate=n=>new Date(2026,11,10+n);
+const md=d=>(d.getMonth()+1)+'/'+d.getDate()+'('+'일월화수목금토'[d.getDay()]+')';
+const mid=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const planDay=()=>Math.floor((mid()-START)/864e5)+1;
+const dleft=d=>Math.round((d-mid())/864e5);
+const EXAM=new Date(2027,2,7),MOVE=new Date(2027,3,1);
+const fmt=(x,d=1)=>Number.isFinite(x)?x.toLocaleString('ko-KR',{maximumFractionDigits:d}):'—';
+const eok=x=>fmt(x,2)+'억';
+const pct=x=>fmt(x*100,2)+'%';
+const bae=x=>fmt(x,2)+'배';
+const won=x=>fmt(x,0)+'원';
+const hm=s=>{s=Math.round(s/60);return s<60?s+'분':Math.floor(s/60)+'시간 '+(s%60)+'분'};
+const hash=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))|0;return 'q'+(h>>>0).toString(36)};
+function rngOf(seed){let a=seed>>>0||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuf=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ---------- 데이터 ---------- */
+const SECTIONS=window.SECTIONS,DAYS=window.DAYS;
+const secOf=n=>SECTIONS.find(s=>n>=s.a&&n<=s.b);
+const TERMS=window.TERMS_RAW.map(r=>({d:r[0],k:r[1],f:r[2],ko:r[3],def:r[4],easy:r[5],use:r[6],fx:r[7],ex:r[8],rel:r[9].split(',').filter(Boolean),iv:r[10],cat:secOf(r[0]).c}));
+const TK=Object.fromEntries(TERMS.map(t=>[t.k,t]));
+const CATS=[...new Set(TERMS.map(t=>t.cat))];
+const CHECKS=['이전 수업 복습','핵심 이론 읽기','실제 사례 확인','숫자 예시 따라 계산','시뮬레이터 조작','자료 조사 1건','면접 답변 작성'];
+const FB=['너무 쉬움','적당함','분량이 많음','설명이 어려움','실무 사례 부족','계산 문제 부족','더 심화된 내용 필요'];
+const JOBS={1:'모든 직무 공통 — 면접 첫 질문(업계 구조·회사별 역할)의 기본',2:'시행사 사업개발·컨설팅·빌딩매매 — 사업지 검토의 첫 단계',3:'시행사·개발PM·신탁사 — 인허가와 일정 관리',4:'증권사 PF·신탁사·캐피탈 — 금융구조와 신용보강 검토',5:'시행사 사업성 검토·PF 심사·컨설팅 — 사업수지 작성',6:'자산운용사·리츠 AM·투자분석 — 재무모델 해석',7:'자산운용사·리츠·빌딩매매 — 투자 검토 보고서',8:'AM·PM·리츠 AMC — 운용·임대·보고 실무',9:'포트폴리오 — 서류와 면접에서 분석 능력 증명',10:'지원 전략 — 서류·면접 준비'};
+
+/* ---------- 저장 ---------- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function defState(){return{v:1,updated:0,days:{1:{done:true,doneAt:null,score:100,correct:10,total:10,checks:CHECKS.map(()=>true),fb:['적당함'],time:0,init:true}},terms:{AM:{c:1,w:0},PM:{c:1,w:0},FM:{c:1,w:0}},wrong:[],qs:{},time:{},active:[],notes:{},iv:{},favDays:[],favTerms:[],reviews:[],calc:{},pf:{},goals:{},ext:[],notif:{t1:'12:30',t2:'22:00',custom:[],undone:true,wrong:true},excel:{},rev:{}}}
+let S=Object.assign(defState(),LS.get('rea-s',{}));
+let T=LS.get('rea-t',{});
+let AI=LS.get('rea-ai',{});
+let db=null,uid=null,dbReady=false,dl=null,sampleFn=null;
+const dirty=new Set();let wTimer=null;const chains={};
+const setSync=t=>{$('#sync').textContent=t};
+function save(){S.updated=Date.now();LS.set('rea-s',S);dirty.add('core');flush()}
+let soonT=null;function saveSoon(){clearTimeout(soonT);soonT=setTimeout(save,700)}
+function saveT(k){if(!T[k])return;T[k].at=Date.now();LS.set('rea-t',T);dirty.add('t_'+k);flush()}
+function saveAI(k){LS.set('rea-ai',AI);dirty.add('ai_'+k);flush()}
+function flush(){if(!dbReady)return;clearTimeout(wTimer);wTimer=setTimeout(()=>{for(const id of [...dirty]){dirty.delete(id);writeDoc(id)}},1200)}
+function bodyOf(id){if(id==='core')return{j:JSON.stringify(S),at:S.updated};if(id.startsWith('t_'))return T[id.slice(2)]?{j:JSON.stringify(T[id.slice(2)]),at:T[id.slice(2)].at||0}:null;const a=AI[id.slice(3)];return a?{j:JSON.stringify(a),at:a.at||0}:null}
+function writeDoc(id){const b=bodyOf(id);if(!b)return;chains[id]=(chains[id]||Promise.resolve()).then(()=>db.doc('data/users/'+uid+'/'+id).set(b)).catch(e=>{if(e&&e.code==='quota_exceeded')setSync('클라우드 저장공간 부족 — 데이터 화면에서 내보내기');else if(e&&e.code==='unavailable')setTimeout(()=>{dirty.add(id);flush()},3000+Math.random()*2000)})}
+function merge(docs){
+  const seen=new Set();
+  for(const d of docs){const id=d.id;seen.add(id);let v;try{v=JSON.parse(d.data().j)}catch(e){continue}const at=d.data().at||0;
+    if(id==='core'){if((v.updated||0)>(S.updated||0))S=Object.assign(defState(),v);else if(S.updated)dirty.add('core')}
+    else if(id.startsWith('t_')){const k=id.slice(2);if(!T[k]||(T[k].at||0)<at)T[k]=v;else if((T[k].at||0)>at)dirty.add(id)}
+    else if(id.startsWith('ai_')){const k=id.slice(3);if(!AI[k]||(AI[k].at||0)<at)AI[k]=v;else if((AI[k].at||0)>at)dirty.add(id)}}
+  if(!seen.has('core')&&S.updated)dirty.add('core');
+  for(const k in T)if(!seen.has('t_'+k))dirty.add('t_'+k);
+  for(const k in AI)if(!seen.has('ai_'+k))dirty.add('ai_'+k);
+  LS.set('rea-s',S);LS.set('rea-t',T);LS.set('rea-ai',AI)}
+async function initCaps(){
+  const use=n=>{try{return window.claude?.use?.(n)??Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
+  use('sample').then(s=>{sampleFn=s;if(s)rerenderAI()}).catch(()=>{});
+  use('downloads').then(d=>{dl=d}).catch(()=>{});
+  try{db=await use('db');const u=await use('user');uid=u?await u.id():null}catch(e){db=null}
+  if(!db||!uid){setSync('이 기기에 저장');return}
+  setSync('동기화 중…');
+  const timer=setTimeout(()=>setSync('클라우드 응답 지연 · 기기에 저장 중'),10000);
+  let unsub=null,doneOnce=false;
+  try{unsub=db.collection('data/users/'+uid).onSnapshot(snap=>{if(snap.metadata.fromCache||doneOnce)return;doneOnce=true;clearTimeout(timer);setTimeout(()=>unsub&&unsub(),0);merge(snap.docs);dbReady=true;setSync('클라우드 저장됨');flush();const ae=document.activeElement;if(!(ae&&/INPUT|TEXTAREA/.test(ae.tagName)))route()},e=>{clearTimeout(timer);setSync('이 기기에 저장')})}catch(e){clearTimeout(timer);setSync('이 기기에 저장')}
+}
+
+/* ---------- 진도 ---------- */
+const dS=n=>S.days[n]||(S.days[n]={done:false,checks:CHECKS.map(()=>false),fb:[],time:0});
+const curDay=()=>{for(let n=1;n<=60;n++)if(!(S.days[n]&&S.days[n].done))return n;return 60};
+const doneCount=()=>Object.values(S.days).filter(d=>d.done).length;
+const lastDone=()=>{let m=0;for(let n=1;n<=60;n++)if(S.days[n]&&S.days[n].done)m=n;return m};
+function markActive(){const t=today();if(!S.active.includes(t))S.active.push(t)}
+function streak(){const set=new Set(S.active);let d=mid();if(!set.has(ymd(d)))d.setDate(d.getDate()-1);let c=0;while(set.has(ymd(d))){c++;d.setDate(d.getDate()-1)}return c}
+function lvl(t){const m=S.terms[t.k];if(!m||m.c+m.w===0)return 0;const a=m.c/(m.c+m.w);if(m.c>=3&&a>=.8)return 3;if(a>=.6)return 2;return 1}
+const lvHTML=l=>`<span class="lv" title="숙련도 ${l}/3">${[1,2,3].map(i=>`<i class="${i<=l?'f':''}"></i>`).join('')}</span>`;
+function termsForDay(n){if(n<=48)return TERMS.filter(t=>t.d===n);const pool=TERMS.filter(t=>t.d<n);return pool.map(t=>[t,weight(t)]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0])}
+function weight(t){const m=S.terms[t.k]||{c:0,w:0};return Math.max(.2,1+2*m.w-.5*Math.min(m.c,4)+(m.c+m.w===0?.8:0))}
+function wpick(r,arr,k){const out=[],a=arr.slice();while(out.length<k&&a.length){const ws=a.map(weight),sum=ws.reduce((x,y)=>x+y,0);let x=r()*sum,i=0;while(x>ws[i]&&i<a.length-1){x-=ws[i];i++}out.push(a.splice(i,1)[0])}return out}
+function adapt(n){const fb=[];for(let k=n-1;k>=Math.max(1,n-2);k--)if(S.days[k]&&S.days[k].fb)fb.push(...S.days[k].fb);const s=new Set(fb);return{fb:[...s],calc:s.has('계산 문제 부족'),deep:s.has('더 심화된 내용 필요')||s.has('너무 쉬움'),easy:s.has('설명이 어려움'),light:s.has('분량이 많음'),cases:s.has('실무 사례 부족')}}
+
+/* ---------- 계산 문제 템플릿 ---------- */
+const CT={
+ bcr:r=>{const l=pick(r,[500,800,1000,1200,1500]),c=pick(r,[50,60,70]);return{q:`대지면적 ${fmt(l)}㎡에 건축면적 ${fmt(l*c/100)}㎡인 건물을 지었다. 건폐율(%)은?`,a:c,u:'%',ex:`건폐율 = 건축면적 ÷ 대지면적 = ${fmt(l*c/100)} ÷ ${fmt(l)} = ${c}%`,tk:'BCR'}},
+ far:r=>{const l=pick(r,[500,800,1000,1200]),f=pick(r,[200,250,300,400]);return{q:`대지면적 ${fmt(l)}㎡, 지상층 연면적 ${fmt(l*f/100)}㎡. 용적률(%)은?`,a:f,u:'%',ex:`용적률 = 지상 연면적 ÷ 대지면적 = ${fmt(l*f/100)} ÷ ${fmt(l)} = ${f}%`,tk:'FAR'}},
+ gfa:r=>{const l=pick(r,[800,1000,1500,2000]),f=pick(r,[200,250,300]);return{q:`대지 ${fmt(l)}㎡, 적용 용적률 ${f}%일 때 최대 지상 연면적(㎡)은?`,a:l*f/100,u:'㎡',ex:`${fmt(l)} × ${f}% = ${fmt(l*f/100)}㎡`,tk:'GFA'}},
+ units:r=>{const s=pick(r,[84,100,110]),u=pick(r,[60,80,120]);return{q:`분양 가능한 공급면적 합계가 ${fmt(s*u)}㎡, 세대당 공급면적이 ${s}㎡이다. 분양 가능 세대수는?`,a:u,u:'세대',ex:`${fmt(s*u)} ÷ ${s} = ${u}세대`,tk:'Sales Revenue'}},
+ revenue:r=>{const u=pick(r,[150,200,300]),p=pick(r,[5,6,7.5]);return{q:`${u}세대를 세대당 ${p}억 원에 분양한다. 총분양매출(억 원)은?`,a:u*p,u:'억',ex:`${u} × ${p}억 = ${fmt(u*p)}억`,tk:'Sales Revenue'}},
+ profit:r=>{const v=pick(r,[1000,1200,1500]),c=Math.round(v*pick(r,[.8,.85,.9]));return{q:`총매출 ${fmt(v)}억, 총사업비 ${fmt(c)}억. 매출 대비 사업이익률(%)은?`,a:+((v-c)/v*100).toFixed(2),u:'%',ex:`(${fmt(v)} − ${fmt(c)}) ÷ ${fmt(v)} = ${fmt((v-c)/v*100,2)}%`,tk:'Profit Margin'}},
+ poc:r=>{const c=pick(r,[800,1000,1250]),p=pick(r,[100,150,200]);return{q:`총사업비 ${fmt(c)}억, 사업이익 ${p}억. 사업비 대비 수익률(%)은?`,a:+(p/c*100).toFixed(2),u:'%',ex:`${p} ÷ ${fmt(c)} = ${fmt(p/c*100,2)}%`,tk:'Profit on Cost'}},
+ bepRate:r=>{const v=pick(r,[1000,1200,1500]),c=Math.round(v*pick(r,[.8,.85,.9]));return{q:`총분양매출 ${fmt(v)}억, 총사업비 ${fmt(c)}억. 손익분기 분양률(%)은?`,a:+(c/v*100).toFixed(2),u:'%',ex:`손익분기 분양률 = 총사업비 ÷ 총매출 = ${fmt(c)} ÷ ${fmt(v)} = ${fmt(c/v*100,2)}%`,tk:'Break-even Point'}},
+ bepPrice:r=>{const u=pick(r,[100,200,250]),c=pick(r,[500,1000,1250]);return{q:`분양 세대 ${u}세대, 총사업비 ${fmt(c)}억(상가 없음). 손익분기 세대당 분양가(억 원)는?`,a:+(c/u).toFixed(2),u:'억',ex:`${fmt(c)} ÷ ${u} = ${fmt(c/u,2)}억`,tk:'Break-even Point'}},
+ landMax:r=>{const v=pick(r,[1000,1200,1500]),t=pick(r,[10,12,15]),o=pick(r,[600,700,800]);const a=v*(1-t/100)-o;return{q:`예상 총매출 ${fmt(v)}억, 목표 이익률 ${t}%, 토지비를 뺀 나머지 사업비 ${o}억. 최대 토지 매입 가능가격(억 원)은?`,a:a,u:'억',ex:`${fmt(v)} × (1 − ${t}%) − ${o} = ${fmt(a)}억 (토지잔여법)`,tk:'Residual Land Value'}},
+ interest:r=>{const l=pick(r,[300,500,800]),i=pick(r,[5,6,7,8]),m=pick(r,[12,18,24]);const a=l*i/100*m/12;return{q:`대출 ${l}억, 연 ${i}%, ${m}개월 동안 전액 인출 상태로 이자만 낸다. 총 이자(억 원)는?`,a:a,u:'억',ex:`${l} × ${i}% × ${m}/12 = ${fmt(a,2)}억`,tk:'Financing Cost'}},
+ ltc:r=>{const c=pick(r,[800,1000,1200]),l=Math.round(c*pick(r,[.6,.7,.75,.8]));return{q:`총사업비 ${fmt(c)}억, PF 대출 ${fmt(l)}억. LTC(%)는?`,a:+(l/c*100).toFixed(2),u:'%',ex:`LTC = 대출 ÷ 총사업비 = ${fmt(l)} ÷ ${fmt(c)} = ${fmt(l/c*100,2)}%`,tk:'LTC'}},
+ fee:r=>{const l=pick(r,[500,700,800]),f=pick(r,[1.5,2,3]);return{q:`PF 대출 ${l}억에 금융주선 수수료 ${f}%. 수수료(억 원)는?`,a:l*f/100,u:'억',ex:`${l} × ${f}% = ${fmt(l*f/100,2)}억`,tk:'Arrangement Fee'}},
+ pv:r=>{const f=pick(r,[110,121,133.1]),i=10,n=f===110?1:f===121?2:3;return{q:`${n}년 뒤 ${f}억을 받는다. 할인율 ${i}%일 때 현재가치(억 원)는?`,a:100,u:'억',ex:`PV = ${f} ÷ (1.1)^${n} = 100억`,tk:'Present Value'}},
+ fv:r=>{const p=pick(r,[100,200]),i=pick(r,[5,6,8]);const a=p*(1+i/100)**2;return{q:`${p}억을 연 ${i}% 복리로 2년 운용하면 미래가치(억 원)는?`,a:a,u:'억',ex:`${p} × (1+${i}%)² = ${fmt(a,2)}억`,tk:'Time Value of Money'}},
+ npv1:r=>{const c1=pick(r,[10,20]),c2=pick(r,[110,120]),i=pick(r,[8,10]);const a=c1/(1+i/100)+c2/(1+i/100)**2-100;return{q:`초기투자 100억, 1년 후 ${c1}억, 2년 후 ${c2}억 유입. 할인율 ${i}%의 NPV(억 원)는?`,a:a,u:'억',ex:`${c1}/1.${pad(i)} + ${c2}/1.${pad(i)}² − 100 = ${fmt(a,2)}억`,tk:'NPV'}},
+ em:r=>{const iv=pick(r,[50,100,200]),m=pick(r,[1.3,1.5,1.8]);return{q:`${iv}억을 투자해 보유기간 동안 총 ${fmt(iv*m)}억을 회수했다. Equity Multiple(배)은?`,a:m,u:'배',ex:`${fmt(iv*m)} ÷ ${iv} = ${m}배`,tk:'Equity Multiple'}},
+ roe:r=>{const e=pick(r,[100,200,250]),p=pick(r,[20,40,50]);return{q:`자기자본 ${e}억으로 순이익 ${p}억을 냈다. ROE(%)는?`,a:+(p/e*100).toFixed(2),u:'%',ex:`${p} ÷ ${e} = ${fmt(p/e*100,2)}%`,tk:'ROE'}},
+ noi:r=>{const ar=pick(r,[1000,2000,3000]),rt=pick(r,[8,10,12]),v=pick(r,[5,10]),o=pick(r,[2,3,4]);const g=ar*rt*12/1e4,e=g*(1-v/100),a=e-o;return{q:`임대면적 ${fmt(ar)}평, 월 평당 임대료 ${rt}만 원, 공실률 ${v}%, 연 운영비 ${o}억. NOI(억 원)는?`,a:a,u:'억',ex:`GPI = ${fmt(ar)} × ${rt}만 × 12 = ${fmt(g,2)}억 → EGI = ${fmt(g,2)} × (1−${v}%) = ${fmt(e,2)}억 → NOI = ${fmt(e,2)} − ${o} = ${fmt(a,2)}억`,tk:'NOI'}},
+ cap:r=>{const n=pick(r,[20,25,30]),c=pick(r,[4,4.5,5,5.5]);const p=n/(c/100);return{q:`NOI ${n}억, 매입가 ${fmt(p)}억. Cap Rate(%)는?`,a:c,u:'%',ex:`${n} ÷ ${fmt(p)} = ${c}%`,tk:'Cap Rate'}},
+ value:r=>{const n=pick(r,[20,25,30]),c=pick(r,[4,5,6]);return{q:`NOI ${n}억, 시장 Cap Rate ${c}%. 적정 가격(억 원)은?`,a:n/(c/100),u:'억',ex:`가격 = NOI ÷ Cap Rate = ${n} ÷ ${c}% = ${fmt(n/(c/100))}억`,tk:'Cap Rate'}},
+ ltv:r=>{const v=pick(r,[400,500,800]),l=Math.round(v*pick(r,[.5,.55,.6,.65]));return{q:`부동산 가치 ${v}억, 대출 ${l}억. LTV(%)는?`,a:+(l/v*100).toFixed(2),u:'%',ex:`${l} ÷ ${v} = ${fmt(l/v*100,2)}%`,tk:'LTV'}},
+ dscr:r=>{const n=pick(r,[20,25,30]),l=pick(r,[200,300]),i=pick(r,[4,5,6]);const ds=l*i/100;return{q:`NOI ${n}억, 대출 ${l}억(연 ${i}%, 이자만 상환). DSCR(배)은?`,a:+(n/ds).toFixed(2),u:'배',ex:`연 이자 = ${l} × ${i}% = ${fmt(ds,2)}억 → DSCR = ${n} ÷ ${fmt(ds,2)} = ${fmt(n/ds,2)}배`,tk:'DSCR'}},
+ coc:r=>{const n=pick(r,[25,30]),l=pick(r,[250,300]),i=5,e=pick(r,[200,250]);const a=(n-l*i/100)/e*100;return{q:`NOI ${n}억, 대출 ${l}억(연 ${i}%, 이자만), 자기자본 ${e}억. 현금수익률(Cash-on-Cash, %)은?`,a:+a.toFixed(2),u:'%',ex:`(${n} − ${fmt(l*i/100,2)}) ÷ ${e} = ${fmt(a,2)}%`,tk:'Cash-on-Cash'}},
+ rentyield:r=>{const m=pick(r,[80,100,150]),p=pick(r,[3,4,5]),d=pick(r,[0.5,1]);const a=m*12/((p-d)*1e4)*100;return{q:`매입가 ${p}억, 보증금 ${d}억, 월세 ${m}만 원. 임대수익률(%)은? (세금·비용 제외)`,a:+a.toFixed(2),u:'%',ex:`${m}만 × 12 ÷ (${p} − ${d})억 = ${fmt(a,2)}%`,tk:'Rental Yield'}},
+ revpar:r=>{const a=pick(r,[15,20,25]),o=pick(r,[70,80,90]);return{q:`ADR ${a}만 원, 객실점유율 ${o}%. RevPAR(만 원)는?`,a:a*o/100,u:'만원',ex:`${a} × ${o}% = ${fmt(a*o/100,2)}만 원`,tk:'RevPAR'}},
+ nav:r=>{const as=pick(r,[8000,10000]),d=pick(r,[4000,5000]),s=pick(r,[80,100]);const a=(as-d)*1e8/(s*1e6);return{q:`리츠 자산가치 ${fmt(as)}억, 부채 ${fmt(d)}억, 발행주식 ${s}백만 주. 주당 NAV(원)는?`,a:a,u:'원',ex:`(${fmt(as)} − ${fmt(d)})억 ÷ ${s}백만 주 = ${fmt(a,0)}원`,tk:'NAV'}},
+ ffo:r=>{const ni=pick(r,[100,150]),dp=pick(r,[40,60]),g=pick(r,[0,10,20]);return{q:`순이익 ${ni}억, 감가상각비 ${dp}억, 부동산 매각이익 ${g}억. FFO(억 원)는?`,a:ni+dp-g,u:'억',ex:`${ni} + ${dp} − ${g} = ${ni+dp-g}억`,tk:'FFO'}},
+ wale:r=>{const y1=pick(r,[4,5,6]),a1=pick(r,[600,700]),y2=pick(r,[1,2]),a2=1000-a1;const a=(y1*a1+y2*a2)/1000;return{q:`A 임차인 ${a1}평(잔여 ${y1}년), B 임차인 ${a2}평(잔여 ${y2}년). 면적 기준 WALE(년)은?`,a:a,u:'년',ex:`(${y1}×${a1} + ${y2}×${a2}) ÷ 1,000 = ${fmt(a,2)}년`,tk:'WALE'}},
+ effrent:r=>{const nm=pick(r,[10,12]),rf=pick(r,[3,6]),t=60;const a=nm*(t-rf)/t;return{q:`명목 월 임대료 평당 ${nm}만 원, 계약 ${t}개월 중 렌트프리 ${rf}개월. 실질 임대료(만 원)는?`,a:a,u:'만원',ex:`${nm} × (${t} − ${rf}) ÷ ${t} = ${fmt(a,2)}만 원`,tk:'Rent Free'}},
+ amcfee:r=>{const p=pick(r,[1000,2000]),f=pick(r,[0.5,1]);return{q:`리츠가 ${fmt(p)}억 자산을 매입했고 AMC 매입보수율이 ${f}%다. 매입보수(억 원)는?`,a:p*f/100,u:'억',ex:`${fmt(p)} × ${f}% = ${fmt(p*f/100)}억`,tk:'AMC'}}
+};
+const SECCT={1:['amcfee','revenue','profit','fee'],2:['bcr','far','gfa','units','landMax'],3:['revenue','profit','bepPrice','landMax','interest','gfa'],4:['interest','ltc','fee','ltv','bepRate'],5:['revenue','profit','poc','bepRate','bepPrice','landMax'],6:['pv','fv','npv1','em','roe','dscr'],7:['noi','cap','value','ltv','dscr','coc','rentyield','revpar'],8:['noi','cap','value','nav','ffo','wale','effrent'],9:['far','gfa','profit','bepRate','landMax','noi','cap','value','dscr'],10:Object.keys(CT)};
+
+/* ---------- 문제 생성 ---------- */
+const tname=t=>`${t.k} (${t.ko})`;
+function distract(r,t,field,n=3){const same=shuf(r,TERMS.filter(x=>x!==t&&x.cat===t.cat&&x[field]&&x[field]!=='-'&&x[field]!==t[field]));const other=shuf(r,TERMS.filter(x=>x!==t&&x.cat!==t.cat&&x[field]&&x[field]!=='-'&&x[field]!==t[field]));return same.concat(other).slice(0,n)}
+function mc(r,q,right,wrongs,extra){const opts=shuf(r,[right,...wrongs]);return Object.assign({type:'mc',q,opts,a:opts.indexOf(right)},extra)}
+const GEN={
+ def:(r,t)=>mc(r,`다음 설명에 해당하는 용어는?\n“${t.def}”`,tname(t),distract(r,t,'def').map(tname),{lab:'개념',tk:t.k,ex:`${tname(t)}: ${t.easy}`}),
+ easy:(r,t)=>mc(r,`${tname(t)}의 뜻으로 가장 알맞은 것은?`,t.easy,distract(r,t,'easy').map(x=>x.easy),{lab:'개념',tk:t.k,ex:`${t.def}`}),
+ use:(r,t)=>mc(r,`다음 실무 상황과 가장 관련 깊은 용어는?\n“${t.use}”`,tname(t),distract(r,t,'use').map(tname),{lab:'실무 상황',tk:t.k,ex:`${tname(t)} — ${t.def}`}),
+ fx:(r,t)=>t.fx==='-'?GEN.def(r,t):mc(r,`${tname(t)}의 계산식으로 옳은 것은?`,t.fx,distract(r,t,'fx').map(x=>x.fx),{lab:'공식',tk:t.k,ex:`${t.fx} · 예: ${t.ex}`}),
+ cmp:(r,t)=>{const o=t.rel.map(k=>TK[k]).filter(Boolean);if(!o.length)return GEN.easy(r,t);const b=pick(r,o);return mc(r,`${t.k}와 ${b.k}를 비교할 때, ${b.k} (${b.ko})에 대한 설명으로 옳은 것은?`,b.def,[t.def,...distract(r,b,'def',2).filter(x=>x!==t).map(x=>x.def)].slice(0,3),{lab:'개념 비교',tk:b.k,ex:`${t.k}: ${t.easy} / ${b.k}: ${b.easy}`})}
+};
+function calcQ(r,key,asNum){const c=CT[key](r);c.lab='계산';if(asNum)return Object.assign({type:'num'},c);const a=c.a;const fx=v=>fmt(v,2)+(c.u==='%'?'%':c.u==='㎡'?'㎡':' '+c.u);let vals=[a,a*1.25,a*.8,a*1.1,a*.9,a+Math.max(1,Math.abs(a)*.5)].map(v=>+v.toFixed(2));vals=[...new Set(vals.map(fx))];const right=fx(a);return Object.assign({},c,{type:'mc',...mcObj(r,right,vals.filter(v=>v!==right).slice(0,3))})}
+function mcObj(r,right,wrongs){const opts=shuf(r,[right,...wrongs]);return{opts,a:opts.indexOf(right)}}
+function termQ(r,t,i){const kinds=['def','use','easy','fx','cmp'];return GEN[kinds[i%kinds.length]](r,t)}
+function calcSet(r,secN,k){const keys=shuf(r,SECCT[secN]||SECCT[10]);const out=[];for(let i=0;i<k;i++)out.push(calcQ(r,keys[i%keys.length],i%2===0));return out}
+function makeTest(key){
+  const r=rngOf(Date.now()%1e9+key.length*7919);let qs=[],title='';
+  if(/^d\d+$/.test(key)){const n=+key.slice(1),ad=adapt(n),sec=secOf(n);title=`DAY ${pad(n)} 이해도 테스트`;
+    const today=termsForDay(n),prev=TERMS.filter(t=>t.d<n&&!today.includes(t));
+    const nc=ad.calc?5:3,nr=prev.length?(n>=49?3:2):0,nt=10-nc-nr;
+    const kinds=ad.deep?['cmp','fx','use','def','easy']:['def','use','easy','fx','cmp'];
+    for(let i=0;i<nt;i++){const t=today[i%today.length];qs.push(GEN[kinds[i%kinds.length]](r,t))}
+    wpick(r,prev,nr).forEach((t,i)=>{const q=termQ(r,t,i+1);q.lab='이전 수업 복습';qs.push(q)});
+    qs.push(...calcSet(r,sec.n,nc))}
+  else if(/^rv\d+$/.test(key)){const n=+key.slice(2);title=`DAY ${pad(n)} 누적 복습`;const today=termsForDay(n);const pool=TERMS.filter(t=>t.d<n&&!(n<=48&&today.includes(t)));const cnt=Math.min(10,Math.max(3,pool.length*2));
+    const nc=pool.length>=6?2:0;const picks=[];for(let i=0;picks.length<cnt-nc&&i<40;i++){const p=wpick(r,pool,Math.min(pool.length,cnt-nc-picks.length));picks.push(...p)}
+    picks.slice(0,cnt-nc).forEach((t,i)=>qs.push(termQ(r,t,Math.floor(r()*5))));if(nc){const secs=[...new Set(pool.map(t=>secOf(t.d).n))];qs.push(...calcSet(r,pick(r,secs),nc))}}
+  else if(key==='rand'){title='무작위 복습';const pool=TERMS.filter(t=>t.d<=Math.max(lastDone(),1));wpick(r,pool,Math.min(8,pool.length)).forEach(t=>qs.push(termQ(r,t,Math.floor(r()*5))));const secs=[...new Set(pool.map(t=>secOf(t.d).n))];qs.push(...calcSet(r,pick(r,secs),2))}
+  else if(/^sec\d+$/.test(key)){const n=+key.slice(3),sc=SECTIONS[n-1];title=`분야별 테스트 · ${sc.t}`;const pool=TERMS.filter(t=>t.d>=sc.a&&t.d<=sc.b);const p=pool.length?pool:TERMS.filter(t=>t.d<=48);shuf(r,p).slice(0,7).forEach((t,i)=>qs.push(termQ(r,t,i)));qs.push(...calcSet(r,n,3))}
+  else if(key==='mock'){title='전체 모의평가 (30문항)';const pool=TERMS.filter(t=>t.d<=Math.max(lastDone(),1));const tp=wpick(r,pool,Math.min(20,pool.length));tp.forEach((t,i)=>qs.push(termQ(r,t,i)));const secs=[...new Set(pool.map(t=>secOf(t.d).n))];for(let i=qs.length;i<30;i++)qs.push(calcQ(r,pick(r,SECCT[pick(r,secs)]),i%2===0))}
+  else if(key==='wrong'){title='오답 다시 풀기';qs=S.wrong.filter(w=>!w.ok).sort((a,b)=>b.n-a.n).slice(0,10).map(w=>w.q)}
+  qs.forEach(q=>q.id=hash(q.q+(q.opts?q.opts.join('|'):'')));
+  T[key]={key,title,qs,ans:{},graded:false,score:null,at:Date.now()};saveT(key);return T[key]}
+function isRight(q,v){if(v===undefined||v===''||v===null)return false;if(q.type==='mc')return +v===q.a;const x=parseFloat(String(v).replace(/,/g,''));return Math.abs(x-q.a)<=Math.max(Math.abs(q.a)*.01,.05)}
+function grade(key){const t=T[key];let c=0;const wrongT=[];
+  t.qs.forEach((q,i)=>{const ok=isRight(q,t.ans[i]);if(ok)c++;
+    const st=S.qs[q.id]||(S.qs[q.id]={c:0,w:0});ok?st.c++:st.w++;
+    if(q.tk){const m=S.terms[q.tk]||(S.terms[q.tk]={c:0,w:0});ok?m.c++:m.w++;if(!ok)wrongT.push(q.tk)}
+    const w=S.wrong.find(x=>x.id===q.id);
+    if(!ok){if(w){w.n++;w.ok=false;w.at=today()}else S.wrong.unshift({id:q.id,q,at:today(),src:t.title,n:1,ok:false})}
+    else if(w)w.ok=true});
+  if(S.wrong.length>250)S.wrong=S.wrong.filter(w=>!w.ok).slice(0,250);
+  t.graded=true;t.score=Math.round(c/t.qs.length*100);t.correct=c;saveT(key);
+  if(/^d\d+$/.test(key)){const d=dS(+key.slice(1));d.score=t.score;d.correct=c;d.total=t.qs.length;d.best=Math.max(d.best||0,t.score);d.weak=[...new Set(wrongT)]}
+  else S.reviews.push({at:today(),key,score:t.score});
+  markActive();save()}
+
+/* ---------- 계산기 ---------- */
+function irr(cf){const npv=r=>cf.reduce((s,c,t)=>s+c/(1+r)**t,0);let lo=-.95,hi=3,fl=npv(lo),fh=npv(hi);if(!(fl*fh<0))return NaN;for(let i=0;i<200;i++){const m=(lo+hi)/2,fm=npv(m);if(fl*fm<=0){hi=m;fh=fm}else{lo=m;fl=fm}}return(lo+hi)/2}
+const list=s=>String(s).split(/[,\s]+/).map(x=>parseFloat(x.replace('−','-'))).filter(Number.isFinite);
+function devCalc(v){const rev=v.units*v.price+v.shop,fin=v.pf*v.rate/100*v.yrs+v.pf*v.fee/100,tdc=v.land+v.hard+v.soft+fin,pr=rev-tdc;return{rev,fin,tdc,pr,m:pr/rev,poc:pr/tdc,eq:tdc-v.pf,roe:pr/(tdc-v.pf),bepP:(tdc-v.shop)/v.units,bepR:tdc/rev,maxLand:rev*(1-v.tgt/100)-(tdc-v.land)}}
+function invCalc(v){const acq=v.price*v.acq/100,loan=v.price*v.ltv/100,eq=v.price+acq-loan,int=loan*v.rate/100;const yrs=[];for(let t=1;t<=v.hold+1;t++){const g=(1+v.g/100)**(t-1);const egi=v.gpi*g*(1-v.vac/100),noi=egi-v.opex*g;yrs.push({t,egi,noi})}
+  const sale=yrs[v.hold].noi/(v.exit/100)*(1-v.sell/100);const un=[-(v.price+acq)],lev=[-eq];for(let t=1;t<=v.hold;t++){const n=yrs[t-1].noi;un.push(n+(t===v.hold?sale:0));lev.push(n-int+(t===v.hold?sale-loan:0))}
+  const dist=lev.slice(1).reduce((a,b)=>a+b,0);return{acq,loan,eq,int,yrs,sale,uirr:irr(un),lirr:irr(lev),em:dist/eq,noi1:yrs[0].noi,entry:yrs[0].noi/v.price,dscr:yrs[0].noi/int,coc:(yrs[0].noi-int)/eq,lev}}
+const kv=(l,v,h)=>`<div class="kv${h?' hi':''}"><span>${l}</span><b>${v}</b></div>`;
+const CALCS=[
+ {id:'bcr',n:'건폐율 계산기',g:'토지·규모',in:[['land','대지면적',1000,'㎡'],['bldg','건축면적',600,'㎡']],run:v=>kv('건폐율',pct(v.bldg/v.land),1),note:'건폐율 법정 상한은 용도지역별로 국토계획법 시행령, 실제 수치는 지자체 조례로 정해집니다.'},
+ {id:'far',n:'용적률 계산기',g:'토지·규모',in:[['land','대지면적',1000,'㎡'],['gfa','지상층 연면적',2500,'㎡']],run:v=>kv('용적률',pct(v.gfa/v.land),1),note:'용적률 산정 연면적에서는 지하층·지상 주차용 면적 등이 제외됩니다(건축법 시행령).'},
+ {id:'scale',n:'개발규모 계산기',g:'토지·규모',in:[['land','대지면적',1000,'㎡'],['bcr','적용 건폐율',60,'%'],['far','적용 용적률',200,'%'],['eff','분양면적 비율',80,'%'],['unit','세대당 공급면적',110,'㎡']],
+  run:v=>{const ba=v.land*v.bcr/100,g=v.land*v.far/100,fl=Math.ceil(g/ba),u=Math.floor(g*v.eff/100/v.unit);return kv('최대 건축면적',fmt(ba)+'㎡')+kv('최대 지상 연면적',fmt(g)+'㎡ ('+fmt(g/3.3058)+'평)')+kv('최소 지상 층수',fl+'층')+kv('예상 분양 세대수',u+'세대',1)},note:'분양면적 비율은 연면적 중 세대 공급면적으로 쓰이는 비율의 단순 가정입니다. 실제 규모는 일조·도로사선·주차·조경 기준에 따라 줄어듭니다.'},
+ {id:'rev',n:'분양매출 계산기',g:'개발사업',in:[['units','분양 세대수',200,'세대'],['price','세대당 분양가',6,'억'],['shopA','상가 분양면적',0,'평'],['shopP','상가 평당 분양가',0,'만원']],
+  run:v=>{const h=v.units*v.price,s=v.shopA*v.shopP/1e4;return kv('주거 분양매출',eok(h))+kv('상가 분양매출',eok(s))+kv('총분양매출',eok(h+s),1)},note:'발코니 확장·옵션 매출과 분양률은 반영하지 않았습니다(분양률 100% 가정).'},
+ {id:'dev',n:'개발사업 사업수지',g:'개발사업',in:[['units','분양 세대수',200,'세대'],['price','세대당 분양가',6,'억'],['shop','상가 분양매출',0,'억'],['land','토지비(취득비 포함)',300,'억'],['hard','공사비',500,'억'],['soft','기타 사업비',120,'억'],['pf','PF 대출',500,'억'],['rate','PF 금리',6.5,'%'],['yrs','대출기간',2,'년'],['fee','금융 수수료',3,'%'],['tgt','목표 이익률',10,'%']],
+  run:v=>{const d=devCalc(v);return kv('총매출',eok(d.rev))+kv('금융비용 (이자+수수료)',eok(d.fin))+kv('총사업비',eok(d.tdc))+kv('세전 사업이익',eok(d.pr),1)+kv('매출 대비 이익률',pct(d.m),1)+kv('사업비 대비 수익률',pct(d.poc))+kv('자기자본(사업비−PF)',eok(d.eq))+kv('자기자본수익률',pct(d.roe))+kv('손익분기 분양가',eok(d.bepP)+'/세대')+kv('손익분기 분양률',pct(d.bepR))+kv(`최대 토지비 (목표 ${v.tgt}%)`,eok(d.maxLand))},
+  x:v=>sensHTML(v),note:'금융비용은 대출 전액을 기간 내내 쓴다고 본 단순 계산입니다(실제는 분할 인출로 더 적음). 분양대금의 사업비 재투입, 세금, 분양 지연은 반영하지 않았습니다.'},
+ {id:'bepP',n:'손익분기 분양가 계산기',g:'개발사업',in:[['tdc','총사업비',1000,'억'],['units','분양 세대수',200,'세대'],['shop','상가 분양매출',0,'억']],run:v=>kv('손익분기 세대당 분양가',eok((v.tdc-v.shop)/v.units),1),note:'100% 분양을 가정합니다.'},
+ {id:'bepR',n:'손익분기 분양률 계산기',g:'개발사업',in:[['tdc','총사업비',1000,'억'],['rev','총분양매출(100% 분양)',1200,'억']],run:v=>kv('손익분기 분양률',pct(v.tdc/v.rev),1)+kv('분양률 여유',pct(1-v.tdc/v.rev)),note:'미분양 세대를 할인 매각하는 경우 등은 반영하지 않았습니다.'},
+ {id:'noi',n:'NOI 계산기',g:'투자분석',in:[['area','임대면적',3000,'평'],['rent','월 평당 임대료',9,'만원'],['vac','공실률',5,'%'],['oth','기타수입(연)',0,'억'],['opex','운영비 OPEX(연)',6,'억']],
+  run:v=>{const g=v.area*v.rent*12/1e4,e=g*(1-v.vac/100)+v.oth;return kv('GPI 잠재총수입',eok(g))+kv('공실 손실',eok(g*v.vac/100))+kv('EGI 유효총수입',eok(e))+kv('NOI 순영업소득',eok(e-v.opex),1)},x:v=>{const g=v.area*v.rent*12/1e4,e=g*(1-v.vac/100)+v.oth,n=e-v.opex;return hbars([['GPI',g,''],['EGI',e,''],['NOI',n,'p']],g,eok)},note:'관리비 수입·대손은 단순화했습니다. NOI에는 대출이자·감가상각·법인세가 포함되지 않습니다.'},
+ {id:'cap',n:'Cap Rate 계산기',g:'투자분석',in:[['noi','NOI(연)',25,'억'],['price','매입가',500,'억']],run:v=>kv('Cap Rate',pct(v.noi/v.price),1),note:'취득비용을 포함한 총투자비 기준으로 보면 수익률은 더 낮아집니다.'},
+ {id:'value',n:'부동산 적정가격 계산기',g:'투자분석',in:[['noi','NOI(연)',25,'억'],['cap','목표 Cap Rate',5,'%']],run:v=>kv('적정 가격',eok(v.noi/(v.cap/100)),1)+kv('Cap Rate +0.25%p 시',eok(v.noi/((v.cap+.25)/100)))+kv('Cap Rate −0.25%p 시',eok(v.noi/((v.cap-.25)/100))),note:'직접환원법(1년 NOI 기준)입니다. 감정평가는 DCF·거래사례 등을 함께 씁니다.'},
+ {id:'ltv',n:'LTV 계산기',g:'금융',in:[['loan','대출금',300,'억'],['val','부동산 가치',500,'억']],run:v=>kv('LTV',pct(v.loan/v.val),1),note:'대출기관마다 가치 기준(감정가·매입가 중 낮은 값 등)이 다릅니다.'},
+ {id:'ltc',n:'LTC 계산기',g:'금융',in:[['loan','PF 대출',700,'억'],['tdc','총사업비',1000,'억']],run:v=>kv('LTC',pct(v.loan/v.tdc),1)+kv('자기자본 등 필요액',eok(v.tdc-v.loan)),note:'분양대금 재투입 구조는 반영하지 않았습니다.'},
+ {id:'dscr',n:'DSCR 계산기',g:'금융',in:[['noi','NOI(연)',25,'억'],['loan','대출금',275,'억'],['rate','금리',5,'%'],['yrs','상환기간(0=이자만)',0,'년']],
+  run:v=>{const r=v.rate/100,ds=v.yrs>0?v.loan*r/(1-(1+r)**-v.yrs):v.loan*r;return kv('연간 원리금',eok(ds))+kv('DSCR',bae(v.noi/ds),1)},note:'원리금균등 상환 가정. 대출약정의 DSCR 유지 조건(예: 1.2배 이상)은 계약마다 다릅니다.'},
+ {id:'pfi',n:'PF 이자 계산기',g:'금융',in:[['tdc','총사업비',1000,'억'],['loan','PF 대출 한도',700,'억'],['rate','금리',6.5,'%'],['mon','대출기간',24,'개월'],['use','평균 인출률',60,'%'],['fee','주선·취급 수수료',2,'%']],
+  run:v=>{const i=v.loan*v.use/100*v.rate/100*v.mon/12,f=v.loan*v.fee/100;return kv('LTC',pct(v.loan/v.tdc))+kv('이자비용',eok(i))+kv('수수료',eok(f))+kv('금융비용 합계',eok(i+f),1)+kv('월평균 이자',eok(i/v.mon))+kv('자기자본 비율',pct(1-v.loan/v.tdc))},note:'평균 인출률은 기간 평균 대출잔액 ÷ 한도의 단순 가정입니다. 미인출 수수료·중도상환은 제외했습니다.'},
+ {id:'dcf',n:'DCF 계산기',g:'재무모델',in:[['cf','연도별 현금흐름(억, 쉼표)','25,25.5,26,26.5,27','',1],['tv','마지막 해 매각가치',540,'억'],['r','할인율',7,'%']],
+  run:v=>{const c=list(v.cf);let s=0;const rows=c.map((x,i)=>{const y=i===c.length-1?x+v.tv:x,p=y/(1+v.r/100)**(i+1);s+=p;return[i+1,y,p]});return kv('현재가치 합계(자산가치)',eok(s),1)+`<div class="scroll"><table><tr><th>연도</th><th>현금흐름</th><th>현재가치</th></tr>${rows.map(r=>`<tr><td>${r[0]}년</td><td>${fmt(r[1],2)}</td><td>${fmt(r[2],2)}</td></tr>`).join('')}</table></div>`},note:'연말 현금흐름 가정. 매각가치는 보통 다음 해 NOI ÷ Exit Cap Rate로 구합니다.'},
+ {id:'npv',n:'NPV 계산기',g:'재무모델',in:[['inv','초기 투자액',100,'억'],['cf','연도별 유입(억, 쉼표)','10,10,120','',1],['r','할인율',8,'%']],
+  run:v=>{const c=list(v.cf),n=c.reduce((s,x,i)=>s+x/(1+v.r/100)**(i+1),0)-v.inv,ir=irr([-v.inv,...c]);return kv('NPV',eok(n),1)+kv('판단',n>=0?'요구수익률 초과(투자 검토)':'요구수익률 미달')+kv('IRR',pct(ir))},note:'할인율은 요구수익률(무위험수익률+위험프리미엄)입니다.'},
+ {id:'irr',n:'IRR 계산기',g:'재무모델',in:[['cf','현금흐름(0년차 투자는 음수)','-100,10,10,120','',1]],
+  run:v=>{const c=list(v.cf),ir=irr(c),inv=-c.filter(x=>x<0).reduce((a,b)=>a+b,0),ret=c.filter(x=>x>0).reduce((a,b)=>a+b,0);return kv('IRR',pct(ir),1)+kv('Equity Multiple',bae(ret/inv))+kv('순이익',eok(ret-inv))},note:'연 단위 등간격 가정입니다. 날짜가 불규칙하면 엑셀 XIRR을 씁니다.'},
+ {id:'roe',n:'ROE·ROI 계산기',g:'재무모델',in:[['profit','연 순이익',10,'억'],['eq','자기자본',225,'억'],['tot','총투자액',500,'억'],['ret','레버리지 전 이익',23.75,'억']],run:v=>kv('ROE',pct(v.profit/v.eq),1)+kv('ROI(총투자 기준)',pct(v.ret/v.tot)),note:'ROE는 대출이자 차감 후 이익, ROI는 이자 차감 전 이익 기준으로 비교했습니다.'},
+ {id:'sens',n:'민감도 분석 시뮬레이터',g:'개발사업',in:[['units','분양 세대수',200,'세대'],['price','세대당 분양가',6,'억'],['shop','상가 분양매출',0,'억'],['land','토지비',300,'억'],['hard','공사비',500,'억'],['soft','기타 사업비',120,'억'],['pf','PF 대출',500,'억'],['rate','PF 금리',6.5,'%'],['yrs','대출기간',2,'년'],['fee','금융 수수료',3,'%'],['tgt','목표 이익률',10,'%']],run:v=>{const d=devCalc(v);return kv('기준 이익률',pct(d.m),1)},x:v=>sensHTML(v),note:'한 번에 한 변수(또는 두 변수)만 바꾸는 단순 민감도입니다.'},
+ {id:'inv',n:'상업용 빌딩 투자 분석',g:'투자분석',in:[['price','매입가',500,'억'],['acq','취득비용률',4.6,'%'],['gpi','GPI(연)',32.4,'억'],['vac','공실률',5,'%'],['opex','운영비(연)',6,'억'],['ltv','LTV',55,'%'],['rate','대출금리',5,'%'],['g','임대료·비용 상승률',2,'%'],['hold','보유기간',5,'년'],['exit','Exit Cap Rate',5.25,'%'],['sell','매각비용',1,'%']],
+  run:v=>{const d=invCalc(v);return kv('대출금',eok(d.loan))+kv('자기자본(취득비 포함)',eok(d.eq))+kv('1년차 NOI',eok(d.noi1))+kv('Entry Cap Rate',pct(d.entry))+kv('DSCR(이자만)',bae(d.dscr),1)+kv('1년차 현금수익률',pct(d.coc))+kv('예상 매각가(순)',eok(d.sale))+kv('무레버리지 IRR',pct(d.uirr))+kv('레버리지 IRR',pct(d.lirr),1)+kv('Equity Multiple',bae(d.em))},
+  x:v=>{const d=invCalc(v);return `<p class="mut">연도별 자기자본 현금흐름(억)</p><div class="scroll"><table><tr><th>연도</th><th>NOI</th><th>자기자본 CF</th></tr>${d.lev.map((c,i)=>`<tr><td>${i}년</td><td>${i?fmt(d.yrs[i-1].noi,2):'-'}</td><td>${fmt(c,2)}</td></tr>`).join('')}</table></div>`},note:'이자만 내는 대출, 연말 현금흐름, 임대료·운영비 동일 상승률, CAPEX·법인세 제외 가정입니다.'},
+ {id:'cf',n:'월별 개발 현금흐름',g:'재무모델',in:[['rev','총분양매출',1200,'억'],['sold','분양률',90,'%'],['land','토지비(0개월)',300,'억'],['hard','공사비',500,'억'],['soft','기타 사업비',120,'억'],['mon','공사기간',24,'개월'],['eq','자기자본',150,'억'],['rate','PF 금리',6.5,'%']],
+  run:v=>{const d=cfCalc(v);return kv('최대 자금 부족액(PF 필요액)',eok(d.need),1)+kv('부족 최대 시점',d.at+'개월차')+kv('추정 PF 이자',eok(d.int))+kv('최종 누적 현금',eok(d.end))},x:v=>{const d=cfCalc(v);const mx=Math.max(...d.cum.map(Math.abs),1);return `<p class="mut">월별 누적 현금흐름(자기자본 포함, 파랑 +, 빨강 −)</p><div class="cols2">${d.cum.map(c=>`<span><i class="${c<0?'n':''}" style="${c<0?'top':'bottom'}:50%;height:${Math.abs(c)/mx*50}%"></i></span>`).join('')}</div><div class="row mut" style="justify-content:space-between"><span>0개월</span><span>${d.cum.length-1}개월</span></div>`},note:'계약금 10%(2개월차), 중도금 60%(4개월차부터 6회), 잔금 30%(준공 다음 달), 공사비·기타비용 균등 지출을 가정했습니다. 부족액만큼 PF를 쓴다고 보고 이자를 근사했습니다.'},
+ {id:'reit',n:'리츠 NAV·FFO 분석',g:'자산운용',in:[['re','부동산 가치',10000,'억'],['oth','기타 자산',500,'억'],['debt','부채',5500,'억'],['sh','발행주식',100,'백만주'],['px','주가',4500,'원'],['ni','순이익(연)',250,'억'],['dep','감가상각비',120,'억'],['gain','매각이익',30,'억'],['capex','반복 CAPEX',40,'억'],['dps','주당 배당(연)',300,'원']],
+  run:v=>{const nav=(v.re+v.oth-v.debt)*1e8/(v.sh*1e6),ffo=v.ni+v.dep-v.gain;return kv('주당 NAV',won(nav),1)+kv('P/NAV',bae(v.px/nav))+kv('FFO',eok(ffo))+kv('AFFO',eok(ffo-v.capex))+kv('주당 FFO',won(ffo*1e8/(v.sh*1e6)))+kv('배당수익률',pct(v.dps/v.px),1)+kv('부채비율(부채÷자산)',pct(v.debt/(v.re+v.oth)))},note:'세금·우선주·자기주식 등은 단순화했습니다.'}
+];
+const CX=Object.fromEntries(CALCS.map(c=>[c.id,c]));
+function cfCalc(v){const N=v.mon,R=v.rev*v.sold/100,cf=new Array(N+2).fill(0);cf[0]-=v.land;for(let m=1;m<=N;m++)cf[m]-=(v.hard+v.soft)/N;cf[Math.min(2,N)]+=R*.1;const mids=[];for(let k=0;k<6;k++)mids.push(Math.min(N,4+Math.round(k*(N-6)/5)));mids.forEach(m=>cf[m]+=R*.1);cf[N+1]+=R*.3;let c=v.eq;const cum=[];let int=0,min=0,at=0;cf.forEach((x,m)=>{c+=x;cum.push(c);if(c<min){min=c;at=m}if(c<0)int+=-c*v.rate/100/12});return{cum,need:-min,at,int,end:c}}
+function sensHTML(v){const base=devCalc(v);const pf=[-10,-5,0,5,10],hf=[-10,0,10,20];
+  const cell=(m,b)=>`<td class="${m<0?'neg':m>=v.tgt/100?'pos':''}${b?' base':''}">${fmt(m*100,1)}%</td>`;
+  let h=`<p class="mut">분양가 × 공사비 변화에 따른 매출 대비 이익률 (초록: 목표 ${v.tgt}% 이상, 빨강: 손실)</p><div class="scroll"><table><tr><th>분양가＼공사비</th>${hf.map(x=>`<th>${x>0?'+':''}${x}%</th>`).join('')}</tr>`;
+  pf.forEach(p=>{h+=`<tr><td>${p>0?'+':''}${p}%</td>${hf.map(c=>cell(devCalc(Object.assign({},v,{price:v.price*(1+p/100),hard:v.hard*(1+c/100)})).m,p===0&&c===0)).join('')}</tr>`});
+  h+=`</table></div><p class="mut" style="margin-top:12px">금리 변화</p><div class="scroll"><table><tr><th>금리</th>${[0,1,2,3].map(x=>`<th>+${x}%p</th>`).join('')}</tr><tr><td>이익률</td>${[0,1,2,3].map(x=>cell(devCalc(Object.assign({},v,{rate:v.rate+x})).m,x===0)).join('')}</tr></table></div>`;
+  h+=`<p class="mut" style="margin-top:12px">분양률 변화 (사업비는 그대로)</p><div class="scroll"><table><tr><th>분양률</th>${[100,90,80,70].map(x=>`<th>${x}%</th>`).join('')}</tr><tr><td>사업이익(억)</td>${[100,90,80,70].map(x=>{const p=base.rev*x/100-base.tdc;return `<td class="${p<0?'neg':''}${x===100?' base':''}">${fmt(p,1)}</td>`}).join('')}</tr></table></div>`;
+  return h}
+function hbars(rows,max,f){return rows.map(([l,v,c])=>`<div class="hbar"><span>${l}</span><div class="t ${c}" style="width:${Math.max(1,v/max*100)}%"></div><span>${f(v)}</span></div>`).join('')}
+function calcVals(id){const c=CX[id],s=S.calc[id]||{},v={};c.in.forEach(([k,,d,,t])=>{v[k]=s[k]!==undefined?s[k]:d});return v}
+function numVals(id){const c=CX[id],v=calcVals(id),o={};c.in.forEach(([k,,d,,t])=>{o[k]=t?v[k]:(parseFloat(v[k])||0)});return o}
+function calcOut(id){const c=CX[id];try{return c.run(numVals(id))+(c.x?c.x(numVals(id)):'')}catch(e){return '<p class="mut">입력값을 확인해 주세요.</p>'}}
+function calcHTML(id){const c=CX[id],v=calcVals(id);return `<div class="calc" data-calc="${id}"><div class="inputs">${c.in.map(([k,l,d,u,t])=>`<label class="fld"><span>${l}${u?` <i>${u}</i>`:''}</span><input id="c-${id}-${k}" data-ck="${k}" ${t?'type="text"':'type="number" step="any" inputmode="decimal"'} value="${esc(v[k])}"></label>`).join('')}</div><div class="out" id="co-${id}">${calcOut(id)}</div><div class="row"><button class="ghost" data-act="creset" data-id="${id}">기본값으로</button><button class="ghost" data-act="csave" data-id="${id}">결과를 포트폴리오에 저장</button></div><p class="note">가정과 계산 한계: ${c.note}</p></div>`}
+const SIMMAP={dev:'dev',zone:'scale',pf:'pfi',cf:'cf',dcf:'npv',noi:'inv',reit:'reit'};
+
+/* ---------- 시각화 ---------- */
+const VIZ={
+ org:()=>`<div class="flow"><div class="nd"><b>투자자 (연기금·보험사·개인)</b><small class="mut">펀드·리츠에 출자 → 배당·매각차익</small></div><div class="ar">↓ 출자금</div><div class="nd"><b>자산운용사 · 리츠(AMC)</b><small class="mut">매입·운용 → 운용보수</small></div><div class="ar">↓ 준공 자산 매입대금</div><div class="nd"><b>시행사 (SPC)</b><small class="mut">토지 매입·인허가·분양 → 시행이익</small></div><div class="ar">↑ PF 대출(금융기관·증권사 주선) · ↑ 분양대금(수분양자)</div><div class="nd"><b>신탁사 (자금관리·담보신탁)</b><small class="mut">대출·분양대금을 신탁계좌로 관리 → 신탁보수</small></div><div class="ar">↓ 공사비(기성)</div><div class="nd"><b>시공사</b><small class="mut">도급공사·책임준공 → 공사 이익</small></div><div class="ar">↺ 분양대금으로 PF 원리금 상환</div></div><p class="note">단순화한 대표 흐름입니다. 실제 구조는 사업마다 다릅니다.</p>`,
+ life:()=>`<div class="steps"><span><b>개발</b><br><small>시행·시공·PF</small></span><em>→</em><span><b>매입</b><br><small>운용사·리츠</small></span><em>→</em><span><b>운영</b><br><small>AM·PM·FM</small></span><em>→</em><span><b>매각</b><br><small>Exit Cap</small></span><em>↺</em><span>재투자·재개발</span></div>`,
+ devsteps:()=>`<div class="steps">${['사업지 발굴','토지 계약','브릿지론','사업성 검토','설계','인허가','시공사 선정','본PF','착공','분양','준공·사용승인','입주·정산'].map((s,i)=>`<span>${s}</span>${i<11?'<em>→</em>':''}`).join('')}</div>`,
+ stack:()=>`<div class="stack"><div style="background:#5a2a8a"><span>자기자본 Equity</span><span>손실 1순위 · 수익 무제한</span></div><div style="background:#7a3f2b"><span>후순위</span><span>금리 높음</span></div><div style="background:#2e5aa8"><span>중순위 Mezzanine</span><span>금리 중간</span></div><div style="background:#0f2350;padding:22px 12px"><span>선순위 Senior</span><span>상환 1순위 · 금리 낮음</span></div></div><p class="note">현금은 아래(선순위)부터 갚고, 손실은 위(자기자본)부터 흡수합니다. 비율은 예시입니다.</p>`,
+ waterfall:()=>hbars([['총매출',1200,''],['토지비',300,'c'],['공사비',500,'c'],['기타 사업비',120,'c'],['금융비용',80,'c'],['사업이익',200,'p']],1200,x=>fmt(x)+'억')+'<p class="note">가상 예시: 200세대 × 6억 분양</p>',
+ noi:()=>hbars([['GPI',32.4,''],['공실 −5%',1.62,'b'],['EGI',30.78,''],['OPEX',6,'c'],['NOI',24.78,'p']],32.4,x=>fmt(x,2)+'억')+'<p class="note">가상 예시: 임대 3,000평 × 월 평당 9만 원</p>',
+ none:()=>''
+};
+
+/* ---------- 숫자 예시 ---------- */
+const EX={
+ dev:[['총분양매출','200세대 × 6억','1,200억'],['토지비','매입가 + 취득 관련 비용','300억'],['공사비','연면적 × 평당 공사비','500억'],['금융비용','PF 500억 × 6.5% × 2년 = 65억 + 수수료 3% 15억','80억'],['기타 사업비','설계·감리·분양·광고·신탁보수 등','120억'],['총사업비','300 + 500 + 80 + 120','1,000억'],['세전 사업이익','1,200 − 1,000','200억'],['매출 대비 이익률','200 ÷ 1,200','16.67%'],['손익분기 분양률','1,000 ÷ 1,200','83.3%'],['손익분기 분양가','1,000 ÷ 200세대','5억']],
+ zone:[['대지면적','토지대장 확인','1,000㎡'],['용도지역','제2종일반주거 (서울 조례: 건폐율 60%, 용적률 200%)','가정'],['최대 건축면적','1,000 × 60%','600㎡'],['최대 지상 연면적','1,000 × 200%','2,000㎡'],['최소 층수','2,000 ÷ 600 = 3.3','4층 이상'],['분양 가능 면적','2,000 × 80%(가정)','1,600㎡'],['세대수','1,600 ÷ 110㎡','약 14세대']],
+ pf:[['총사업비','토지·공사·기타·금융','1,000억'],['본PF 한도','LTC 70%','700억'],['자기자본 등','1,000 − 700','300억'],['이자','700 × 평균 인출 60% × 6.5% × 2년','54.6억'],['수수료','700 × 2%','14억'],['금융비용 합계','54.6 + 14','68.6억']],
+ cf:[['분양 수입','1,200억 × 분양률 90%','1,080억'],['계약금','1,080 × 10% (2개월차)','108억'],['중도금','1,080 × 60% (6회 분할)','648억'],['잔금','1,080 × 30% (준공 후)','324억'],['토지비 지출','사업 초기','300억'],['공사비·기타','620억 ÷ 24개월','월 25.8억'],['핵심','누적 현금의 최저점 = PF로 메워야 할 금액','시뮬레이터 확인']],
+ dcf:[['투자','지금 100억 투자','−100억'],['회수','3년 후 133.1억 회수','133.1억'],['할인','133.1 ÷ 1.1³ (할인율 10%)','100억'],['NPV','100 − 100','0'],['IRR','NPV를 0으로 만드는 할인율','10%'],['Equity Multiple','133.1 ÷ 100','1.33배']],
+ noi:[['GPI','3,000평 × 월 9만 × 12','32.4억'],['공실 손실','32.4 × 5%','1.62억'],['EGI','32.4 − 1.62','30.78억'],['OPEX','관리·보험·세금 등','6억'],['NOI','30.78 − 6','24.78억'],['Entry Cap Rate','24.78 ÷ 매입가 500억','4.96%'],['대출','500억 × LTV 55%, 금리 5%','275억 / 이자 13.75억'],['DSCR','24.78 ÷ 13.75','1.80배']],
+ reit:[['순자산','부동산 1조 + 기타 500억 − 부채 5,500억','5,000억'],['주당 NAV','5,000억 ÷ 1억 주','5,000원'],['P/NAV','주가 4,500 ÷ 5,000','0.9배(할인)'],['FFO','순이익 250 + 감가상각 120 − 매각이익 30','340억'],['AFFO','340 − 반복 CAPEX 40','300억'],['배당수익률','300원 ÷ 4,500원','6.67%']]
+};
+
+/* ---------- 마크다운(안전) ---------- */
+function md2html(t){const lines=esc(t).split('\n');let h='',ul=false;for(let l of lines){l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');if(/^\s*[-•*] /.test(l)){if(!ul){h+='<ul>';ul=true}h+='<li>'+l.replace(/^\s*[-•*] /,'')+'</li>';continue}if(ul){h+='</ul>';ul=false}if(/^#{1,2} /.test(l))h+='<h3>'+l.replace(/^#+ /,'')+'</h3>';else if(/^#{3,} /.test(l))h+='<h4>'+l.replace(/^#+ /,'')+'</h4>';else if(l.trim())h+='<p>'+l+'</p>'}if(ul)h+='</ul>';return h}
+
+/* ---------- AI ---------- */
+const GUIDE=`당신은 부동산 실무 취업 교육 앱의 AI 실무 강사입니다. 지침: 모든 내용을 한국어로, 부동산 실무 경험 없는 입문자 기준으로 설명. 전문용어는 반드시 뜻을 풀어 설명. 암기보다 원리와 업무 흐름. 실제 회사에서 어떻게 쓰는지. 숫자 예시를 적극 활용하고 계산 과정을 보여줌. 실제 사례와 가상 사례를 [실제]/[가상]으로 명확히 구분. 실제 자료에는 출처와 기준일 표시. 확인되지 않은 시장가격·기업정보를 사실처럼 쓰지 않음(모르면 "확인 필요"라고 쓰고 확인 방법 안내). 법령·제도는 최신 공식 자료(국가법령정보센터 등)로 확인하라고 안내. 엑셀·PPT 직접 제작 과제는 내지 않음(스마트폰 학습). 학습자 정보: 공인중개사·컴활 2급 보유, 투자자산운용사 시험(2027-03-07) 준비 중, 2027년 4월 부동산 업계 이직 목표, 직장인, 지하철에서 하루 60분 학습. 형식: ## 소제목, - 목록, **굵게**만 사용.`;
+function ctx(n){const ad=adapt(n);const weak=TERMS.filter(t=>lvl(t)===1).slice(0,8).map(t=>t.k);return `\n현재 수업: DAY ${pad(n)} ${DAYS[n].t}\n최근 학습자 피드백: ${ad.fb.join(', ')||'없음'}\n취약 용어: ${weak.join(', ')||'없음'}`}
+async function ask(input,onText,tier){if(!sampleFn)throw{code:'not_granted'};const r=await sampleFn(input,{onText:onText?({text})=>onText(text):undefined,modelTier:tier||'default',cache:false});return r.text}
+const aiErr=e=>e&&e.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 시도해 주세요.':e&&e.code==='not_granted'?'AI 사용 권한이 없습니다(이 화면에서는 AI를 쓸 수 없어요).':'AI 응답을 받지 못했어요. 다시 시도해 주세요.';
+async function runAI(key,prompt,boxId,tier){const box=document.getElementById(boxId);if(!box)return;box.innerHTML='<p class="mut">생성 중…</p>';try{const txt=await ask(prompt,t=>{const b=document.getElementById(boxId);if(b)b.innerHTML=md2html(t)},tier);AI[key]={text:txt,at:Date.now()};saveAI(key);const b=document.getElementById(boxId);if(b)b.innerHTML=md2html(txt)}catch(e){const b=document.getElementById(boxId);if(b)b.innerHTML=`<p class="mut">${esc(aiErr(e))}</p>`}}
+function rerenderAI(){document.querySelectorAll('[data-needai]').forEach(el=>{el.hidden=false});document.querySelectorAll('[data-noai]').forEach(el=>{el.hidden=true})}
+const aiBtn=(act,label,extra='')=>`<button class="ghost" data-act="${act}" ${extra} data-needai ${sampleFn?'':'hidden'}>${label}</button><span class="mut" data-noai ${sampleFn?'hidden':''}>AI 기능은 Claude에서 열었을 때 사용할 수 있어요.</span>`;
+
+/* ---------- 화면: 홈 ---------- */
+function vHome(){const c=curDay(),p=planDay(),D=DAYS[c],dn=doneCount(),tm=S.time[today()]||0,ex=dleft(EXAM),now=new Date(),hhmm=pad(now.getHours())+':'+pad(now.getMinutes());
+  const rv=T['rv'+c],wrongN=S.wrong.filter(w=>!w.ok).length,nx=DAYS[c+1];
+  const ahead=p<1?`DAY 01 시작까지 ${1-p}일`:c>p?`계획보다 ${c-p}일 앞서 있어요`:c===p?'계획대로 진행 중':`계획보다 ${p-c}일 늦어요 · 오늘 계획: DAY ${pad(Math.min(p,60))}`;
+  const ban=[];
+  if(hhmm>=S.notif.t1&&!(rv&&rv.graded))ban.push(['rv',`<b>${S.notif.t1}</b> 신규 실무용어 3개 + 누적 복습 시간이에요`,'#day-'+c]);
+  if(S.notif.undone&&hhmm>=S.notif.t2&&!dS(c).done)ban.push(['ls',`<b>${S.notif.t2}</b> 오늘의 실무 수업이 아직 남아 있어요`,'#day-'+c]);
+  if(S.notif.wrong&&wrongN>=5)ban.push(['wr',`<b>오답 ${wrongN}개</b>가 쌓였어요. 다시 풀어볼까요?`,'#test-wrong']);
+  (S.notif.custom||[]).forEach(x=>{if(x.t&&hhmm>=x.t)ban.push(['c',`<b>${esc(x.t)}</b> ${esc(x.l||'학습 알림')}`,'#day-'+c])});
+  return `<div class="hero"><div class="lbl">${esc(secOf(c).t)} · ${md(dayDate(c))} 계획</div><h1>DAY ${pad(c)} · ${esc(D.t)}</h1><div class="sub">${ahead}</div>
+  <div class="grid60" aria-label="60일 진도">${Array.from({length:60},(_,i)=>{const n=i+1,d=S.days[n];return `<a href="#day-${n}" class="${d&&d.done?'done':''} ${n===c?'cur':''} ${n===p&&n!==c?'plan':''}" aria-label="DAY ${n}">${n}</a>`}).join('')}</div>
+  <div class="legend"><span><i style="background:#fff"></i>완료 ${dn}</span><span><i style="background:#5b8cff"></i>오늘의 수업</span><span><i style="outline:2px dashed #9db6ff;background:transparent"></i>날짜상 계획</span></div>
+  <div class="row" style="margin-top:14px"><a class="btn" href="#day-${c}">${dS(c).time?'수업 이어하기':'오늘의 수업 시작'}</a></div></div>
+  ${ban.map(b=>`<a class="banner" href="${b[2]}"><span>${b[1]}</span></a>`).join('')}
+  <div class="stats"><div class="stat"><b>${Math.round(dn/60*100)}%</b><span>전체 진행률</span></div><div class="stat"><b>${hm(tm)}</b><span>오늘 학습시간</span></div><div class="stat"><b>${streak()}일</b><span>연속 학습</span></div><div class="stat"><b>D-${ex}</b><span>투자자산운용사</span></div></div>
+  <div class="bar"><i style="width:${dn/60*100}%"></i></div>
+  <section class="blk"><h3>오늘의 실무용어 ${c>48?'(취약 용어 재정리)':''}</h3><div class="list">${termsForDay(c).map(t=>`<a class="item" href="#term-${encodeURIComponent(t.k)}"><div class="grow"><b>${esc(t.k)}</b> <span class="mut">${esc(t.ko)}</span><br><small>${esc(t.easy)}</small></div>${lvHTML(lvl(t))}</a>`).join('')}</div></section>
+  <section class="blk"><h3>복습</h3><div class="list">
+   <a class="item" href="#test-rv${c}"><div class="grow"><b>누적 복습 테스트</b><br><small>${rv&&rv.graded?`완료 · ${rv.score}점`:'기존 학습 용어에서 출제 · 오답 우선'}</small></div><span class="pill ${rv&&rv.graded?'ok':'acc'}">${rv&&rv.graded?'완료':'시작'}</span></a>
+   <a class="item" href="#wrong"><div class="grow"><b>오답노트</b><br><small>미해결 ${wrongN}개 · 해결 ${S.wrong.length-wrongN}개</small></div><span class="pill ${wrongN?'bad':''}">${wrongN}</span></a>
+   <a class="item" href="#cards"><div class="grow"><b>암기 카드</b><br><small>학습한 용어 ${TERMS.filter(t=>t.d<=Math.max(lastDone(),1)).length}개</small></div><span class="pill">카드</span></a></div></section>
+  ${nx?`<section class="blk"><h3>다음 수업 예고</h3><a class="item" href="#day-${c+1}"><div class="grow"><b>DAY ${pad(c+1)} · ${esc(nx.t)}</b><br><small>${esc(nx.g[0])}</small></div><span class="pill">${md(dayDate(c+1))}</span></a></section>`:''}
+  <section class="blk"><h3>전체 일정</h3>${timeline()}</section>`}
+function timeline(){const rows=[['DAY 01~60 실무 이론',new Date(2026,11,11),new Date(2027,1,8)],['엑셀 재무모델링 7일',new Date(2027,1,9),new Date(2027,1,15)],['전체 복습·통합 예행연습',new Date(2027,1,16),new Date(2027,2,7)],['투자자산운용사 시험',new Date(2027,2,7),new Date(2027,2,7)],['포트폴리오 제작·입사지원',new Date(2027,2,8),new Date(2027,2,31)],['이직 목표',new Date(2027,3,1),new Date(2027,3,30)]];const a=+rows[0][1],b=+rows[5][2],t=+mid();
+  return `<div class="card">${rows.map(([l,s,e])=>`<div class="hbar"><span style="font-size:13px">${l}</span><div style="position:relative;height:14px"><div class="t" style="position:absolute;left:${(s-a)/(b-a)*100}%;width:${Math.max(1.5,(e-s)/(b-a)*100)}%;${t>=+s&&t<=+e?'':'opacity:.45'}"></div></div><span style="font-size:13px">${s.getMonth()+1}/${s.getDate()}</span></div>`).join('')}<p class="note">진한 막대가 오늘 해당하는 기간입니다.</p></div>`}
+
+/* ---------- 화면: 커리큘럼 ---------- */
+let curQ='',curSec=0,curFav=false;
+function vCur(){return `<h2 style="margin:18px 0 10px">커리큘럼</h2><input type="search" id="cq" placeholder="주제·용어 검색 (예: PF, 용적률, 리츠)" value="${esc(curQ)}"><div class="chips" style="margin:10px 0"><button class="ghost ${!curSec&&!curFav?'on':''}" data-act="csec" data-n="0">전체</button><button class="ghost ${curFav?'on':''}" data-act="cfav">★ 즐겨찾기</button>${SECTIONS.map(s=>`<button class="ghost ${curSec===s.n?'on':''}" data-act="csec" data-n="${s.n}">${s.n}. ${s.t}</button>`).join('')}<button class="ghost ${curSec===11?'on':''}" data-act="csec" data-n="11">엑셀 7일</button></div><div id="clist">${curList()}</div>`}
+function curList(){const q=curQ.trim().toLowerCase();if(curSec===11)return excelList();
+  let h='';SECTIONS.forEach(s=>{if(curSec&&curSec!==s.n)return;const items=[];for(let n=s.a;n<=s.b;n++){const D=DAYS[n],d=S.days[n]||{};if(curFav&&!S.favDays.includes(n))continue;if(q){const hay=(D.t+' '+D.k.map(x=>x.join(' ')).join(' ')+' '+termsForDay(n).map(t=>t.k+' '+t.ko).join(' ')).toLowerCase();if(!hay.includes(q))continue}
+    const ck=(d.checks||[]).filter(Boolean).length;items.push(`<a class="item" href="#day-${n}"><div class="grow"><small>DAY ${pad(n)} · ${md(dayDate(n))}</small><br><b>${esc(D.t)}</b><div class="bar" style="margin-top:6px"><i style="width:${ck/7*100}%"></i></div></div><div style="text-align:right">${d.done?'<span class="pill ok">완료</span>':n===curDay()?'<span class="pill acc">오늘</span>':''}${d.score!=null?`<br><small>${d.score}점</small>`:''}${S.favDays.includes(n)?'<br>★':''}</div></a>`)}
+    if(items.length)h+=`<section class="blk"><h3>SECTION ${pad(s.n)} · ${esc(s.t)} <span class="pill">DAY ${s.a}~${s.b}</span></h3><div class="list">${items.join('')}</div></section>`});
+  if(!curSec&&!curFav&&(!q||'엑셀'.includes(q)))h+=`<section class="blk"><h3>엑셀 재무모델링 7일 <span class="pill">2/9~2/15</span></h3>${excelList()}</section>`;
+  return h||'<p class="empty">검색 결과가 없어요.</p>'}
+function excelList(){return `<p class="note">60일 과정에서는 엑셀을 직접 쓰지 않습니다. 2027년 2월 9일부터 7일 동안 집중 실습합니다.</p><div class="list">${window.EXCEL.map(([id,t,items],i)=>{const st=S.excel[id]||{};const c=items.filter((_,j)=>st[j]).length;return `<details class="part"><summary><span class="pn">${id}</span><b>${t}</b><small class="mut">${md(new Date(2027,1,9+i))} · ${c}/${items.length}</small></summary><div class="in">${items.map((it,j)=>`<label class="chk"><input type="checkbox" data-act="xchk" data-id="${id}" data-j="${j}" ${st[j]?'checked':''}> ${esc(it)}</label>`).join('')}</div></details>`}).join('')}</div>`}
+
+/* ---------- 화면: 수업 ---------- */
+const openP={};
+function part(n,i,title,body,sub){const k=n+'-'+i;const o=openP[k]!==undefined?openP[k]:(i===2||i===3);return `<details class="part" data-pk="${k}" ${o?'open':''}><summary><span class="pn">PART ${pad(i)}</span><b>${title}</b>${sub?`<small class="mut">${sub}</small>`:''}</summary><div class="in">${body}</div></details>`}
+const chk=(n,i,label)=>{const d=dS(n);return `<label class="chk"><input type="checkbox" data-act="lchk" data-n="${n}" data-i="${i}" ${d.checks[i]?'checked':''}> ${label}</label>`};
+function termCard(t,full){const fav=S.favTerms.includes(t.k);return `<div class="term"><div class="row" style="margin:0;justify-content:space-between"><div><h4>${esc(t.k)}</h4><div class="ko">${esc(t.f)} · ${esc(t.ko)}</div></div><div>${lvHTML(lvl(t))} <button class="ghost" style="min-height:36px" data-act="tfav" data-k="${esc(t.k)}" aria-label="즐겨찾기">${fav?'★':'☆'}</button></div></div>
+ <dl class="tf"><dt>정의</dt><dd>${esc(t.def)}</dd><dt>쉬운 설명</dt><dd>${esc(t.easy)}</dd><dt>실무 상황</dt><dd>${esc(t.use)}</dd>${t.fx!=='-'?`<dt>공식</dt><dd><span class="fx">${esc(t.fx)}</span></dd>`:''}<dt>숫자 예시</dt><dd><mark>${esc(t.ex)}</mark></dd><dt>관련 용어</dt><dd>${t.rel.map(r=>TK[r]?`<a href="#term-${encodeURIComponent(r)}">${esc(r)}</a>`:esc(r)).join(', ')}</dd><dt>면접에서</dt><dd>“${esc(t.iv)}”</dd><dt>분야</dt><dd>${esc(t.cat)} · DAY ${pad(t.d)}</dd></dl></div>`}
+function vLesson(n){if(!DAYS[n])return '<p class="empty">없는 수업입니다.</p>';const D=DAYS[n],d=dS(n),sec=secOf(n),ad=adapt(n),prev=DAYS[n-1],terms=termsForDay(n),ck=d.checks.filter(Boolean).length,wrongN=S.wrong.filter(w=>!w.ok).length;
+  const prevBody=prev?`<p><b>DAY ${pad(n-1)} 요약 · ${esc(prev.t)}</b></p><div class="kp">${prev.k.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('')}</div>`:'<p>첫 수업입니다. 바로 시작해요.</p>';
+  let h=`<div class="sticky-sub"><small class="mut">SECTION ${pad(sec.n)} · ${esc(sec.t)} · ${md(dayDate(n))}</small><h2>DAY ${pad(n)} ${esc(D.t)}</h2><div class="row" style="margin:6px 0 0"><div class="bar" style="flex:1"><i id="lbar" style="width:${ck/7*100}%"></i></div><small id="lck">${ck}/7</small><button class="ghost" style="min-height:36px" data-act="dfav" data-n="${n}">${S.favDays.includes(n)?'★':'☆'}</button></div></div>`;
+  if(ad.fb.filter(f=>f!=='적당함').length&&n>1)h+=`<p class="note">지난 피드백 반영: ${esc(ad.fb.join(', '))}${ad.calc?' → 계산 문제 5개로 늘림':''}${ad.deep?' → 비교·공식 문제 비중 증가':''}${ad.easy?' → AI 설명을 더 쉬운 말로':''}${ad.light?' → 핵심 위주로 보세요(긴 설명은 접혀 있어요)':''}</p>`;
+  h+=part(n,1,'이전 수업 복습',`${prevBody}<p>누적 복습: 지금까지 배운 용어에서 출제하고, 틀렸던 용어가 더 자주 나와요. 오늘 새 용어는 제외됩니다.</p><div id="tb-rv${n}">${testBox('rv'+n)}</div><div class="row"><a class="ghost" href="#wrong" style="display:inline-flex;align-items:center">이전 오답 확인 (${wrongN})</a></div>${chk(n,0,'이전 수업 복습 완료')}`,T['rv'+n]&&T['rv'+n].graded?T['rv'+n].score+'점':'');
+  h+=part(n,2,'오늘의 학습 목표',`<ul>${D.g.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p><b>왜 필요한가</b><br>${esc(JOBS[sec.n])}</p><p class="mut">학습 완료 체크리스트</p>${CHECKS.map((c,i)=>`<label class="chk"><input type="checkbox" data-act="lchk" data-n="${n}" data-i="${i}" ${d.checks[i]?'checked':''}> ${c}</label>`).join('')}`);
+  h+=part(n,3,'핵심 이론',`<div class="kp">${D.k.map(([a,b])=>`<div><b>${esc(a)}</b>${esc(b)}</div>`).join('')}</div><p class="mut" style="margin-top:14px">${n>48?'오늘의 재정리 용어 (숙련도가 낮은 순)':'오늘의 실무용어 3개'}</p>${terms.map(t=>termCard(t)).join('')}
+   <details class="sm" ${ad.light?'':'open'}><summary>AI 강의 노트 (초보자용 자세한 설명)</summary><div class="ai" id="ai-lec${n}">${AI['lec'+n]?md2html(AI['lec'+n].text):'<p class="mut">아래 버튼을 누르면 오늘 주제를 업무 흐름·회사별 역할·개념 차이 순으로 자세히 설명해 줘요.</p>'}</div><div class="row">${aiBtn('ailec',AI['lec'+n]?'다시 생성':'AI 강의 생성',`data-n="${n}"`)}${AI['lec'+n]?aiBtn('ailec2','다른 예시로 다시 설명',`data-n="${n}"`):''}</div></details>${chk(n,1,'핵심 이론 읽기')}`);
+  h+=part(n,4,'실제 기업 및 부동산 사례',`<p>사례는 <b>[실제]</b>와 <b>[가상]</b>을 구분해서 봐요. 실제 사례는 출처와 기준일을 확인하고, 아래 공시·통계 사이트에서 직접 검증하세요.</p><div class="ai" id="ai-case${n}">${AI['case'+n]?md2html(AI['case'+n].text):'<p class="mut">AI가 오늘 주제와 관련된 국내 사례와 확인 방법을 정리해 줍니다. AI는 웹을 검색하지 않으므로 수치는 반드시 원문으로 확인하세요.</p>'}</div><div class="row">${aiBtn('aicase',AI['case'+n]?'다시 생성':'사례 정리 받기',`data-n="${n}"`)}</div>${chk(n,2,'실제 사례 확인')}`);
+  const ex=EX[D.sim]||EX.noi;
+  h+=part(n,5,'숫자로 보는 실무',`<p class="mut">가상 예시 · 각 숫자가 어디서 나오는지 따라가 보세요.</p><div class="list">${ex.map(([a,b,c])=>`<div class="kv"><span><b>${esc(a)}</b><br><small class="mut">${esc(b)}</small></span><b class="y">${esc(c)}</b></div>`).join('')}</div>${VIZ[D.viz]?`<div style="margin-top:14px">${VIZ[D.viz]()}</div>`:''}${chk(n,3,'숫자 예시 따라 계산')}`);
+  const sid=SIMMAP[D.sim]||'inv';
+  h+=part(n,6,'스마트폰 실무 시뮬레이션',`<p>${esc(CX[sid].n)} — 숫자를 바꾸면 결과가 바로 바뀝니다.</p>${calcHTML(sid)}${chk(n,4,'시뮬레이터 조작 (숫자 3번 이상 바꿔보기)')}`);
+  h+=part(n,7,'자료 조사 예행연습',`<p><b>오늘의 과제</b>: ${esc(D.rc)}</p><div class="list">${D.r.map(k=>{const s=window.SITES[k];return `<a class="item" href="${s[1]}" target="_blank" rel="noopener"><div class="grow"><b>${s[0]}</b><br><small>${s[2]}</small></div><span class="pill">열기 ↗</span></a>`}).join('')}</div>
+   <details class="sm"><summary>확인 순서와 기록 방법</summary><ul><li>검색어: 지역명 + 지표명 (예: “강남구 오피스 공실률”)</li><li>확인할 항목: 숫자, 단위(㎡/평, 억/만원), 면적 기준(전용/공급), 기간</li><li><b>자료의 기준일</b>을 반드시 함께 기록</li><li>민간 보고서: ${window.REPORTS.join(', ')}</li><li>해석: 숫자 → 변화 방향 → 원인 → 사업·투자에 주는 의미</li></ul></details>
+   <label class="fld" style="margin-top:10px"><span>조사 메모 (출처·기준일 포함)</span><textarea id="note-${n}" data-note="${n}" placeholder="예: 토지이음 2026-12-11 조회 · 제2종일반주거 · 용적률 200%">${esc(S.notes[n]||'')}</textarea></label>${chk(n,5,'자료 조사 1건 완료')}`);
+  h+=part(n,8,'이해도 테스트 (10문제)',`<div id="tb-d${n}">${testBox('d'+n)}</div>`,d.score!=null?d.score+'점':'');
+  const iv=S.iv[n]||{};
+  h+=part(n,9,'실무면접 연습',ivHTML(n,iv));
+  h+=part(n,10,'학습 완료 및 피드백',doneHTML(n));
+  return h}
+function ivHTML(n,iv){const D=DAYS[n],t0=termsForDay(n)[0];const kw=D.iv[1];const ans=iv.a||'';const hit=kw.filter(k=>ans.includes(k));
+  return `<p class="mut">면접 질문</p><p><b>Q. ${esc(D.iv[0])}</b></p>${t0?`<p class="mut">추가 질문: ${esc(t0.k)}를 30초 안에 설명해 보세요.</p>`:''}
+  <div class="row"><button class="ghost" data-act="ivt" data-s="30">30초 연습</button><button class="ghost" data-act="ivt" data-s="60">1분 연습</button><b id="ivt" style="font-size:22px;font-variant-numeric:tabular-nums"></b></div>
+  <textarea id="iva-${n}" data-iva="${n}" placeholder="답변을 적어 보세요. 결론 → 근거 → 실무 예시 순서가 좋아요.">${esc(ans)}</textarea>
+  <div id="ivk-${n}">${ivKw(n,ans)}</div>
+  <details class="sm"><summary>모범답변 뼈대</summary><p>${termsForDay(n).map(t=>esc(t.iv)).join(' ')}</p><p class="mut">구성: ① 한 문장 결론 ② 핵심 개념 2~3개 ③ 숫자 예시 ④ 실무에서의 활용</p></details>
+  <div class="ai" id="ai-iv${n}" ${AI['iv'+n]?'':'hidden'}>${AI['iv'+n]?md2html(AI['iv'+n].text):''}</div><div class="row">${aiBtn('aiiv','AI 답변 평가·모범답변',`data-n="${n}"`)}</div>${chk(n,6,'면접 답변 작성')}`}
+function ivKw(n,ans){const kw=DAYS[n].iv[1],hit=kw.filter(k=>ans.includes(k));return `<p class="mut" style="margin-top:8px">핵심 키워드 ${hit.length}/${kw.length}: ${kw.map(k=>`<span class="pill ${hit.includes(k)?'ok':''}">${esc(k)}</span>`).join(' ')}</p>${ans.length>10?`<p class="mut">키워드 평가 ${Math.round(hit.length/kw.length*100)}점 · ${hit.length<kw.length?'빠진 키워드: '+esc(kw.filter(k=>!hit.includes(k)).join(', ')):'핵심 키워드를 모두 담았어요'} · ${ans.length}자 (30초 답변은 약 150~200자)</p>`:''}`}
+function doneHTML(n){const d=dS(n),ck=d.checks.filter(Boolean).length,t=T['d'+n],weak=(d.weak||[]).map(k=>TK[k]).filter(Boolean);const nx=DAYS[n+1];
+  return `<div class="list">${kv('체크리스트',ck+'/7')}${kv('테스트 점수',d.score!=null?d.score+'점 ('+(d.correct??'-')+'/'+(d.total??10)+')':'미응시')}${kv('학습시간',hm(d.time||0))}${kv('학습 완료율',Math.round((ck/7*.7+(d.score!=null?.3:0))*100)+'%',1)}</div>
+  <p class="mut" style="margin-top:12px">부족한 개념</p><p>${weak.length?weak.map(t=>`<a href="#term-${encodeURIComponent(t.k)}">${esc(t.k)}</a>`).join(', '):(d.score!=null?'없음 — 잘했어요':'테스트 후 표시돼요')}</p>
+  <p class="mut">학습량·난이도 평가 (다음 수업에 반영돼요)</p><div class="row">${FB.map(f=>`<button class="ghost ${d.fb.includes(f)?'on':''}" data-act="fb" data-n="${n}" data-f="${f}">${f}</button>`).join('')}</div>
+  ${nx?`<p class="mut">다음 수업 예고</p><p><b>DAY ${pad(n+1)} · ${esc(nx.t)}</b><br>${esc(nx.g.join(' / '))}</p>`:'<p><b>60일 과정 마지막 수업입니다.</b> 다음은 엑셀 7일 집중과정이에요.</p>'}
+  <div class="row"><button class="btn" data-act="done" data-n="${n}">${d.done?'완료됨 · 다음 수업으로':'학습 완료하기'}</button></div>${d.init?'<p class="note">DAY 01은 초기 학습 데이터(완료 · 100점 · 체크 7/7 · 적당함)로 기록되어 있어요.</p>':''}`}
+
+/* ---------- 테스트 렌더 ---------- */
+function testBox(key,full){const t=T[key];if(!t)return `<div class="row"><button class="btn" data-act="tnew" data-k="${key}">${key.startsWith('rv')?'누적 복습 시작':'테스트 시작'}</button></div>`;
+  let h='';if(t.graded)h+=`<div class="score"><b>${t.score}</b><span>점 / 100 · ${t.correct}/${t.qs.length} 정답</span></div>`;
+  h+=t.qs.map((q,i)=>qHTML(t,q,i)).join('');
+  h+=`<div class="row">${t.graded?`<button class="ghost" data-act="tnew" data-k="${key}">새 문제로 다시</button>${t.score<100?`<button class="btn" data-act="tretry" data-k="${key}">틀린 문제 다시 풀기</button>`:''}`:`<button class="btn" data-act="tgrade" data-k="${key}">채점하기</button><small class="mut">${Object.keys(t.ans).length}/${t.qs.length} 답함</small>`}</div>`;
+  return h}
+function qHTML(t,q,i){const a=t.ans[i],g=t.graded,ok=g&&isRight(q,a),st=S.qs[q.id];
+  let h=`<div class="q ${g?(ok?'ok':'bad'):''}"><div class="qh"><b>Q${i+1}</b><span class="pill">${esc(q.lab||'')}</span>${g?`<span class="pill ${ok?'ok':'bad'}">${ok?'정답':'오답'}</span>`:''}</div><p style="white-space:pre-line">${esc(q.q)}</p>`;
+  if(q.type==='mc')h+=q.opts.map((o,j)=>`<label class="opt ${g?(j===q.a?'ok':(+a===j?'bad':'')):''}"><input type="radio" name="${t.key}-${i}" data-act="tans" data-k="${t.key}" data-i="${i}" value="${j}" ${+a===j&&a!==undefined?'checked':''} ${g?'disabled':''}><span>${esc(o)}</span></label>`).join('');
+  else h+=`<div class="row"><input type="number" step="any" inputmode="decimal" style="max-width:220px" data-tnum="${t.key}" data-i="${i}" value="${esc(a??'')}" ${g?'disabled':''} placeholder="숫자 입력"> <span>${esc(q.u)}</span></div><small class="mut">소수점 둘째 자리까지, 오차 1% 이내 정답</small>`;
+  if(g)h+=`<div class="ex"><b>정답: ${esc(q.type==='mc'?q.opts[q.a]:fmt(q.a,2)+' '+q.u)}</b><br>${esc(q.ex)}${st?`<br><small class="mut">이 문제 누적 정답률 ${Math.round(st.c/(st.c+st.w)*100)}% (${st.c+st.w}회)</small>`:''}</div>`;
+  return h+'</div>'}
+function refreshTest(key){const el=document.getElementById('tb-'+key);if(el)el.innerHTML=testBox(key);else route()}
+
+/* ---------- 화면: 용어 ---------- */
+let tq='',tcat='',tfil='';
+function vTerms(){return `<h2 style="margin:18px 0 10px">실무용어 사전 <small class="mut">${TERMS.length}개</small></h2><input type="search" id="tq" placeholder="영어·한국어 검색 (예: NOI, 자본환원율)" value="${esc(tq)}"><div class="chips" style="margin:10px 0"><button class="ghost ${!tcat&&!tfil?'on':''}" data-act="tcat" data-c="">전체</button><button class="ghost ${tfil==='fav'?'on':''}" data-act="tfil" data-f="fav">★ 즐겨찾기</button><button class="ghost ${tfil==='learn'?'on':''}" data-act="tfil" data-f="learn">학습한 용어</button><button class="ghost ${tfil==='weak'?'on':''}" data-act="tfil" data-f="weak">취약</button>${CATS.map(c=>`<button class="ghost ${tcat===c?'on':''}" data-act="tcat" data-c="${c}">${c}</button>`).join('')}</div><div class="row"><a class="btn" href="#cards">암기 카드 시작</a></div><div id="tlist">${termList()}</div>`}
+function termList(){const q=tq.trim().toLowerCase(),ld=Math.max(lastDone(),curDay());const r=TERMS.filter(t=>(!tcat||t.cat===tcat)&&(!q||(t.k+' '+t.f+' '+t.ko+' '+t.def).toLowerCase().includes(q))&&(tfil!=='fav'||S.favTerms.includes(t.k))&&(tfil!=='learn'||t.d<=ld)&&(tfil!=='weak'||lvl(t)===1));
+  return r.length?`<div class="list">${r.map(t=>`<a class="item" href="#term-${encodeURIComponent(t.k)}"><div class="grow"><b>${esc(t.k)}</b> <span class="mut">${esc(t.ko)}</span>${S.favTerms.includes(t.k)?' ★':''}<br><small>${esc(t.easy)}</small></div><div style="text-align:right">${lvHTML(lvl(t))}<br><small class="mut">${t.d<=ld?'DAY '+pad(t.d):'DAY '+pad(t.d)+' 예정'}</small></div></a>`).join('')}</div>`:'<p class="empty">해당하는 용어가 없어요.</p>'}
+function vTerm(k){const t=TK[k];if(!t)return '<p class="empty">용어를 찾을 수 없어요.</p>';const m=S.terms[k]||{c:0,w:0};return `<div style="margin-top:16px">${termCard(t,1)}</div><p class="mut">학습 기록: 정답 ${m.c}회 · 오답 ${m.w}회</p><div class="row"><a class="ghost" style="display:inline-flex;align-items:center" href="#day-${t.d}">DAY ${pad(t.d)} 수업 보기</a>${aiBtn('aiterm','AI에게 다른 예시로 설명 듣기',`data-k="${esc(k)}"`)}</div><div class="ai" id="ai-term" hidden></div>`}
+let card={i:0,flip:false,pool:[]};
+function vCards(){const ld=Math.max(lastDone(),1);if(!card.pool.length){const pool=TERMS.filter(t=>t.d<=ld);card.pool=shuf(rngOf(Date.now()),pool).sort((a,b)=>weight(b)-weight(a));card.i=0;card.flip=false}
+  const t=card.pool[card.i%card.pool.length];return `<h2 style="margin:18px 0 6px">암기 카드</h2><p class="mut">${card.i%card.pool.length+1}/${card.pool.length} · 약한 용어부터 나와요. 카드를 누르면 뒤집혀요.</p><div class="card-fl" data-act="flip">${card.flip?`<h3>${esc(t.ko)}</h3><p>${esc(t.easy)}</p>${t.fx!=='-'?`<p class="fx" style="color:var(--ink)">${esc(t.fx)}</p>`:''}<small>${esc(t.ex)}</small>`:`<h2>${esc(t.k)}</h2><p>${esc(t.f)}</p>`}</div><div class="row" style="justify-content:center"><button class="ghost" data-act="cardno">모르겠어요</button><button class="btn" data-act="cardyes">알아요</button></div><p class="center mut" style="text-align:center">${lvHTML(lvl(t))}</p>`}
+
+/* ---------- 화면: 테스트 모음/오답 ---------- */
+function vTests(){const c=curDay();const it=(k,t,s)=>{const x=T[k];return `<a class="item" href="#test-${k}"><div class="grow"><b>${t}</b><br><small>${s}</small></div><span class="pill ${x&&x.graded?'ok':''}">${x&&x.graded?x.score+'점':'시작'}</span></a>`};
+  return `<h2 style="margin:18px 0 10px">테스트</h2><div class="list">${it('rv'+c,`DAY ${pad(c)} 누적 복습`,'오늘 새 용어 제외 · 오답 우선')}${it('d'+c,`DAY ${pad(c)} 이해도 테스트`,'10문제 · 개념·계산·상황·비교·복습')}${it('rand','무작위 복습','학습한 전체 용어에서 10문제')}${it('wrong','오답 다시 풀기',`미해결 ${S.wrong.filter(w=>!w.ok).length}개`)}${it('mock','전체 모의평가','30문제 · 학습한 범위 전체')}</div><section class="blk"><h3>분야별 테스트</h3><div class="list">${SECTIONS.map(s=>it('sec'+s.n,`${s.n}. ${s.t}`,`DAY ${s.a}~${s.b} 범위`)).join('')}</div></section>`}
+function vTest(key){if(!T[key]&&key!=='wrong')makeTest(key);if(key==='wrong'&&(!T.wrong||T.wrong.graded===false&&!T.wrong.qs.length))makeTest('wrong');const t=T[key];if(!t||!t.qs.length)return '<p class="empty">풀 문제가 없어요. 수업을 먼저 진행해 주세요.</p>';return `<h2 style="margin:18px 0 6px">${esc(t.title)}</h2><p class="mut">${t.qs.length}문항 · 모든 문제에 해설이 있어요</p><div id="tb-${key}">${testBox(key)}</div>`}
+let wtab='open';
+function vWrong(){const arr=S.wrong.filter(w=>wtab==='open'?!w.ok:w.ok);return `<h2 style="margin:18px 0 10px">오답노트</h2><div class="chips"><button class="ghost ${wtab==='open'?'on':''}" data-act="wtab" data-t="open">미해결 ${S.wrong.filter(w=>!w.ok).length}</button><button class="ghost ${wtab==='ok'?'on':''}" data-act="wtab" data-t="ok">해결됨 ${S.wrong.filter(w=>w.ok).length}</button></div><div class="row"><button class="btn" data-act="tnew" data-k="wrong" data-go="1">미해결 오답 다시 풀기</button>${aiBtn('aiwhy','AI: 틀린 이유 설명')}</div><div class="ai" id="ai-why" hidden></div>
+  ${arr.length?arr.map(w=>`<div class="q"><div class="qh"><span class="pill">${esc(w.q.lab||'')}</span><small class="mut">${esc(w.src)} · ${esc(w.at)} · 틀린 횟수 ${w.n}</small></div><p style="white-space:pre-line">${esc(w.q.q)}</p><div class="ex"><b>정답: ${esc(w.q.type==='mc'?w.q.opts[w.q.a]:fmt(w.q.a,2)+' '+w.q.u)}</b><br>${esc(w.q.ex)}${w.q.tk&&TK[w.q.tk]?`<br><a href="#term-${encodeURIComponent(w.q.tk)}">용어 다시 보기: ${esc(w.q.tk)}</a>`:''}</div></div>`).join(''):'<p class="empty">여기는 비어 있어요.</p>'}`}
+
+/* ---------- 화면: 계산기 ---------- */
+function vCalc(){const gs=[...new Set(CALCS.map(c=>c.g))];return `<h2 style="margin:18px 0 10px">실무 계산기</h2>${gs.map(g=>`<section class="blk"><h3>${g}</h3><div class="list">${CALCS.filter(c=>c.g===g).map(c=>`<a class="item" href="#calc-${c.id}"><div class="grow"><b>${c.n}</b></div><span class="pill">열기</span></a>`).join('')}</div></section>`).join('')}`}
+function vCalcOne(id){const c=CX[id];return c?`<h2 style="margin:18px 0 10px">${c.n}</h2><div class="card">${calcHTML(id)}</div>`:'<p class="empty">계산기를 찾을 수 없어요.</p>'}
+
+/* ---------- 화면: 통계·더보기 ---------- */
+function vMore(){const wrongN=S.wrong.filter(w=>!w.ok).length;const it=(h,t,s)=>`<a class="item" href="${h}"><div class="grow"><b>${t}</b><br><small>${s}</small></div><span class="pill">›</span></a>`;
+  return stats()+`<section class="blk"><h3>더보기</h3><div class="list">${it('#tests','테스트','누적 복습 · 분야별 · 전체 모의평가')}${it('#wrong','오답노트',`미해결 ${wrongN}개`)}${it('#tutor','AI 실무 강사','질문·심화 설명·유사 문제·면접 평가')}${it('#portfolio','포트폴리오 관리','대표 3개 · 확장 15개 · 취업 준비 목표')}${it('#alerts','학습 알림','12:30 용어 · 22:00 수업 · 캘린더 등록')}${it('#data','데이터 저장·내보내기',$('#sync').textContent)}</div></section>`}
+function stats(){const days=Object.entries(S.days).filter(([n,d])=>d.score!=null).map(([n,d])=>[+n,d.score]).sort((a,b)=>a[0]-b[0]);const avg=days.length?Math.round(days.reduce((s,x)=>s+x[1],0)/days.length):0;const tot=Object.values(S.time).reduce((a,b)=>a+b,0);
+  const catAcc=CATS.map(c=>{let k=0,w=0;TERMS.filter(t=>t.cat===c).forEach(t=>{const m=S.terms[t.k];if(m){k+=m.c;w+=m.w}});return[c,k+w?k/(k+w):null,k+w]});
+  const allQ=Object.values(S.qs);const qc=allQ.reduce((a,b)=>a+b.c,0),qw=allQ.reduce((a,b)=>a+b.w,0);const mastered=TERMS.filter(t=>lvl(t)===3).length;
+  const weakC=catAcc.filter(x=>x[1]!=null&&x[2]>=3).sort((a,b)=>a[1]-b[1])[0];
+  return `<h2 style="margin:18px 0 10px">학습 통계</h2><div class="stats"><div class="stat"><b>${Math.round(doneCount()/60*100)}%</b><span>전체 진도</span></div><div class="stat"><b>${hm(tot)}</b><span>누적 학습시간</span></div><div class="stat"><b>${avg}</b><span>평균 점수</span></div><div class="stat"><b>${streak()}일</b><span>연속 학습</span></div><div class="stat"><b>${qc+qw?Math.round(qw/(qc+qw)*100):0}%</b><span>오답률</span></div><div class="stat"><b>${mastered}</b><span>숙련 용어</span></div><div class="stat"><b>${S.reviews.length}</b><span>복습 횟수</span></div><div class="stat"><b>${pfProg()}%</b><span>포트폴리오</span></div></div>
+  ${weakC?`<p class="banner">취약 분야: <b>${esc(weakC[0])}</b> 정답률 ${Math.round(weakC[1]*100)}%</p>`:''}
+  <section class="blk"><h3>분야별 이해도</h3><div class="card">${catAcc.map(([c,a,n])=>`<div class="hbar"><span>${c}</span><div class="t ${a==null?'c':a<.6?'b':a>=.8?'p':''}" style="width:${a==null?2:Math.max(2,a*100)}%;${a==null?'opacity:.3':''}"></div><span>${a==null?'기록 없음':Math.round(a*100)+'%'}</span></div>`).join('')}<p class="note">테스트·암기 카드 정답률 기준. 빨강 60% 미만, 초록 80% 이상.</p></div></section>
+  <section class="blk"><h3>일차별 점수</h3><div class="card">${days.length?days.map(([n,s])=>`<div class="hbar"><span>DAY ${pad(n)}</span><div class="t ${s<60?'b':s>=80?'p':''}" style="width:${Math.max(2,s)}%"></div><span>${s}점</span></div>`).join(''):'<p class="mut">아직 점수가 없어요.</p>'}</div></section>`}
+
+/* ---------- 화면: AI 강사 ---------- */
+let chat=null;
+function vTutor(){if(!chat)chat=(AI.chat&&AI.chat.m)||[];const c=curDay();const modes=[['초보자용 설명',`DAY ${pad(c)} 주제를 비유와 숫자 예시로 아주 쉽게 설명해 주세요.`],['심화 설명',`DAY ${pad(c)} 주제를 실무자 수준으로 심화 설명해 주세요.`],['실제 사례',`DAY ${pad(c)} 주제와 관련된 국내 실제 사례를 출처·기준일과 함께, 확실하지 않으면 확인 필요로 표시해 설명해 주세요.`],['계산 과정',`DAY ${pad(c)} 주제의 핵심 계산을 단계별로 보여 주세요.`],['유사 문제 출제',`DAY ${pad(c)} 범위에서 계산 문제 2개와 실무 상황 문제 1개를 내고, 정답과 해설은 맨 아래에 따로 적어 주세요.`],['틀린 이유',`내 최근 오답의 틀린 이유와 헷갈리는 개념을 설명해 주세요.\n${S.wrong.filter(w=>!w.ok).slice(0,4).map(w=>'- '+w.q.q.replace(/\n/g,' ')+' / 정답: '+(w.q.type==='mc'?w.q.opts[w.q.a]:w.q.a)).join('\n')}`],['취약 분야 복습',`내 취약 용어(${TERMS.filter(t=>lvl(t)===1).slice(0,6).map(t=>t.k).join(', ')||'아직 없음'})를 중심으로 10분 복습 자료를 만들어 주세요.`],['학습량·진도 추천',`내 학습 현황: 완료 ${doneCount()}일, 오늘 계획 DAY ${planDay()}, 평균 점수 ${(()=>{const s=Object.values(S.days).filter(d=>d.score!=null);return s.length?Math.round(s.reduce((a,d)=>a+d.score,0)/s.length):'-'})()}, 미해결 오답 ${S.wrong.filter(w=>!w.ok).length}개. 투자자산운용사 시험(2027-03-07)과 병행할 때 이번 주 학습량과 진도를 추천해 주세요.`]];
+  return `<h2 style="margin:18px 0 6px">AI 실무 강사</h2><p class="mut">궁금한 개념을 물어보세요. 답변은 참고용이며, 법령·시장 수치는 공식 자료로 확인하세요.</p><div class="chips" style="margin:8px 0">${modes.map(([l,p])=>`<button class="ghost" data-act="tmode" data-p="${esc(p)}">${l}</button>`).join('')}</div>
+  <div id="chat">${chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md2html(m.content)}</div>`).join('')||'<p class="empty">예: “LTV랑 LTC 차이를 예시로 알려줘”</p>'}</div>
+  <div data-needai ${sampleFn?'':'hidden'}><textarea id="chatin" placeholder="질문 입력" style="min-height:80px"></textarea><div class="row"><button class="btn" data-act="chatsend">보내기</button><button class="ghost" data-act="chatclear">대화 지우기</button></div></div><p class="mut" data-noai ${sampleFn?'hidden':''}>AI 강사는 Claude에서 이 앱을 열었을 때 사용할 수 있어요.</p>`}
+async function chatSend(text){if(!text.trim())return;chat.push({role:'user',content:text});const box=$('#chat');let msgs=chat.slice(-12);while(msgs.length&&msgs[0].role!=='user')msgs=msgs.slice(1);msgs=msgs.map(m=>({role:m.role,content:m.content}));msgs[0].content=GUIDE+ctx(curDay())+'\n\n'+msgs[0].content;
+  box.innerHTML=chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${m.role==='user'?esc(m.content):md2html(m.content)}</div>`).join('')+'<div class="msg a" id="live">생각 중…</div>';
+  try{const txt=await ask(msgs,t=>{const l=$('#live');if(l)l.innerHTML=md2html(t)});chat.push({role:'assistant',content:txt});AI.chat={m:chat.slice(-30),at:Date.now()};saveAI('chat');if(location.hash==='#tutor')route()}catch(e){const l=$('#live');if(l)l.textContent=aiErr(e);chat.pop()}}
+
+/* ---------- 화면: 포트폴리오 ---------- */
+function pfS(id){return S.pf[id]||(S.pf[id]={name:'',addr:'',steps:{},out:{},src:[],res:'',calc:[]})}
+function pfProg(){let a=0,b=0;window.PORTFOLIOS.forEach(p=>{const s=S.pf[p.id]||{steps:{},out:{}};a+=Object.values(s.steps||{}).filter(Boolean).length+Object.values(s.out||{}).filter(Boolean).length;b+=p.steps.length+p.out.length});return Math.round(a/b*100)}
+function vPf(){return `<h2 style="margin:18px 0 6px">포트폴리오 관리</h2><p class="mut">대표 포트폴리오 3개를 우선합니다. 실제 제작은 2027년 3월 8일부터, 지금은 분석 절차를 예행연습해요.</p>
+  ${window.PORTFOLIOS.map(p=>{const s=pfS(p.id),done=Object.values(s.steps).filter(Boolean).length+Object.values(s.out).filter(Boolean).length,tot=p.steps.length+p.out.length;return `<details class="part"><summary><span class="pn">${p.days}</span><b>${p.t}</b><small class="mut">${Math.round(done/tot*100)}%</small></summary><div class="in">
+   <div class="bar"><i style="width:${done/tot*100}%"></i></div>
+   <label class="fld" style="margin-top:10px"><span>분석 대상 부동산</span><input type="text" data-pf="${p.id}" data-f="name" value="${esc(s.name)}" placeholder="예: ○○동 역세권 부지 (가상)"></label>
+   <label class="fld" style="margin-top:8px"><span>위치·면적·용도지역 메모</span><input type="text" data-pf="${p.id}" data-f="addr" value="${esc(s.addr)}"></label>
+   <p class="mut" style="margin-top:12px">분석 항목 체크리스트</p>${p.steps.map((x,j)=>`<label class="chk"><input type="checkbox" data-act="pfchk" data-p="${p.id}" data-t="steps" data-j="${j}" ${s.steps[j]?'checked':''}> ${x}</label>`).join('')}
+   <p class="mut">결과물</p>${p.out.map((x,j)=>`<label class="chk"><input type="checkbox" data-act="pfchk" data-p="${p.id}" data-t="out" data-j="${j}" ${s.out[j]?'checked':''}> ${x}</label>`).join('')}
+   <details class="sm"><summary>PPT 목차</summary><ol>${p.ppt.map(x=>`<li>${x}</li>`).join('')}</ol></details>
+   <details class="sm"><summary>엑셀 양식 구성</summary><ul>${p.xls.map(x=>`<li>${x}</li>`).join('')}</ul><p class="note">엑셀 파일은 2월 9일~15일 집중과정에서 직접 만듭니다.</p></details>
+   <p class="mut" style="margin-top:10px">자료 및 출처</p>${s.src.map((x,j)=>`<div class="kv"><span>${esc(x.t)}<br><small class="mut">${esc(x.d)} ${/^https:\/\//.test(x.u)?`· <a href="${esc(x.u)}" target="_blank" rel="noopener">링크</a>`:esc(x.u)}</small></span><button class="ghost" style="min-height:36px" data-act="pfdel" data-p="${p.id}" data-j="${j}">삭제</button></div>`).join('')}
+   <div class="inputs" style="margin-top:6px"><input type="text" id="src-t-${p.id}" placeholder="자료명 (예: 토지이용계획)"><input type="text" id="src-d-${p.id}" placeholder="기준일 (예: 2026-12-11)"><input type="text" id="src-u-${p.id}" placeholder="https:// 주소 또는 출처" style="grid-column:1/-1"></div><div class="row"><button class="ghost" data-act="pfsrc" data-p="${p.id}">출처 추가</button></div>
+   ${s.calc.length?`<p class="mut">저장한 계산 결과</p>${s.calc.map(c=>`<div class="ex"><b>${esc(c.n)}</b> <small class="mut">${esc(c.at)}</small><br>${esc(c.t)}</div>`).join('')}`:''}
+   <label class="fld" style="margin-top:10px"><span>분석 결과·최종 의견</span><textarea data-pf="${p.id}" data-f="res">${esc(s.res)}</textarea></label>
+   <div class="ai" id="ai-pf${p.id}" ${AI['pf'+p.id]?'':'hidden'}>${AI['pf'+p.id]?md2html(AI['pf'+p.id].text):''}</div><div class="row">${aiBtn('aipf','AI 최종 보고서 검토',`data-p="${p.id}"`)}</div></div></details>`}).join('')}
+  <section class="blk"><h3>확장 포트폴리오 15개 <small class="mut">장기 목표</small></h3><div class="card">${window.EXT_PF.map((x,j)=>`<label class="chk"><input type="checkbox" data-act="extchk" data-j="${j}" ${S.ext.includes(j)?'checked':''}> ${x}</label>`).join('')}</div></section>
+  <section class="blk"><h3>추가 취업 준비 목표</h3><div class="card">${window.GOALS.map(([k,l,g])=>{const v=S.goals[k]||0;return `<div class="hbar" style="grid-template-columns:8em minmax(0,1fr) auto"><span>${l}</span><div class="bar"><i style="width:${Math.min(100,v/g*100)}%"></i></div><span><button class="ghost" style="min-height:36px;padding:0 10px" data-act="goal" data-k="${k}" data-d="-1" aria-label="${l} 줄이기">−</button> ${v}/${g} <button class="ghost" style="min-height:36px;padding:0 10px" data-act="goal" data-k="${k}" data-d="1" aria-label="${l} 늘리기">+</button></span></div>`}).join('')}<p class="note">면접 답변을 작성한 수업: ${Object.values(S.iv).filter(x=>x.a&&x.a.length>20).length}일 · 실무용어 학습 ${TERMS.filter(t=>t.d<=lastDone()).length}/${TERMS.length}개</p></div></section>`}
+
+/* ---------- 화면: 알림·데이터 ---------- */
+function vAlerts(){const n=S.notif;return `<h2 style="margin:18px 0 6px">학습 알림</h2><p class="note">이 앱은 웹 페이지라서 닫혀 있을 때 휴대폰 푸시를 보낼 수 없어요. 대신 ① 앱을 열면 시간에 맞춰 홈 상단에 알림 배너가 뜨고 ② 아래 버튼으로 매일 알림을 캘린더에 등록할 수 있어요.</p>
+  <div class="card"><label class="fld"><span>신규 실무용어 3개 + 누적 복습</span><input type="time" id="n-t1" value="${esc(n.t1)}"></label><label class="fld" style="margin-top:10px"><span>부동산 실무 수업</span><input type="time" id="n-t2" value="${esc(n.t2)}"></label>
+  <label class="chk"><input type="checkbox" id="n-undone" ${n.undone?'checked':''}> 미완료 수업 알림</label><label class="chk"><input type="checkbox" id="n-wrong" ${n.wrong?'checked':''}> 오답 복습 알림 (미해결 5개 이상)</label>
+  <p class="mut" style="margin-top:10px">사용자 지정 알림</p>${(n.custom||[]).map((c,j)=>`<div class="kv"><span>${esc(c.t)} · ${esc(c.l)}</span><button class="ghost" style="min-height:36px" data-act="ndel" data-j="${j}">삭제</button></div>`).join('')}<div class="inputs" style="margin-top:6px"><input type="time" id="n-ct"><input type="text" id="n-cl" placeholder="내용 (예: 오답 5개 풀기)"></div><div class="row"><button class="ghost" data-act="nadd">추가</button></div></div>
+  <div class="row"><button class="btn" data-act="ics">캘린더 알림 파일(.ics) 받기</button></div><p class="mut">2026-12-11부터 2027-03-07까지 매일 반복되는 알림이 등록돼요.</p><div id="icsbox"></div>`}
+function ics(){const n=S.notif;const ev=[[n.t1,'실무용어 3개 + 누적 복습','오늘의 신규 용어 3개와 누적 복습 10문제'],[n.t2,'부동산 실무 수업','오늘의 DAY 수업 약 60분'],...(n.custom||[]).map(c=>[c.t,c.l||'학습 알림','부동산 실무 60일'])];let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//re-academy//KO\r\nCALSCALE:GREGORIAN\r\n';ev.forEach(([t,sum,desc],i)=>{if(!t)return;const [h,m]=t.split(':');s+=`BEGIN:VEVENT\r\nUID:rea-${i}-${h}${m}@re-academy\r\nDTSTAMP:20261211T000000Z\r\nDTSTART;TZID=Asia/Seoul:20261211T${h}${m}00\r\nDURATION:PT30M\r\nRRULE:FREQ=DAILY;UNTIL=20270307T145900Z\r\nSUMMARY:${sum}\r\nDESCRIPTION:${desc}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nTRIGGER:PT0M\r\nDESCRIPTION:${sum}\r\nEND:VALARM\r\nEND:VEVENT\r\n`});return s+'END:VCALENDAR\r\n'}
+async function offer(name,text,boxSel){try{if(dl){await dl.save({filename:name,data:text});const b=$(boxSel);if(b)b.innerHTML='<p class="pill ok">저장했어요</p>';return}}catch(e){if(e&&(e.code==='declined'||e.code==='rate_limited'))return}const box=$(boxSel);if(box)box.innerHTML=`<p class="mut">파일 저장을 쓸 수 없어 내용을 아래에 표시했어요. 복사해서 메모·파일로 저장하세요.</p><textarea readonly style="min-height:160px">${esc(text)}</textarea><div class="row"><button class="ghost" data-act="copy">복사</button></div>`}
+function vData(){return `<h2 style="margin:18px 0 6px">데이터 저장</h2><div class="card">${kv('저장 상태',esc($('#sync').textContent))}<p class="note">학습 진도·답안·점수·오답노트·메모·즐겨찾기·피드백은 자동 저장되고 다시 열면 복원돼요. Claude 로그인 상태에서는 계정에 동기화되어 다른 기기에서도 이어서 볼 수 있어요(본인만 볼 수 있는 개인 저장공간).</p></div>
+  <section class="blk"><h3>내보내기</h3><div class="row"><button class="btn" data-act="exp1">학습 기록 내보내기 (JSON)</button><button class="ghost" data-act="exp2">커리큘럼·문제 데이터 내보내기</button></div><div id="expbox"></div></section>
+  <section class="blk"><h3>가져오기</h3><p class="mut">내보낸 학습 기록 파일로 복원합니다. 현재 기록을 덮어써요.</p><input type="file" id="imp" accept="application/json,.json"><div id="impmsg"></div></section>`}
+
+/* ---------- 라우터 ---------- */
+let curView='';
+function route(){const h=decodeURIComponent(location.hash.slice(1))||'home';let html='',title='부동산 실무 60일',tab='more',back=false;
+  if(h==='home'){html=vHome();tab='home'}
+  else if(h==='curriculum'){html=vCur();tab='curriculum';title='커리큘럼'}
+  else if(h.startsWith('day-')){const n=+h.slice(4);html=vLesson(n);tab='curriculum';title='DAY '+pad(n);back=true}
+  else if(h==='terms'){html=vTerms();tab='terms';title='실무용어'}
+  else if(h.startsWith('term-')){html=vTerm(h.slice(5));tab='terms';title='용어';back=true}
+  else if(h==='cards'){html=vCards();tab='terms';title='암기 카드';back=true}
+  else if(h==='calc'){html=vCalc();tab='calc';title='실무 계산기'}
+  else if(h.startsWith('calc-')){html=vCalcOne(h.slice(5));tab='calc';title='계산기';back=true}
+  else if(h==='tests'){html=vTests();title='테스트';back=true}
+  else if(h.startsWith('test-')){html=vTest(h.slice(5));title='테스트';back=true}
+  else if(h==='wrong'){html=vWrong();title='오답노트';back=true}
+  else if(h==='tutor'){html=vTutor();title='AI 실무 강사';back=true}
+  else if(h==='portfolio'){html=vPf();title='포트폴리오';back=true}
+  else if(h==='alerts'){html=vAlerts();title='학습 알림';back=true}
+  else if(h==='data'){html=vData();title='데이터';back=true}
+  else {html=vMore();title='통계·더보기'}
+  $('#view').innerHTML=html;$('#ttl').textContent=title;$('#back').hidden=!back;
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.tab===tab));
+  if(curView!==h){window.scrollTo(0,0);curView=h}}
+window.addEventListener('hashchange',route);
+$('#back').addEventListener('click',()=>history.length>1?history.back():location.hash='home');
+
+/* ---------- 이벤트 ---------- */
+let ivTimer=null;
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.pk;if(k)openP[k]=e.target.open},true);
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,ds=el.dataset;
+  if(el.tagName==='INPUT'&&el.type!=='button'){ /* change handler */ }
+  if(a==='csec'){curSec=+ds.n;curFav=false;route()}
+  else if(a==='cfav'){curFav=!curFav;curSec=0;route()}
+  else if(a==='lchk'){const d=dS(+ds.n);d.checks[+ds.i]=el.checked;markActive();save();const c=d.checks.filter(Boolean).length;const lb=$('#lbar');if(lb)lb.style.width=c/7*100+'%';const lc=$('#lck');if(lc)lc.textContent=c+'/7';document.querySelectorAll(`[data-act=lchk][data-i="${ds.i}"]`).forEach(x=>x.checked=el.checked)}
+  else if(a==='xchk'){const s=S.excel[ds.id]||(S.excel[ds.id]={});s[ds.j]=el.checked;save()}
+  else if(a==='dfav'){const n=+ds.n;S.favDays=S.favDays.includes(n)?S.favDays.filter(x=>x!==n):[...S.favDays,n];save();el.textContent=S.favDays.includes(n)?'★':'☆'}
+  else if(a==='tfav'){const k=ds.k;S.favTerms=S.favTerms.includes(k)?S.favTerms.filter(x=>x!==k):[...S.favTerms,k];save();el.textContent=S.favTerms.includes(k)?'★':'☆'}
+  else if(a==='tnew'){const k=ds.k;makeTest(k);if(ds.go&&location.hash!=='#test-'+k)location.hash='test-'+k;else refreshTest(k)}
+  else if(a==='tans'){const t=T[ds.k];t.ans[+ds.i]=+el.value;saveT(ds.k);const s=el.closest('[id^=tb-]');const sm=s&&s.querySelector('.row small');if(sm)sm.textContent=Object.keys(t.ans).length+'/'+t.qs.length+' 답함'}
+  else if(a==='tgrade'){const t=T[ds.k];const un=t.qs.length-Object.keys(t.ans).filter(i=>t.ans[i]!==''&&t.ans[i]!=null).length;grade(ds.k);refreshTest(ds.k);const n=/^d\d+$/.test(ds.k)?+ds.k.slice(1):null;if(n){const sub=document.querySelector(`[data-pk="${n}-8"] summary small`);if(sub)sub.textContent=T[ds.k].score+'점'}const box=document.getElementById('tb-'+ds.k);if(box)box.scrollIntoView({block:'start'})}
+  else if(a==='tretry'){const src=T[ds.k];const wq=src.qs.filter((q,i)=>!isRight(q,src.ans[i]));T.wrong={key:'wrong',title:'틀린 문제 다시 풀기',qs:wq,ans:{},graded:false,score:null,at:Date.now()};saveT('wrong');location.hash='test-wrong';route()}
+  else if(a==='wtab'){wtab=ds.t;route()}
+  else if(a==='fb'){const d=dS(+ds.n),f=ds.f;d.fb=d.fb.includes(f)?d.fb.filter(x=>x!==f):[...d.fb,f];save();el.classList.toggle('on',d.fb.includes(f))}
+  else if(a==='done'){const n=+ds.n,d=dS(n);if(!d.done){d.done=true;d.doneAt=today();markActive();save()}location.hash=n<60?'day-'+(n+1):'home'}
+  else if(a==='creset'){delete S.calc[ds.id];save();const box=el.closest('.calc');box.outerHTML=calcHTML(ds.id)}
+  else if(a==='csave'){const id=ds.id,box=$('#co-'+id);const txt=[...box.querySelectorAll(':scope>.kv')].map(k=>k.textContent.replace(/\s+/g,' ').trim()).join(' · ');const which=prompt2(el,id,txt)}
+  else if(a==='pfpick'){const s=pfS(ds.p);s.calc.unshift({n:CX[ds.id].n,t:ds.t,at:today()});s.calc=s.calc.slice(0,20);save();el.parentElement.innerHTML='<span class="pill ok">저장했어요</span>'}
+  else if(a==='ivt'){clearInterval(ivTimer);let s=+ds.s;const o=$('#ivt');o.textContent=s+'초';ivTimer=setInterval(()=>{s--;const x=$('#ivt');if(!x){clearInterval(ivTimer);return}x.textContent=s>0?s+'초':'시간 종료';if(s<=0)clearInterval(ivTimer)},1000)}
+  else if(a==='flip'){card.flip=!card.flip;route()}
+  else if(a==='cardyes'||a==='cardno'){const t=card.pool[card.i%card.pool.length];const m=S.terms[t.k]||(S.terms[t.k]={c:0,w:0});a==='cardyes'?m.c++:m.w++;markActive();save();card.i++;card.flip=false;route()}
+  else if(a==='tcat'){tcat=ds.c;tfil='';route()}
+  else if(a==='tfil'){tfil=tfil===ds.f?'':ds.f;route()}
+  else if(a==='pfchk'){const s=pfS(ds.p);s[ds.t][ds.j]=el.checked;save()}
+  else if(a==='extchk'){const j=+ds.j;S.ext=el.checked?[...new Set([...S.ext,j])]:S.ext.filter(x=>x!==j);save()}
+  else if(a==='goal'){S.goals[ds.k]=Math.max(0,(S.goals[ds.k]||0)+ +ds.d);save();route()}
+  else if(a==='pfsrc'){const p=ds.p,t=$('#src-t-'+p).value.trim();if(!t)return;pfS(p).src.push({t,d:$('#src-d-'+p).value.trim(),u:$('#src-u-'+p).value.trim()});save();route()}
+  else if(a==='pfdel'){pfS(ds.p).src.splice(+ds.j,1);save();route()}
+  else if(a==='nadd'){const t=$('#n-ct').value;if(!t)return;S.notif.custom.push({t,l:$('#n-cl').value.trim()});save();route()}
+  else if(a==='ndel'){S.notif.custom.splice(+ds.j,1);save();route()}
+  else if(a==='ics'){offer('부동산실무_학습알림.ics',ics(),'#icsbox')}
+  else if(a==='exp1'){offer('부동산실무_학습기록_'+today()+'.json',JSON.stringify({app:'re-academy',exported:new Date().toString(),state:S,tests:T,ai:AI},null,1),'#expbox')}
+  else if(a==='exp2'){offer('부동산실무_커리큘럼_문제데이터.json',JSON.stringify({sections:SECTIONS,days:DAYS.slice(1).map((d,i)=>Object.assign({day:i+1,date:ymd(dayDate(i+1))},d)),excel:window.EXCEL,terms:TERMS,sites:window.SITES,portfolios:window.PORTFOLIOS,savedTests:T},null,1),'#expbox')}
+  else if(a==='copy'){const ta=el.closest('div').previousElementSibling;try{await navigator.clipboard.writeText(ta.value);el.textContent='복사됨'}catch(err){ta.select();el.textContent='길게 눌러 복사하세요'}}
+  else if(a==='tmode'){$('#chatin').value=ds.p;$('#chatin').focus()}
+  else if(a==='chatsend'){const v=$('#chatin').value;$('#chatin').value='';chatSend(v)}
+  else if(a==='chatclear'){chat=[];AI.chat={m:[],at:Date.now()};saveAI('chat');route()}
+  else if(a==='ailec'||a==='ailec2'){const n=+ds.n,D=DAYS[n],ad=adapt(n);const tm=termsForDay(n).map(t=>t.k+'('+t.ko+')').join(', ');
+    runAI('lec'+n,GUIDE+ctx(n)+`\n\n과제: DAY ${pad(n)} “${D.t}” 강의 노트를 써 주세요. 학습 목표: ${D.g.join(' / ')}. 핵심: ${D.k.map(x=>x[0]).join(', ')}. 오늘의 용어: ${tm}. 구성: ## 한 문장 요약 → ## 쉬운 설명(비유) → ## 업무 진행 과정 → ## 회사별 역할 → ## 실제 업무에서의 활용(신입사원이 하는 일) → ## 헷갈리는 개념 차이 → ## 숫자 예시(가상, 계산 과정 포함) → ## 3줄 정리. ${ad.easy||a==='ailec2'?'이전과 다른 비유와 예시를 쓰고 더 쉬운 말로.':''}${ad.deep?'실무 심화 내용을 한 단락 추가.':''} 분량 약 2,500자.`,'ai-lec'+n);markActive()}
+  else if(a==='aicase'){const n=+ds.n,D=DAYS[n];runAI('case'+n,GUIDE+ctx(n)+`\n\n과제: “${D.t}”와 관련된 국내 부동산 사례를 정리해 주세요. [실제] 사례 2개: 회사·프로젝트명, 그 회사가 수행한 업무, 근거 자료 종류(DART 공시·리츠 투자보고서·시장보고서 등)와 기준 시점. 확실하지 않은 숫자는 쓰지 말고 “확인 필요”로 표시. 각 사례마다 학습자가 직접 확인할 검색 방법(사이트·검색어) 제시. [가상] 예시 1개: 숫자를 넣어 오늘 개념을 적용. 마지막에 “실제와 가상 구분 요약”.`,'ai-case'+n)}
+  else if(a==='aiiv'){const n=+ds.n,D=DAYS[n],ans=(S.iv[n]||{}).a||'';const b=$('#ai-iv'+n);b.hidden=false;runAI('iv'+n,GUIDE+ctx(n)+`\n\n과제: 실무면접 답변 평가. 질문: “${D.iv[0]}” 핵심 키워드: ${D.iv[1].join(', ')}. 학습자 답변: “${ans||'(아직 작성하지 않음)'}”\n출력: ## 점수(100점 만점과 이유) ## 잘한 점 ## 부족한 내용 ## 30초 모범답변 ## 1분 모범답변 ## 예상 꼬리질문 2개. 비전공·경력전환 지원자 관점 반영.`,'ai-iv'+n)}
+  else if(a==='aiterm'){const t=TK[ds.k];const b=$('#ai-term');b.hidden=false;runAI('term'+t.k.replace(/[^A-Za-z0-9]/g,''),GUIDE+`\n\n과제: 실무용어 ${t.k}(${t.f}, ${t.ko})를 앱에 있는 설명(“${t.easy}”)과 다른 예시로 다시 설명. 생활 비유 1개, 실무 숫자 예시 1개(계산 과정 포함), 자주 헷갈리는 용어와의 차이, 면접 30초 답변.`,'ai-term','quick')}
+  else if(a==='aiwhy'){const b=$('#ai-why');b.hidden=false;const ws=S.wrong.filter(w=>!w.ok).slice(0,5);runAI('why',GUIDE+`\n\n과제: 학습자의 오답을 분석해 틀린 이유와 헷갈린 개념을 설명하고, 같은 유형 연습문제 1개씩(정답·해설 포함) 내 주세요.\n${ws.map(w=>'- 문제: '+w.q.q.replace(/\n/g,' ')+' / 정답: '+(w.q.type==='mc'?w.q.opts[w.q.a]:w.q.a+' '+w.q.u)+' / 해설: '+w.q.ex).join('\n')||'(오답 없음)'}`,'ai-why')}
+  else if(a==='aipf'){const p=window.PORTFOLIOS.find(x=>x.id===ds.p),s=pfS(ds.p);const b=$('#ai-pf'+ds.p);b.hidden=false;runAI('pf'+ds.p,GUIDE+`\n\n과제: 포트폴리오 “${p.t}” 최종 보고서 검토. 대상: ${s.name||'미정'} / ${s.addr||''}. 완료한 분석: ${p.steps.filter((_,j)=>s.steps[j]).join(', ')||'없음'}. 남은 분석: ${p.steps.filter((_,j)=>!s.steps[j]).join(', ')}. 출처: ${s.src.map(x=>x.t+'('+x.d+')').join(', ')||'없음'}. 계산 결과: ${s.calc.map(c=>c.n+': '+c.t).join(' | ')||'없음'}. 의견 초안: ${s.res||'없음'}.\n출력: ## 종합 평가 ## 논리 흐름의 빈틈 ## 숫자·가정 점검(출처·기준일 누락 포함) ## 면접관이 물을 질문 3개 ## 다음에 할 일 5개.`,'ai-pf'+ds.p,'complex')}
+});
+function prompt2(el,id,txt){const host=el.parentElement;host.innerHTML=`<span class="mut">어디에 저장할까요?</span>`+window.PORTFOLIOS.map(p=>`<button class="ghost" data-act="pfpick" data-p="${p.id}" data-id="${id}" data-t="${esc(txt)}">${p.t.slice(0,10)}…</button>`).join('')}
+document.addEventListener('input',e=>{const el=e.target,ds=el.dataset;
+  if(ds.ck!==undefined){const box=el.closest('[data-calc]'),id=box.dataset.calc;(S.calc[id]||(S.calc[id]={}))[ds.ck]=el.value;const o=$('#co-'+id);if(o)o.innerHTML=calcOut(id);markActive();saveSoon()}
+  else if(el.id==='cq'){curQ=el.value;$('#clist').innerHTML=curList()}
+  else if(el.id==='tq'){tq=el.value;$('#tlist').innerHTML=termList()}
+  else if(ds.note){S.notes[ds.note]=el.value;saveSoon()}
+  else if(ds.iva){const n=+ds.iva;(S.iv[n]||(S.iv[n]={})).a=el.value;const k=$('#ivk-'+n);if(k)k.innerHTML=ivKw(n,el.value);saveSoon()}
+  else if(ds.tnum){const t=T[ds.tnum];t.ans[+ds.i]=el.value;LS.set('rea-t',T);clearTimeout(el._t);el._t=setTimeout(()=>saveT(ds.tnum),800)}
+  else if(ds.pf){pfS(ds.pf)[ds.f]=el.value;saveSoon()}});
+document.addEventListener('change',e=>{const el=e.target;
+  if(el.id==='n-t1'||el.id==='n-t2'){S.notif[el.id.slice(2)]=el.value;save()}
+  else if(el.id==='n-undone'||el.id==='n-wrong'){S.notif[el.id.slice(2)]=el.checked;save()}
+  else if(el.id==='imp'&&el.files[0]){const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);if(!o.state||!o.state.days)throw 0;S=Object.assign(defState(),o.state);T=o.tests||{};AI=o.ai||{};LS.set('rea-t',T);LS.set('rea-ai',AI);save();for(const k in T)dirty.add('t_'+k);for(const k in AI)dirty.add('ai_'+k);flush();$('#impmsg').innerHTML='<p class="pill ok">복원했어요</p>'}catch(err){$('#impmsg').innerHTML='<p class="pill bad">학습 기록 파일이 아니에요</p>'}};fr.readAsText(el.files[0])}});
+
+/* ---------- 학습시간 ---------- */
+let lastAct=Date.now();['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+setInterval(()=>{if(document.visibilityState!=='visible'||Date.now()-lastAct>120000)return;const t=today();S.time[t]=(S.time[t]||0)+15;const m=location.hash.match(/^#day-(\d+)/);if(m){const d=dS(+m[1]);d.time=(d.time||0)+15}if(S.time[t]>=300)markActive();LS.set('rea-s',S)},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')save()});
+
+route();initCaps();
+}
+</script>
+</body>
+</html>
