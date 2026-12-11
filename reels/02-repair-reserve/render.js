@@ -13,14 +13,23 @@ const shotsArg = process.argv.indexOf('--shots');
 // Voice+SFX on top, BGM ducked under the voice (sidechain), loudness-normalized for Instagram.
 // Writes reel.mp4 (with music) and reel_no_bgm.mp4 (to use an Instagram trending sound instead).
 function mux() {
-  const v = path.join(out, 'video_only.mp4'), vo = path.join(out, 'narration.wav'), bgm = path.join(out, 'bgm.wav');
+  const vo = path.join(out, 'narration.wav'), bgm = path.join(out, 'bgm.wav'), thumb = path.join(out, 'thumb.jpg');
+  let v = path.join(out, 'video_only.mp4'), delay = '';
+  // optional attention-grabbing thumbnail held at the very start (out/thumb.jpg, made from thumbnail.html)
+  if (fs.existsSync(thumb)) {
+    const sec = process.env.THUMB_SEC || '0.8', full = path.join(out, 'video_full.mp4');
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-loop', '1', '-framerate', String(FPS), '-t', sec, '-i', thumb, '-i', v,
+      '-filter_complex', '[0:v]format=yuv420p,setsar=1[t];[1:v]setsar=1[m];[t][m]concat=n=2:v=1:a=0[o]', '-map', '[o]',
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', full]);
+    v = full; delay = `adelay=${Math.round(sec * 1000)}:all=1,`;
+  }
   const enc = ['-c:v', 'copy', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest'];
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, '-i', vo, '-i', bgm, '-filter_complex',
     '[2]lowpass=f=11000,volume=' + (process.env.BGM_VOL || '0.5') + '[b];[1]asplit[v][k];' +
     '[b][k]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=300[bd];' +
-    '[v][bd]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]',
+    '[v][bd]amix=inputs=2:normalize=0,' + delay + 'loudnorm=I=-14:TP=-1.5:LRA=11[a]',
     '-map', '0:v', '-map', '[a]', ...enc, path.join(out, 'reel.mp4')]);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, '-i', vo, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, '-i', vo, '-af', delay + 'loudnorm=I=-14:TP=-1.5:LRA=11',
     '-map', '0:v', '-map', '1:a', ...enc, path.join(out, 'reel_no_bgm.mp4')]);
 }
 if (process.argv.includes('--remux')) { mux(); process.exit(0); }
@@ -35,22 +44,7 @@ if (process.argv.includes('--remux')) { mux(); process.exit(0); }
       await page.addStyleTag({ url: 'file://' + path.join(process.env.FONT_DIR, f) });
   }
   // make every scene visible once so all glyph subsets load
-  await page.evaluate// Voice+SFX on top, BGM ducked under the voice (sidechain), loudness-normalized for Instagram.
-// Writes reel.mp4 (with music) and reel_no_bgm.mp4 (to use an Instagram trending sound instead).
-function mux() {
-  const v = path.join(out, 'video_only.mp4'), vo = path.join(out, 'narration.wav'), bgm = path.join(out, 'bgm.wav');
-  const enc = ['-c:v', 'copy', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', '-shortest'];
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, '-i', vo, '-i', bgm, '-filter_complex',
-    '[2]lowpass=f=11000,volume=' + (process.env.BGM_VOL || '0.5') + '[b];[1]asplit[v][k];' +
-    '[b][k]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=300[bd];' +
-    '[v][bd]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[a]',
-    '-map', '0:v', '-map', '[a]', ...enc, path.join(out, 'reel.mp4')]);
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', v, '-i', vo, '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11',
-    '-map', '0:v', '-map', '1:a', ...enc, path.join(out, 'reel_no_bgm.mp4')]);
-}
-if (process.argv.includes('--remux')) { mux(); process.exit(0); }
-
-(async () => {
+  await page.evaluate(async () => {
     document.querySelectorAll('.scene').forEach(s => s.style.opacity = 1);
     await document.fonts.ready; await new Promise(r => setTimeout(r, 1500)); await document.fonts.ready;
     document.querySelectorAll('.scene').forEach(s => s.style.opacity = '');

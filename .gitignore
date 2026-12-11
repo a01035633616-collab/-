@@ -4,3 +4,4 @@ reels/*/out/narration.wav
 reels/*/out/bgm.wav
 reels/*/out/video_only.mp4
 node_modules/
+reels/*/out/video_full.mp4
