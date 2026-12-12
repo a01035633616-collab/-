@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>돈 아끼는 꿀팁 #05 · 숨은 돈 찾기 릴스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+  :root{
+    --gold1:#fff3c4; --gold2:#f5c04a; --gold3:#b7791f;
+    --red:#e0242b; --ink:#0b0d12; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;color:#fff}
+
+  /* 1080x1920 stage, scaled to fit the window in preview */
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;flex:none;
+    background:
+      radial-gradient(900px 700px at 80% 10%, rgba(245,192,74,.22), transparent 60%),
+      radial-gradient(800px 800px at 10% 95%, rgba(224,36,43,.18), transparent 60%),
+      linear-gradient(180deg,#14161d 0%,#07080c 100%);
+    transform-origin:center center}
+  #stage::before{content:"";position:absolute;inset:0;opacity:.07;
+    background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);
+    background-size:90px 90px}
+
+  .gold{background:linear-gradient(180deg,var(--gold1) 0%,var(--gold2) 45%,var(--gold3) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 6px 0 rgba(0,0,0,.55)) drop-shadow(0 0 30px rgba(245,192,74,.35))}
+  .hd{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:-1px;line-height:1.12}
+  .shadow{text-shadow:0 6px 0 rgba(0,0,0,.6),0 0 24px rgba(0,0,0,.6)}
+
+  /* persistent header (kept inside Reels safe zone) */
+  #brand{position:absolute;top:230px;left:0;right:0;text-align:center;font-weight:700;font-size:34px;letter-spacing:8px;color:#e9d9a8}
+  #brand b{display:inline-block;margin-left:14px;padding:6px 18px;border-radius:40px;background:var(--red);color:#fff;letter-spacing:1px;font-size:30px}
+  #bar{position:absolute;top:0;left:0;height:12px;width:100%;transform-origin:left;background:linear-gradient(90deg,var(--gold3),var(--gold2),var(--gold1))}
+
+  .scene{position:absolute;left:0;right:0;top:320px;bottom:560px;opacity:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 70px;gap:24px}
+  .el{will-change:transform,opacity}
+
+  .brush{display:inline-block;padding:14px 50px;font-size:84px;color:#fff;
+    background:linear-gradient(100deg,transparent 0 2%,var(--red) 4% 96%,transparent 98%);
+    transform:rotate(-3deg);border-radius:12px}
+  .big{font-size:190px}
+  .xl{font-size:250px}
+  .m{font-size:96px}
+  .s{font-size:60px;font-weight:900}
+  .xs{font-size:44px;font-weight:700;color:#d8d8e0}
+  .strikewrap{position:relative;display:inline-block}
+  .strike{position:absolute;left:-10px;right:-10px;top:52%;height:16px;background:var(--red);transform-origin:left;border-radius:8px;box-shadow:0 0 18px rgba(224,36,43,.8)}
+
+  .card{width:100%;border-radius:36px;padding:40px 44px;
+    background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));
+    border:3px solid rgba(245,192,74,.55);box-shadow:0 20px 60px rgba(0,0,0,.5), inset 0 0 40px rgba(245,192,74,.08)}
+  .pill{display:inline-block;padding:12px 36px;border-radius:60px;font-weight:900;font-size:50px;color:#1a1206;
+    background:linear-gradient(180deg,var(--gold1),var(--gold2))}
+  .stamp{display:inline-block;padding:18px 40px;border:8px solid var(--red);border-radius:22px;color:#fff;
+    font-size:68px;font-weight:900;background:rgba(224,36,43,.18);transform:rotate(-6deg)}
+
+  .eq{display:flex;align-items:baseline;justify-content:center;gap:22px;font-weight:900}
+  .eq .op{color:var(--gold2);font-size:80px}
+  .result{border-radius:36px;padding:26px 60px;background:linear-gradient(180deg,#a3121a,#5e0a0f);
+    border:4px solid #ff5a5f;box-shadow:0 0 60px rgba(224,36,43,.7)}
+  .result .lbl{font-size:46px;font-weight:900;color:#ffd7a0}
+
+  .checks{display:flex;flex-direction:column;gap:16px;width:100%;text-align:left}
+  .chk{display:flex;gap:24px;align-items:center;padding:16px 28px;border-radius:26px;
+    background:rgba(255,255,255,.06);border:2px solid rgba(245,192,74,.35)}
+  .chk .ic{flex:none;font-family:'Black Han Sans',sans-serif;width:70px;height:70px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:48px;font-weight:900;color:#1a1206;background:linear-gradient(180deg,var(--gold1),var(--gold2))}
+  .chk .t{font-size:44px;font-weight:900;line-height:1.25}
+  .chk .t small{display:block;font-size:32px;font-weight:700;color:#cfcfd8}
+  .chk.hot{border-color:var(--red);background:rgba(224,36,43,.14)}
+  .chk.hot .ic{background:var(--red);color:#fff}
+
+  .warn{display:flex;flex-direction:column;gap:24px;width:100%;text-align:left}
+  .warn .w{font-size:50px;font-weight:900;padding:26px 34px;border-left:12px solid var(--gold2);background:rgba(255,255,255,.06);border-radius:0 24px 24px 0;line-height:1.3}
+  .warn .w small{display:block;font-size:36px;font-weight:700;color:#cfcfd8}
+
+  .money{position:absolute;font-size:110px;top:-160px;opacity:0}
+  #sub{position:absolute;left:60px;right:60px;top:1395px;display:flex;justify-content:center;pointer-events:none}
+  #sub span{display:inline-block;max-width:100%;padding:14px 34px;border-radius:22px;background:rgba(0,0,0,.72);
+    border:3px solid rgba(245,192,74,.6);font-weight:900;font-size:54px;line-height:1.25;color:#fff;text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  #sub span:empty{display:none}
+  #sub span b{color:#ffd400}
+  .where{display:flex;flex-direction:column;gap:18px;width:100%}
+  .where .it{display:flex;align-items:center;gap:26px;padding:22px 30px;border-radius:26px;background:rgba(255,255,255,.07);border:3px solid rgba(245,192,74,.5);text-align:left}
+  .where .it .em{font-size:84px}
+  .where .it .t{font-size:54px;font-weight:900;line-height:1.2}
+  .where .it .t small{display:block;font-size:34px;font-weight:700;color:#cfcfd8}
+  #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font:14px sans-serif;color:#777}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bar"></div>
+  <div id="brand">REALTY VAULT <b>돈 아끼는 꿀팁 #05</b></div>
+
+  <!-- falling money (hook) -->
+  <div id="rain"></div>
+
+  <!-- S1 HOOK -->
+  <div class="scene" id="s1">
+    <div class="el hd brush" id="s1a">🚨 스크롤 멈춰! 🚨</div>
+    <div class="el hd m shadow" id="s1b">주인 안 찾아간 돈</div>
+    <div class="el hd xl gold" id="s1c">14조 원</div>
+    <div class="el hd m shadow" id="s1d">그중에 내 돈?! 😱</div>
+  </div>
+
+  <!-- S2 WHERE -->
+  <div class="scene" id="s2">
+    <div class="el pill" id="s2a">어디서 잠자고 있냐면 👇</div>
+    <div class="where">
+      <div class="el it" id="i1"><div class="em">🏦</div><div class="t">까먹은 통장<small>잔고 남은 옛날 계좌·휴면예금</small></div></div>
+      <div class="el it" id="i2"><div class="em">🛡️</div><div class="t">안 받은 보험금<small>만기·중도보험금, 휴면보험금</small></div></div>
+      <div class="el it" id="i3"><div class="em">💳</div><div class="t">카드포인트<small>쌓아만 두고 안 쓴 포인트</small></div></div>
+    </div>
+    <div class="el stamp" id="s2d">은행이 먼저 안 알려줌 🤫</div>
+  </div>
+
+  <!-- S3 BIG NUMBER -->
+  <div class="scene" id="s3">
+    <div class="el pill" id="s3a">숨은 보험금만 무려 🤯</div>
+    <div class="el result" id="s3d"><div class="lbl">찾아가지 않은 보험금</div><div class="hd gold" style="font-size:230px" id="counter">10조 원</div></div>
+    <div class="el xs" id="s3e">작년에만 <b style="color:#ffd400">3조 원 넘게</b> 주인 찾아감<br><span style="font-size:34px">2025년 말 금융위·금감원 집계</span></div>
+  </div>
+
+  <!-- S4 HOW -->
+  <div class="scene" id="s4">
+    <div class="el pill" id="s4a">1분 컷 조회법 ⏱️</div>
+    <div class="checks">
+      <div class="el chk" id="c1"><div class="ic">🏦</div><div class="t">까먹은 통장 → 어카운트인포<small>잔고를 내 계좌로 바로 옮기기 가능</small></div></div>
+      <div class="el chk" id="c2"><div class="ic">🛡️</div><div class="t">보험금 → 내보험찾아줌<small>생명·손해보험 한 번에 조회</small></div></div>
+      <div class="el chk" id="c3"><div class="ic">💳</div><div class="t">카드포인트 → 통합조회<small>모아서 현금으로 계좌 입금</small></div></div>
+      <div class="el chk hot" id="c4"><div class="ic">⚡</div><div class="t">귀찮으면 '파인' 한 방에<small>금감원 '잠자는 내 돈 찾기'</small></div></div>
+    </div>
+  </div>
+
+  <!-- S5 CAUTION -->
+  <div class="scene" id="s5">
+    <div class="el hd m shadow" id="s5a">⚠️ 이건 백퍼 사기</div>
+    <div class="warn">
+      <div class="el w" id="w1">"수수료 내면 찾아드려요" 🚫<small>공식 조회·환급은 전부 무료</small></div>
+      <div class="el w" id="w2">인증번호·비밀번호 달라는 연락 🚫<small>문자 링크 말고 공식 앱·사이트로 직접</small></div>
+      <div class="el w" id="w3">휴면예금은 오래돼도 찾을 수 있어요<small>서민금융진흥원 '휴면예금 찾아줌'</small></div>
+    </div>
+  </div>
+
+  <!-- S6 CTA -->
+  <div class="scene" id="s6">
+    <div class="el hd m shadow" id="s6a">지금 바로 검색 👇</div>
+    <div class="el card" id="s6b"><div class="s"><span class="gold hd" style="font-size:96px">'잠자는 내 돈 찾기'</span><br>1분이면 끝 🔍</div></div>
+    <div class="el hd brush" id="s6c" style="font-size:64px">📌 저장! 부모님께도 공유</div>
+    <div class="el xs" id="s6d">팔로우하면 매주 돈 아끼는 꿀팁 💸</div>
+  </div>
+  <div id="sub"><span id="subt"></span></div>
+</div>
+<audio id="vo" src="out/narration.wav" preload="auto"></audio>
+<div id="hint">클릭하면 소리와 함께 처음부터 재생 · 스페이스: 일시정지</div>
+
+<script src="timeline.js"></script>
+<script>
+// All timing comes from timeline.js (generated by narrate.py) so visuals land on the voice.
+const TL = window.TL, DURATION = TL.duration;
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => L[id].start, E = id => L[id].end;
+const $ = id => document.getElementById(id);
+const anims = [];
+const add = (el, kf, at, dur, easing='cubic-bezier(.2,.9,.25,1.25)', fill='both') => {
+  const a = el.animate(kf, {delay: Math.max(0, at)*1000, duration: dur*1000, easing, fill});
+  a.pause(); anims.push(a); return a;
+};
+const FX = {
+  up:    [{opacity:0, transform:'translateY(80px)'}, {opacity:1, transform:'translateY(0)'}],
+  pop:   [{opacity:0, transform:'scale(.3)'}, {opacity:1, transform:'scale(1.08)', offset:.7}, {opacity:1, transform:'scale(1)'}],
+  slam:  [{opacity:0, transform:'scale(2.6)'}, {opacity:1, transform:'scale(.95)', offset:.75}, {opacity:1, transform:'scale(1)'}],
+  stamp: [{opacity:0, transform:'scale(3) rotate(-20deg)'}, {opacity:1, transform:'scale(.95) rotate(-6deg)', offset:.7}, {opacity:1, transform:'scale(1) rotate(-6deg)'}],
+  left:  [{opacity:0, transform:'translateX(-140px)'}, {opacity:1, transform:'translateX(0)'}],
+  brush: [{opacity:0, transform:'rotate(-3deg) scaleX(0)'}, {opacity:1, transform:'rotate(-3deg) scaleX(1)'}],
+};
+const fx = (id, type, at, dur=.4) => add($(id), FX[type], at, dur);
+const shake = (id, at) => add($(id), [0,1,2,3,4,5,6].map(k=>({translate: k===6?'0 0':`${(k%2?1:-1)*14}px ${(k%3-1)*8}px`})), at, .35, 'linear', 'none');
+const pulse = (id, at, base='') => add($(id), [{transform:base+' scale(1)'},{transform:base+' scale(1.07)'},{transform:base+' scale(1)'}], at, .5, 'ease-in-out', 'none');
+
+// scenes: each starts at its first narration line and ends where the next begins
+const order = ['s1','s2','s3','s4','s5','s6'];
+const sceneIn = order.map(sc => Math.max(0, TL.lines.find(l => l.scene === sc).start - .12));
+order.forEach((sc, k) => {
+  const i = k ? sceneIn[k] : 0, o = order[k+1] ? sceneIn[k+1] : DURATION + 1;
+  add($(sc), [{opacity:0},{opacity:1}], i, .18, 'linear', 'both');
+  add($(sc), [{opacity:1, filter:'blur(0)'},{opacity:0, filter:'blur(12px)'}], o-.18, .18, 'linear', 'forwards');
+});
+add($('bar'), [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], 0, DURATION, 'linear');
+
+// S1 hook: punch-in zoom + shake on the very first frame
+add($('s1'), [{transform:'scale(1.35)'},{transform:'scale(1)'}], 0, .35, 'cubic-bezier(.2,.9,.25,1)', 'none');
+shake('s1a', .3);
+fx('s1a','brush',0,.25); fx('s1b','up',C('s1b')); fx('s1c','slam',C('s1b')+.75,.3); shake('s1c', C('s1b')+1.05);
+fx('s1d','up',C('s1b')+1.4);
+const rain = $('rain');
+for (let k=0;k<14;k++){
+  const d = document.createElement('div'); d.className='money'; d.textContent = k%3 ? '💸' : '💵';
+  d.style.left = (40 + (k*73)%1000) + 'px'; rain.appendChild(d);
+  const start = C('s1b')+.75 + (k%7)*.2, rot = (k%2?1:-1)*(120+k*15);
+  add(d, [{opacity:0, transform:'translateY(0) rotate(0)'},{opacity:.95, offset:.1},{opacity:.95, offset:.8},{opacity:0, transform:`translateY(2200px) rotate(${rot}deg)`}], start, 1.6+(k%4)*.2, 'cubic-bezier(.4,0,.9,.6)');
+}
+// S2
+fx('s2a','pop',C('s2a')); fx('i1','left',C('s2b')); fx('i2','left',C('s2b')+.7); fx('i3','left',C('s2b')+1.5); fx('s2d','stamp',C('s2c'),.3);
+// S3
+fx('s3a','pop',C('s3a')); fx('s3d','pop',C('s3a')+.2);
+const TARGET = 10, UNIT = '조 원', COUNT_FROM = C('s3a')+.3, COUNT_TO = C('s3a') + 1.1;
+pulse('s3d', COUNT_TO); shake('s3d', COUNT_TO); fx('s3e','up',E('s3a')+.1);
+// S4
+fx('s4a','pop',C('s4a')); ['c1','c2','c3'].forEach(c=>fx(c,'left',C(c))); fx('c4','left',E('c3')+.05); pulse('c4', E('c3')+.45);
+// S5
+fx('s5a','slam',C('s5a'),.3); shake('s5a', C('s5a')+.3); fx('w1','left',C('s5a')+.4); fx('w2','left',C('s5a')+1.2); fx('w3','left',C('s5a')+2.0);
+// S6
+fx('s6a','slam',C('s6a'),.3); fx('s6b','up',C('s6a')+.5); fx('s6c','brush',C('s6c')-.1,.3); fx('s6d','up',C('s6c')+.35);
+pulse('s6c', C('s6c')+.5, 'rotate(-3deg)');
+
+const counter = $('counter'), subt = $('subt');
+let curSub = null;
+function seek(t){
+  for (const a of anims) a.currentTime = t*1000;
+  const p = Math.min(1, Math.max(0, (t-COUNT_FROM)/(COUNT_TO-COUNT_FROM)));
+  counter.textContent = (p>=1 ? TARGET : (TARGET*(1-Math.pow(1-p,3))).toFixed(0)) + UNIT;
+  // subtitle: current line (held through short pauses)
+  let line = null;
+  for (const l of TL.lines) if (t >= l.start - .05 && t < l.end + .35) line = l;
+  if (line !== curSub) { curSub = line; subt.innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>') : ''; }
+  if (line) { const q = Math.min(1, (t - line.start + .05)/.12); subt.style.transform = `scale(${.85 + .15*q})`; subt.style.opacity = q; }
+}
+window.seek = seek; window.DURATION = DURATION;
+
+function fit(){ const s = Math.min(innerWidth/1080, innerHeight/1920); $('stage').style.transform = `scale(${s})`; }
+if (location.search.includes('render')) {
+  $('hint').remove(); seek(0);
+} else {
+  // preview: the narration audio is the clock (click to start with sound)
+  fit(); addEventListener('resize', fit);
+  const vo = $('vo'); let t0 = performance.now(), useAudio = false;
+  const loop = now => {
+    const t = useAudio ? vo.currentTime : ((now - t0)/1000) % DURATION;
+    seek(Math.min(t, DURATION)); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  vo.addEventListener('ended', () => { vo.currentTime = 0; vo.play(); });
+  addEventListener('click', () => { vo.currentTime = 0; vo.play().then(() => useAudio = true).catch(() => { t0 = performance.now(); }); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && useAudio) vo.paused ? vo.play() : vo.pause(); });
+}
+</script>
+</body>
+</html>
