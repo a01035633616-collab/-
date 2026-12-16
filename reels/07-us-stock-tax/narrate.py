@@ -14,25 +14,25 @@ TMP = os.path.join(HERE, "out", "audio")
 
 LINES = [
     # scene 1 — quiz
-    ("s1a", "미국주식으로 오백 벌었다!", "미국주식 *500만 원* 벌었다"),
-    ("s1b", "세금 얼마게? 댓글로 찍어!", "세금 얼마? *댓글로 찍기!* ✍️"),
+    ("s1a", "미국주식 이백오십 수익 중이면?", "미국주식 *+250만* 수익 중"),
+    ("s1b", "팔고 다시 사면 세금은? 찍어!", "팔고 바로 다시 사면 세금? *댓글로!* ✍️"),
     # scene 2 — reveal
-    ("s2a", "정답 이 번, 오십오만 원!", "정답 ② *55만 원*!! 💸"),
-    # scene 3 — the trick
-    ("s3a", "근데 마이너스 종목 이백오십 팔면?", "근데 *-250만* 손실 종목 팔면?"),
-    ("s3b", "세금 영 원! 미쳤다!", "세금 *0원*!! 🤯"),
-    # scene 4 — rules
-    ("c1", "이십팔일 전엔 팔고,", "*결제일* 기준 → *12/28* 전 매도"),
-    ("c2", "다시 사도 괜찮아!", "팔고 *다시 사도* OK"),
-    ("c3", "손실은 내년에 못 써!", "손실은 *내년 이월 X*"),
+    ("s2a", "정답 일 번, 영 원!", "정답 ① 세금 *0원*!!"),
+    ("s2b", "공제 이백오십, 안 쓰면 소멸!", "250만 공제, *안 쓰면 소멸* 🔥"),
+    # scene 3 — why
+    ("s3a", "주식은 그대로, 매수가만 올라가서", "주식은 그대로, *매수가만 ↑*"),
+    ("s3b", "나중 세금 최대 오십오만 줄어! 헐!", "나중 세금 *최대 55만 원 ↓* 🤯"),
+    # scene 4 — bonus + rules
+    ("c1", "손실 종목도 팔았다 다시 사면 퉁!", "손실 종목도 *팔았다 다시 사기* → 퉁!"),
+    ("c2", "이십팔일 전에!", "*12/28* 전 매도"),
     # scene 5 — CTA
-    ("w1", "신고는 내년 오월! 저장 꾹!", "신고는 *내년 5월* · 저장 📌"),
+    ("w1", "매년 반복! 저장 꾹!", "*매년 반복* · 저장 📌"),
 ]
 GAP = 0.08         # pause between lines in a scene
 SCENE_GAP = 0.22   # extra pause when the scene changes
 LEAD = 0.15        # silence before the first line
 TAIL = 0.8         # hold after the last line
-HOLD = {"s1b": .8, "s2a": .7, "s3b": .3, "c3": .2}  # extra beat after punchlines
+HOLD = {"s1b": .65, "s2a": .3, "s2b": .2, "s3b": .3, "c2": .2}  # extra beat after punchlines
 
 
 def dur(path):
@@ -76,10 +76,10 @@ async def main():
     sfx = [(s - 0.12, "whoosh") for s in scene_starts[1:]]
     end = {l["id"]: l["end"] for l in lines}
     sfx += [(0.0, "pop"), (end["s1b"] - .6, "tick"), (end["s1b"] - .35, "tick"), (end["s1b"] - .1, "tick"),
-            (end["s1b"] + .3, "stamp"), (cue["s2a"] + 1.0, "cash"), (cue["s3a"] + .5, "tick"),
-            (cue["s3b"], "boom"), (end["s3b"] + .05, "stamp"),
-            (cue["c1"], "tick"), (cue["c2"], "tick"), (cue["c3"], "buzz"), (end["c3"] + .1, "tick"),
-            (cue["w1"], "pop"), (cue["w1"] + .45, "pop"), (end["w1"] - .4, "stamp")]
+            (end["s1b"] + .3, "stamp"), (cue["s2a"] + .9, "cash"), (cue["s2b"] + .3, "buzz"),
+            (cue["s3a"] + .3, "tick"), (cue["s3a"] + .9, "tick"), (cue["s3b"], "boom"), (cue["s3b"] + .9, "stamp"),
+            (cue["c1"], "tick"), (cue["c2"], "buzz"), (end["c2"] + .1, "tick"), (end["c2"] + .35, "tick"),
+            (cue["w1"], "pop"), (end["w1"] - .3, "stamp")]
     synth = {
         "siren":  "aevalsrc='0.45*sin(2*PI*(900+400*gte(mod(t,0.3),0.15))*t)*(1-t/0.9)':d=0.9",
         "pop":    "aevalsrc='0.5*sin(2*PI*(500+3000*t)*t)*exp(-30*t)':d=0.12",

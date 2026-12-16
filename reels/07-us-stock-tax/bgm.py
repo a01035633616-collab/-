@@ -99,7 +99,7 @@ HOOK = [(0, 2), (2, 1), (4, 0), (6, 1), (7, 2), (10, 1), (12, 0), (14, 3)]  # (1
 
 # breaks: silence the groove for a beat before each punchline, crash on the hit
 hits = [cue["s2a"], cue["s3b"]]
-end_hit = cue["w1"] + .9  # ending chord lands on "저장 꾹!"
+end_hit = cue["w1"] + .5  # ending chord lands on "저장 꾹!"
 
 t = 0.0
 bar = 0
