@@ -2,12 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>REALTY VAULT · 매달 50만 원 복리 30년 (graphics layer)</title>
+<title>REALTY VAULT · 매달 50만 원 복리 30년</title>
 <!--
-  Motion-graphics layer, 1080x1920. Transparent where live footage shows through (S1, S2, S4),
-  opaque navy in the pure motion-graphics scenes (S3 chart, S5 end card).
-  Everything is a pure function of time: seek(t). render.js screenshots it with alpha and
-  composites it over the graded footage track in ffmpeg.
+  Full motion-graphics reel, 1080x1920. A canvas light field (drifting gold dust, a soft key light that
+  moves scene to scene, a dawn glow at the climax) sits under the typography and the data chart.
+  Everything is a pure function of time: seek(t) — render.js steps it frame by frame.
 -->
 <style>
   @font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400}
@@ -26,9 +25,8 @@
   .goldgrad{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lbl{font-size:30px;font-weight:600;letter-spacing:8px;color:var(--gold);text-transform:uppercase}
 
-  /* legibility scrims over footage */
-  #scrim{inset:0;position:absolute;
-    background:linear-gradient(180deg,rgba(4,7,14,.78) 0%,rgba(4,7,14,.15) 22%,rgba(4,7,14,.10) 50%,rgba(4,7,14,.55) 70%,rgba(4,7,14,.92) 100%)}
+  /* canvas light field */
+  #bgfx{position:absolute;inset:0}
   #vign{inset:0;position:absolute;background:radial-gradient(130% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
   /* opaque backgrounds for motion-graphics scenes */
   .bgfill{position:absolute;inset:0;opacity:0;
@@ -51,6 +49,15 @@
   #s2 .row .k{font-size:32px;font-weight:500;color:var(--muted);width:240px;flex:none}
   #s2 .row .v{font-size:64px;font-weight:700}
   #s2 .line{height:2px;background:var(--gold);transform-origin:left}
+  #s2 .wrap{top:600px}
+  #months{position:relative;height:150px}
+  #months .cap{font-size:30px;font-weight:500;color:var(--muted)}
+  #months .cap b{color:var(--white);font-weight:700}
+  #months .rail{position:absolute;left:0;right:0;top:100px;height:2px;background:rgba(255,255,255,.14)}
+  #months .fill{position:absolute;left:0;top:100px;height:2px;background:var(--gold);transform-origin:left}
+  #months .d{position:absolute;top:89px;width:24px;height:24px;margin-left:-12px;border-radius:50%;border:2px solid rgba(216,192,138,.5);background:var(--navy)}
+  #months .d.on{background:var(--gold);border-color:var(--gold2);box-shadow:0 0 18px rgba(216,192,138,.6)}
+  #months .m{position:absolute;top:126px;width:60px;margin-left:-30px;text-align:center;font-size:22px;color:var(--muted)}
   /* S3 chart */
   #s3 .head{top:330px;left:90px;right:90px}
   #s3 .yr{font-size:40px;font-weight:600;color:var(--muted)}
@@ -87,9 +94,8 @@
 </head>
 <body>
 <div id="stage">
-  <div id="scrim"></div><div id="vign"></div>
-  <div class="bgfill" id="bg3"></div>
-  <div class="bgfill" id="bg5" style="background:radial-gradient(800px 600px at 50% 38%,#101b33 0%,transparent 70%),#05080f"></div>
+  <canvas id="bgfx" width="1080" height="1920"></canvas>
+  <div id="vign"></div>
 
   <div class="abs" id="brand"><i></i>REALTY VAULT<i></i></div>
 
@@ -103,7 +109,8 @@
   <!-- S2 assumptions -->
   <div class="scene" id="s2">
     <div class="abs wrap">
-      <div class="lbl" id="s2l">Simulation</div>
+      <div id="months"></div>
+      <div class="lbl" id="s2l" style="margin-top:70px">Simulation</div>
       <div class="line" id="s2line" style="margin-top:22px"></div>
       <div class="row" id="r1"><div class="k">매월 적립</div><div class="v">50만 원</div></div>
       <div class="row" id="r2"><div class="k">연 수익률</div><div class="v"><span class="gold">8%</span> <span style="font-size:36px;color:var(--muted);font-weight:500">가정 · 월복리</span></div></div>
@@ -137,6 +144,7 @@
 
   <!-- S4 climax -->
   <div class="scene" id="s4">
+    <div class="abs" id="horizon" style="top:1265px;height:2px;left:0;right:0;background:linear-gradient(90deg,transparent,rgba(239,224,184,.9),transparent);transform-origin:center"></div>
     <div class="abs t lbl" id="s4l">30년 후 예상 자산</div>
     <div class="abs big goldgrad" id="c4">약 7억 4,518만 원</div>
     <div class="abs bar" id="s4bar">
@@ -252,6 +260,67 @@ function chartState(t) {
   return {m, ym};
 }
 
+// ---------- S2 month rail ----------
+const MON = [];
+(() => {
+  const box = $('months'); box.innerHTML = '<div class="cap" id="mcap"></div><div class="rail"></div><div class="fill" id="mfill" style="right:0"></div>';
+  for (let k = 0; k < 12; k++) {
+    const x = (k / 11 * 100).toFixed(3) + '%';
+    const d = document.createElement('div'); d.className = 'd'; d.style.left = x; box.appendChild(d); MON.push(d);
+    if (k % 3 === 0 || k === 11) { const m = document.createElement('div'); m.className = 'm'; m.style.left = x; m.textContent = (k + 1) + '월'; box.appendChild(m); }
+  }
+})();
+
+// ---------- canvas light field (deterministic per frame) ----------
+const cv = $('bgfx'), g = cv.getContext('2d');
+let seed = 20261217; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const DUST = Array.from({length: 170}, () => ({x: rnd() * 1080, y: rnd() * 1920, z: .25 + rnd() * .75, ph: rnd() * 6.28, f: .6 + rnd() * 1.4, dx: (rnd() - .5) * 8}));
+// per-scene look: key light position/size/strength (warm gold), cool fill, dust strength, dawn glow
+const LOOK = {
+  s1: {kx: 540, ky: 900, kr: 780, ka: .22, cx: 200, cy: 300, ca: .25, dust: 1.0, dawn: 0},
+  s2: {kx: 860, ky: 560, kr: 820, ka: .14, cx: 160, cy: 1300, ca: .30, dust: .7, dawn: 0},
+  s3: {kx: 540, ky: 420, kr: 900, ka: .10, cx: 540, cy: 300, ca: .35, dust: .35, dawn: 0},
+  s4: {kx: 540, ky: 1250, kr: 1000, ka: .20, cx: 540, cy: 300, ca: .20, dust: .9, dawn: 1},
+  s5: {kx: 540, ky: 760, kr: 620, ka: .10, cx: 540, cy: 760, ca: .18, dust: .45, dawn: 0},
+};
+function drawBg(t) {
+  // blend looks by scene visibility so the light glides between scenes instead of cutting
+  const w = {}; let sum = 0;
+  for (const s of SC) { w[s] = Math.max(0, Math.min(lin(t, IN[s] - .3, IN[s] + .5), 1 - lin(t, OUT[s] - .3, OUT[s] + .5))); if (s === 's1') w[s] = 1 - lin(t, OUT.s1 - .3, OUT.s1 + .5); sum += w[s]; }
+  const L = {}; for (const k in LOOK.s1) L[k] = SC.reduce((a, s) => a + LOOK[s][k] * w[s], 0) / (sum || 1);
+  g.fillStyle = '#05080f'; g.fillRect(0, 0, 1080, 1920);
+  let gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, 'rgba(14,24,46,1)'); gr.addColorStop(.6, 'rgba(7,11,22,1)'); gr.addColorStop(1, 'rgba(4,6,12,1)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  // cool fill light
+  gr = g.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, 900); gr.addColorStop(0, `rgba(40,70,130,${L.ca})`); gr.addColorStop(1, 'rgba(40,70,130,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  // warm key light, breathing slowly
+  const br = 1 + .04 * Math.sin(t * 1.1);
+  gr = g.createRadialGradient(L.kx, L.ky, 0, L.kx, L.ky, L.kr * br); gr.addColorStop(0, `rgba(216,192,138,${L.ka})`); gr.addColorStop(.55, `rgba(216,192,138,${L.ka * .25})`); gr.addColorStop(1, 'rgba(216,192,138,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  // dawn: a warm glow rising from below the horizon line at the climax
+  if (L.dawn > .01) {
+    const rise = eo(lin(t, IN.s4, IN.s4 + 3.5)), hy = 1265, cy = hy + 420 - 260 * rise;
+    gr = g.createRadialGradient(540, cy, 0, 540, cy, 1100); gr.addColorStop(0, `rgba(255,214,150,${.42 * L.dawn})`); gr.addColorStop(.35, `rgba(214,150,90,${.18 * L.dawn})`); gr.addColorStop(1, 'rgba(120,80,60,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+    gr = g.createLinearGradient(0, hy, 0, 1920); gr.addColorStop(0, `rgba(4,6,12,${.0})`); gr.addColorStop(.25, `rgba(4,6,12,${.55 * L.dawn})`); gr.addColorStop(1, `rgba(4,6,12,${.85 * L.dawn})`);
+    g.fillStyle = gr; g.fillRect(0, hy, 1080, 1920 - hy);
+  }
+  // diagonal light sweep across the hook
+  const sw = lin(t, .2, 2.6);
+  if (sw > 0 && sw < 1) {
+    const x = -400 + 1900 * eio(sw);
+    gr = g.createLinearGradient(x - 220, 0, x + 220, 0); gr.addColorStop(0, 'rgba(255,240,210,0)'); gr.addColorStop(.5, 'rgba(255,240,210,.07)'); gr.addColorStop(1, 'rgba(255,240,210,0)');
+    g.save(); g.translate(540, 960); g.rotate(-.35); g.translate(-540, -960); g.fillStyle = gr; g.fillRect(-600, -600, 2400, 3200); g.restore();
+  }
+  // drifting gold dust with depth parallax
+  for (const p of DUST) {
+    const y = ((p.y - t * 26 * p.z) % 1920 + 1920) % 1920, x = p.x + Math.sin(t * .4 + p.ph) * p.dx;
+    const a = L.dust * (.06 + .32 * p.z * p.z) * (.65 + .35 * Math.sin(t * p.f + p.ph));
+    g.fillStyle = `rgba(239,224,184,${a})`; g.beginPath(); g.arc(x, y, .7 + 1.9 * p.z * p.z, 0, 6.283); g.fill();
+  }
+}
+
 let curSub = null;
 function seek(t) {
   // scene opacity (cross-dissolves)
@@ -259,27 +328,29 @@ function seek(t) {
     const a = lin(t, IN[s], IN[s] + .45), b = 1 - lin(t, OUT[s] - .1, OUT[s] + .35);
     $(s).style.opacity = s === 's1' ? b : Math.min(a, b);
   }
-  // opaque backgrounds for graphics scenes + scrim only over footage
-  const b3 = Math.min(lin(t, IN.s3 - .1, IN.s3 + .45), 1 - lin(t, OUT.s3 - .1, OUT.s3 + .45));
-  const b5 = lin(t, IN.s5 - .2, IN.s5 + .5);
-  $('bg3').style.opacity = b3; $('bg5').style.opacity = b5;
-  $('bg3').style.transform = `scale(${1.04 - .04 * lin(t, IN.s3, OUT.s3)})`;
-  $('scrim').style.opacity = 1 - Math.max(b3, b5); $('vign').style.opacity = 1 - b5 * .6;
+  drawBg(t);
+  $('vign').style.opacity = 1;
   $('brand').style.opacity = eo(lin(t, .1, .9)) * (1 - .5 * lin(t, IN.s5, IN.s5 + .5)) * (1 - lin(t, IN.s5 + 1, IN.s5 + 1.5));
 
   // S1 hook: number counts up from 50만 to 7억 as the line lands
-  reveal($('s1a'), t, 0.0, .55);
-  reveal($('s1b'), t, 0.25, .7);
-  const cnt = eoE(lin(t, .3, 1.7));
+  reveal($('s1a'), t, -0.25, .6);
+  reveal($('s1b'), t, 0.05, .7);
+  const cnt = eoE(lin(t, .1, 1.6));
   $('s1b').textContent = cnt >= 1 ? '7억 원' : (mix(5e5, 7e8, Math.pow(cnt, 2.2)) / 1e8).toFixed(1) + '억 원';
   $('s1b').style.letterSpacing = `${-6 + 14 * (1 - eo(lin(t, .25, 1.6)))}px`;
-  reveal($('s1c'), t, 1.15, .6);
+  reveal($('s1c'), t, 1.0, .6);
   $('s1').style.transform = `scale(${1.06 - .06 * eo(lin(t, 0, OUT.s1))})`;
 
   // S2 assumptions, each row with its phrase
   fadeUp($('s2l'), t, IN.s2 + .1, .5, 20);
   $('s2line').style.transform = `scaleX(${eoE(lin(t, IN.s2 + .15, IN.s2 + 1.0))})`;
   const n2 = Lm.n2, d2 = n2.end - n2.start;
+  const ms = IN.s2 + .25, mstep = (n2.end - n2.start + .4) / 12;
+  let on = 0;
+  for (let k = 0; k < 12; k++) { const d = MON[k]; const p = lin(t, ms + k * mstep, ms + k * mstep + .18); d.classList.toggle('on', p > .5); if (p > .5) on++; }
+  $('mfill').style.transform = `scaleX(${clamp((t - ms) / (12 * mstep)) * 11 / 11})`;
+  $('mcap').innerHTML = `${on}개월 · 적립 원금 <b>${(on * 50).toLocaleString('en-US')}만 원</b>`;
+  fadeUp($('months'), t, IN.s2, .5, 20);
   fadeUp($('r1'), t, n2.start + .05, .6); fadeUp($('r2'), t, n2.start + d2 * .38, .6); fadeUp($('r3'), t, n2.start + d2 * .78, .6);
 
   // S3 chart
@@ -312,6 +383,7 @@ function seek(t) {
   const s4 = eo(lin(t, C('n6') + .6, C('n6') + 1.2));
   $('c4').style.opacity = s4; $('c4').style.transform = `scale(${.96 + .04 * s4})`;
   fadeUp($('s4bar'), t, C('n7') - .2, .6, 30);
+  $('horizon').style.transform = `scaleX(${eoE(lin(t, IN.s4, IN.s4 + 1.6))})`; $('horizon').style.opacity = .8;
   const pr = D.key[30].principal / D.key[30].total;
   const pw = eio(lin(t, C('n7'), C('n7') + 1.0)), gw = eio(lin(t, C('n7') + .7, C('n7') + 1.9));
   $('pp').style.width = (pr * 100 * pw) + '%';
