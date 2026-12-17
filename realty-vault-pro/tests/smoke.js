@@ -9,11 +9,13 @@ const shots = process.argv[2];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
   await page.goto('file://' + path.resolve(__dirname, '../index.html'));
+  // 전문가 모드에서 전체 화면 점검 (쉬운 모드는 tests/easy.js)
+  await page.evaluate(() => { App.S.data.settings.mode = 'pro'; App.save(true); App.render(); });
   await page.click('text=샘플(가상) 프로젝트 불러오기');
   await page.waitForTimeout(300);
   if (shots) await page.screenshot({ path: shots + '/00-dashboard.png', fullPage: true });
   const ids = await page.evaluate(() => App.S.data.projects.map((p) => p.id));
-  const views = ['overview', 'land', 'dev', 'inv', 'am', 'pm', 'fin', 'reit', 'val', 'sens', 'rev', 'market', 'report'];
+  const views = ['easy', 'wiz', 'overview', 'land', 'dev', 'inv', 'am', 'pm', 'fin', 'reit', 'val', 'sens', 'rev', 'market', 'report'];
   let n = 0;
   for (const [pi, id] of ids.entries()) {
     for (const v of views) {

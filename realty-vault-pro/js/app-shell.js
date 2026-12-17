@@ -4,11 +4,11 @@
   const App = window.App, R = App.R, S = App.S, esc = App.esc;
 
   const PVIEWS = [
-    ['overview', '프로젝트 대시보드', '◧'], ['land', '토지·건축 규모', '▦'], ['dev', '개발 사업수지', '⌂'], ['inv', '투자 분석', '↗'],
+    ['easy', '한눈에 보기', '★'], ['wiz', '질문으로 입력', '✎'], ['overview', '프로젝트 대시보드', '◧'], ['land', '토지·건축 규모', '▦'], ['dev', '개발 사업수지', '⌂'], ['inv', '투자 분석', '↗'],
     ['am', '자산관리 (AM)', '◎'], ['pm', '임대관리 (PM)', '☰'], ['fin', '금융·PF', '⛁'], ['reit', '리츠·펀드', '◈'],
     ['val', '가치평가', '⚖'], ['sens', '민감도·시나리오', '▤'], ['rev', '역산 계산기', '⇆'], ['market', '시장·입지', '⌖'], ['report', '보고서 출력', '⎙'],
   ];
-  const GVIEWS = [['dashboard', '메인 대시보드', '▣'], ['compare', '프로젝트 비교', '⇄'], ['glossary', '지표 사전', '§'], ['settings', '설정·백업', '⚙']];
+  const GVIEWS = [['dashboard', '메인 대시보드', '▣'], ['loan', '대출 계산기', '％'], ['compare', '프로젝트 비교', '⇄'], ['glossary', '지표 사전', '§'], ['settings', '설정·백업', '⚙']];
   App.PVIEWS = PVIEWS; App.GVIEWS = GVIEWS;
   App.acts = {};
 
@@ -86,22 +86,35 @@
     return `<div class="ph">
       <div class="ph-l"><div class="ph-kind">${esc(p.kind)}${p.sample ? ' · <span class="tag warn">샘플(가상 데이터)</span>' : ''}</div>
       <h1>${esc(p.name)}</h1><div class="ph-meta">${esc(p.location || '소재지 미입력')} · 최종 수정 ${new Date(p.updatedAt).toLocaleString('ko-KR')}</div></div>
-      <div class="ph-r"><div class="stagebar">${R.STAGES.map((s, i) => `<span class="${R.STAGES.indexOf(p.stage) >= i ? 'on' : ''}" title="${s}">${s}</span>`).join('')}</div>
+      <div class="ph-r">${App.isEasy() ? '' : '<div class="stagebar">'}${App.isEasy() ? '' : R.STAGES.map((s, i) => `<span class="${R.STAGES.indexOf(p.stage) >= i ? 'on' : ''}" title="${s}">${s}</span>`).join('') + '</div>'}
       <div id="ph-status" class="ph-status">${statusChips(p, res)}</div></div></div>
-      <nav class="ptabs">${PVIEWS.map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${S.view === v[0] ? 'on' : ''}">${v[1]}</a>`).join('')}</nav>`;
+      <nav class="ptabs">${(App.isEasy() ? PVIEWS.filter((v) => EASY_TABS.includes(v[0])) : PVIEWS).map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${S.view === v[0] ? 'on' : ''}">${v[1]}</a>`).join('')}${App.isEasy() ? '<a href="#" data-act="mode" data-mode="pro" class="ptab-pro">전문가 화면 →</a>' : ''}</nav>`;
   }
   function statusChips(p, res) {
     const hi = res.risks.filter((r) => r.lv === 'high').length, mid = res.risks.filter((r) => r.lv === 'mid').length;
     return `<span class="chip ${hi ? 'neg' : 'pos'}">위험 ${hi}</span><span class="chip ${mid ? 'warn' : ''}">주의 ${mid}</span>`;
   }
 
+  const EASY_TABS = ['easy', 'wiz', 'report'];
   function renderSide() {
     const p = App.project();
     const side = document.getElementById('side');
+    if (App.isEasy()) {
+      const cur = (v) => (S.view === v ? 'on' : '');
+      const plist = S.data.projects.slice(0, 12).map((x) => `<a href="#/p/${x.id}/easy" class="${p && p.id === x.id && S.view !== 'dashboard' ? 'on' : ''}"><i>${x.kind === '개발' ? '🏗' : x.kind === '투자' ? '🏢' : '◈'}</i>${esc(x.name)}</a>`).join('');
+      const sub = p && PVIEWS.some((v) => v[0] === S.view) ? `<div class="nav-sub">${PVIEWS.filter((v) => EASY_TABS.includes(v[0])).map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${cur(v[0])}"><i>${v[2]}</i>${v[1]}</a>`).join('')}</div>` : '';
+      side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard"><div class="logo">RV</div><div><b>REALTY VAULT</b><span>쉬운 모드 · 부동산 계산</span></div></div>
+        <nav class="nav"><a href="#/dashboard" class="${cur('dashboard')}"><i>⌂</i>처음 화면</a>${App.h.btn('+ 새로 계산하기', 'nav', 'data-view="dashboard"', 'primary block')}
+        <a href="#/loan" class="${cur('loan')}"><i>％</i>대출 이자 계산기</a>
+        <div class="nav-sec">내 프로젝트</div>${plist || '<div class="nav-empty">아직 없어요</div>'}${sub}
+        <div class="nav-sec">기타</div><a href="#/glossary" class="${cur('glossary')}"><i>§</i>용어 사전</a><a href="#/settings" class="${cur('settings')}"><i>⚙</i>설정·백업</a></nav>
+        <div class="side-foot"><button type="button" class="btn ghost block sm" data-act="mode" data-mode="pro">전문가 모드로 전환</button><span>모든 분석 화면(AM·PM·PF·리츠 등)이 나와요</span></div>`;
+      return;
+    }
     const projItems = p ? `<div class="nav-sec">현재 프로젝트</div><div class="nav-proj" title="${esc(p.name)}">${esc(p.name)}</div>` + PVIEWS.map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${S.view === v[0] ? 'on' : ''}"><i>${v[2]}</i>${v[1]}</a>`).join('') : `<div class="nav-sec">프로젝트</div><div class="nav-empty">대시보드에서 프로젝트를 선택하거나 새로 만드세요.</div>`;
     side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard"><div class="logo">RV</div><div><b>REALTY VAULT</b><span>PRO · 부동산 통합 분석</span></div></div>
       <nav class="nav">${GVIEWS.slice(0, 1).map(gl).join('')}${App.h.btn('+ 새 프로젝트', 'new-project', '', 'primary block')}${projItems}<div class="nav-sec">도구</div>${GVIEWS.slice(1).map(gl).join('')}</nav>
-      <div class="side-foot">데이터는 이 브라우저에 자동 저장됩니다.<br>정기적으로 <a href="#/settings">백업</a>하세요.</div>`;
+      <div class="side-foot"><button type="button" class="btn ghost block sm" data-act="mode" data-mode="easy">쉬운 모드로 전환</button>데이터는 이 브라우저에 자동 저장됩니다.<br>정기적으로 <a href="#/settings">백업</a>하세요.</div>`;
     function gl(v) { return `<a href="${v[0] === 'dashboard' ? '#/dashboard' : '#/' + v[0]}" class="${S.view === v[0] ? 'on' : ''}"><i>${v[2]}</i>${v[1]}</a>`; }
   }
 
@@ -111,10 +124,10 @@
     const top = document.getElementById('top');
     top.innerHTML = `<button class="ic burger" data-act="toggle-side" aria-label="메뉴">☰</button>
       <div class="search"><input id="q" type="search" placeholder="프로젝트·메뉴·지표 검색 (예: IRR, 오피스, 사업수지)" autocomplete="off"><div id="q-res" class="q-res" hidden></div></div>
-      <select id="proj-switch" title="프로젝트 전환"><option value="">프로젝트 선택…</option>${S.data.projects.map((x) => `<option value="${x.id}"${p && p.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
+      ${App.isEasy() ? '' : `<select id="proj-switch" title="프로젝트 전환"><option value="">프로젝트 선택…</option>${S.data.projects.map((x) => `<option value="${x.id}"${p && p.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`}
       <div class="units"><label title="금액 단위">₩<select data-unit="money">${Object.keys(App.MONEY).map((u) => `<option${st.money === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
-      <label title="면적 단위">▱<select data-unit="area">${['㎡', '평'].map((u) => `<option${st.area === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label></div>
-      <div class="legend-chips"><span class="lg-in">입력값</span><span class="lg-as">가정값</span><span class="lg-calc">계산값</span><span class="lg-miss">누락</span></div>
+      ${App.isEasy() ? '' : `<label title="면적 단위">▱<select data-unit="area">${['㎡', '평'].map((u) => `<option${st.area === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>`}</div>
+      ${App.isEasy() ? `<button type="button" class="btn sm ghost mode-btn" data-act="mode" data-mode="pro" title="모든 분석 화면 보기">전문가 모드</button>` : `<div class="legend-chips"><span class="lg-in">입력값</span><span class="lg-as">가정값</span><span class="lg-calc">계산값</span><span class="lg-miss">누락</span></div><button type="button" class="btn sm ghost mode-btn" data-act="mode" data-mode="easy" title="질문형 입력과 쉬운 결과">쉬운 모드</button>`}
       <button class="ic theme" data-act="theme" title="다크/라이트 모드">${st.theme === 'dark' ? '☀' : '☾'}</button>
       <span id="save-status" class="save">${S.lastSaved ? '자동 저장됨 ' + S.lastSaved.toLocaleTimeString('ko-KR') : '자동 저장 대기'}</span>`;
   }

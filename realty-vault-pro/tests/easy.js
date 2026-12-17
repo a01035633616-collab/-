@@ -1,0 +1,82 @@
+/* 쉬운 모드 흐름 테스트: 홈 → 질문형 입력(개발·투자) → 결과 → 대출 계산기 → 샘플 → 모바일 → 모드 전환. 사용: node tests/easy.js [스크린샷 폴더] */
+const { chromium } = require('playwright');
+const path = require('path');
+const out = process.argv[2] ? process.argv[2] + '/' : null;
+(async () => {
+  const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+  const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
+  await pg.evaluate(() => localStorage.clear()); await pg.reload();
+  if (out) await pg.screenshot({ path: out + '1-home.png' });
+  await pg.click('[data-act="easy-start"][data-kind="개발"]'); await pg.waitForTimeout(200);
+  if (out) await pg.screenshot({ path: out + '2-wiz.png' });
+  const ans = { name: '테스트 오피스텔', land: '120', acq: null, gfaPy: '3000', constPy: '900', other: '30', sellPy: '2700,1800', salesRate: '95', salesFee: '3', equity: '40', bridge: '100,7', pf: '400,6.5', constStart: '6,24', salesMonths: '18' };
+  const steps = 17;
+  for (let i = 0; i < steps; i++) {
+    const keys = await pg.$$eval('#view [data-wk]', (els) => els.map((e) => e.dataset.wk));
+    const choice = await pg.$$('#view .ez-choice');
+    if (keys.length) {
+      const k0 = keys[0];
+      let vals = ans[k0];
+      if (k0 === 'acq') { await pg.click('[data-act="wiz-helper"]'); await pg.waitForTimeout(100); }
+      else if (vals != null) { vals = String(vals).split(','); for (let j = 0; j < keys.length; j++) if (vals[j] !== undefined) await pg.fill(`[data-wk="${keys[j]}"]`, vals[j]); }
+    }
+    if (choice.length) {
+      const k = await choice[0].getAttribute('data-k');
+      if (k === 'salesWhen') await pg.click('[data-k="salesWhen"][data-v="with"]');
+      else if (k === 'tax') { await pg.click('[data-k="tax"][data-v="yes"]'); break; }
+      else if (k === 'type') { await pg.click('[data-k="type"][data-v="오피스텔"]'); continue; }
+      if (i === 15) { if (out) await pg.screenshot({ path: out + '3-wiz-mid.png' }); }
+    }
+    if (await pg.$('[data-act="wiz-next"]')) await pg.click('[data-act="wiz-next"]'); await pg.waitForTimeout(80);
+  }
+  await pg.waitForTimeout(300);
+  if (await pg.$('[data-act="wiz-done"]')) await pg.click('[data-act="wiz-done"]');
+  await pg.waitForTimeout(300);
+  if (out) await pg.screenshot({ path: out + '4-dev-result.png', fullPage: true });
+  const dv = await pg.$eval('.ez-verdict b', (e) => e.textContent).catch(() => 'NONE'); console.log('개발 결과:', dv); if (dv === 'NONE') errs.push('개발 결과 화면 없음');
+  // inv
+  await pg.click('a[href="#/dashboard"]'); await pg.waitForTimeout(200);
+  await pg.click('[data-act="easy-start"][data-kind="투자"]'); await pg.waitForTimeout(200);
+  const ia = { name: '테스트 빌딩', price: '100', rent: '4000', deposit: '5', vacancy: '5', opex: '9000', loan: '55,4.5', hold: '5', discount: '6' };
+  for (let i = 0; i < 16; i++) {
+    const done = await pg.$('[data-act="wiz-done"]');
+    const keys = await pg.$$eval('#view [data-wk]', (els) => els.map((e) => e.dataset.wk));
+    const choice = await pg.$$('#view .ez-choice');
+    if (keys.length) {
+      const k0 = keys[0];
+      if (k0 === 'acq' || k0 === 'exitPrice') { await pg.click('[data-act="wiz-helper"]'); await pg.waitForTimeout(100); }
+      else if (ia[k0] != null) { const vals = String(ia[k0]).split(','); for (let j = 0; j < keys.length; j++) if (vals[j] !== undefined) await pg.fill(`[data-wk="${keys[j]}"]`, vals[j]); }
+    }
+    if (choice.length) { await choice[0].click(); await pg.waitForTimeout(80); continue; }
+    if (done) { await pg.click('[data-act="wiz-done"]'); break; }
+    await pg.click('[data-act="wiz-next"]'); await pg.waitForTimeout(80);
+  }
+  await pg.waitForTimeout(300);
+  if (out) await pg.screenshot({ path: out + '5-inv-result.png', fullPage: true });
+  const iv = await pg.$eval('.ez-verdict b', (e) => e.textContent).catch(() => 'NONE'); console.log('투자 결과:', iv); if (iv === 'NONE') errs.push('투자 결과 화면 없음');
+  const st = await pg.evaluate(() => { const p = App.project(); return { inv: p.inv }; });
+  if (st.inv.price !== 1e10 || st.inv.rent !== 4e7 || st.inv.opex !== 9e7 || st.inv.loanAmt !== 5.5e9) errs.push('질문 답변 → 프로젝트 값 변환 오류: ' + JSON.stringify(st.inv));
+  await pg.click('a[href="#/loan"]'); await pg.waitForTimeout(200);
+  await pg.fill('[data-lk="amt"]', '5'); await pg.fill('[data-lk="rate"]', '4.5'); await pg.fill('[data-lk="years"]', '30'); await pg.waitForTimeout(200);
+  if (out) await pg.screenshot({ path: out + '6-loan.png' });
+  const lf = await pg.$eval('#loan-out .ez-big3 b', (e) => e.textContent); console.log('대출 5억·4.5%·30년 첫 달:', lf); if (lf !== '253만원') errs.push('대출 계산 오류: ' + lf);
+  await pg.click('a[href="#/dashboard"]'); await pg.waitForTimeout(200);
+  await pg.click('[data-act="load-samples"]'); await pg.waitForTimeout(300);
+  if (out) await pg.screenshot({ path: out + '7-home2.png', fullPage: true });
+  await pg.click('.ez-pcard >> nth=3'); await pg.waitForTimeout(300);
+  if (out) await pg.screenshot({ path: out + '8-sample-easy.png', fullPage: true });
+  await pg.click('[data-act="easy-wiz"]'); await pg.waitForTimeout(200);
+  await pg.click('[data-act="wiz-go"][data-i="9"]'); await pg.waitForTimeout(200);
+  if (out) await pg.screenshot({ path: out + '9-sample-wiz.png' });
+  // mobile
+  await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(200);
+  if (out) await pg.screenshot({ path: out + 'm-wiz.png', fullPage: true });
+  // mode toggle
+  await pg.setViewportSize({ width: 1440, height: 1000 });
+  await pg.click('.mode-btn'); await pg.waitForTimeout(300);
+  const tabs = await pg.$$eval('.ptabs a', (a) => a.length); if (tabs < 15) errs.push('전문가 모드 전환 실패');
+  console.log(errs.length ? '실패: ' + errs.join(' / ') : '쉬운 모드 흐름 통과 · 오류 0건');
+  process.exitCode = errs.length ? 1 : 0;
+  await b.close();
+})();

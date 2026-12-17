@@ -9,7 +9,7 @@
   /* ---------------- 상태 & 저장 ---------------- */
   const S = (App.S = { data: null, view: 'dashboard', pid: null, res: null, dirty: false, saveTimer: null, calcTimer: null, lastSaved: null, compare: [] });
   function defaults() {
-    return { version: 1, projects: [], log: [], settings: { theme: 'dark', money: '억원', area: '㎡', assume: R.clone(R.DEFAULT_ASSUMPTIONS) } };
+    return { version: 1, projects: [], log: [], settings: { theme: 'dark', mode: 'easy', money: '억원', area: '㎡', assume: R.clone(R.DEFAULT_ASSUMPTIONS) } };
   }
   App.load = function () {
     let d = null;
