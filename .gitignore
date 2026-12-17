@@ -10,3 +10,4 @@ reels/*/footage/*.mp4
 reels/*/out/bg.mp4
 reels/*/out/seg/
 reels/*/out/shot_*.png
+reels/*/out/video_only.mp4
