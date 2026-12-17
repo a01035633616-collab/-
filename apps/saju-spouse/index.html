@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>사주 배우자 얼굴</title>
+<meta name="claude:search" content="생년월일과 태어난 시간으로 사주팔자(년주·월주·일주·시주)를 계산하고, 배우자궁과 배우자 별의 오행에 따라 미래 배우자의 얼굴을 일러스트로 그려 주는 재미용 운세 앱입니다. 강아지상·고양이상 같은 인상 키워드, 성격, 인연운이 강한 해를 함께 보여 줍니다. 진한 홍색 바탕에 초상화 카드가 있는 점술·궁합 테스트 스타일 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Song+Myung&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#2a0b12;--bg2:#3b111b;--ink:#fbeee6;--dim:#d8b9b4;--red:#ff4d5e;--jade:#8fe0c6;--gold:#ffd27a;--line:#5a1f2b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,.han{font-family:"Song Myung",serif;font-weight:400}
+h1{font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 8px}
+h2{font-size:clamp(24px,3.5vw,32px);line-height:1.1;margin:0 0 14px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:radial-gradient(120% 90% at 70% 0%,#5b1424,var(--bg) 70%)}
+.lead{color:var(--dim);margin:0 0 22px;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+form{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;color:var(--dim)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:#1d070c;border:1px solid var(--line);border-radius:10px;min-height:46px;padding:8px 12px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:block;color:var(--ink)}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:10px;cursor:pointer;background:#1d070c}
+.seg input:checked+span{background:var(--red);border-color:var(--red);color:#fff}
+.seg input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-size:17px;min-height:50px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);font-size:15px;min-height:44px}
+.card{background:linear-gradient(160deg,#47131f,#250910);border:1px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,28px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:center}
+@media(max-width:620px){.card{grid-template-columns:minmax(0,1fr)}}
+.frame{position:relative;border-radius:50% 50% 18px 18px;overflow:hidden;border:6px solid var(--gold);box-shadow:0 20px 60px #0008;aspect-ratio:5/6;max-width:360px;width:100%;justify-self:center}
+.frame svg{display:block;width:100%;height:100%}
+.tag{display:inline-block;background:var(--gold);color:#2a0b12;border-radius:999px;padding:3px 12px;font-size:14px;margin:0 6px 6px 0}
+.type{font-family:"Song Myung",serif;font-size:clamp(32px,5vw,46px);line-height:1.05;color:var(--gold);margin:6px 0 10px}
+.desc{margin:0 0 12px}
+.small{font-size:13px;color:var(--dim)}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.pil{background:#1d070c;border:1px solid var(--line);border-radius:12px;text-align:center;padding:10px 4px}
+.pil b{display:block;font-family:"Song Myung",serif;font-weight:400;font-size:clamp(26px,4vw,34px);line-height:1.15}
+.pil.me{border-color:var(--gold)}
+.pil small{font-size:13px;color:var(--dim)}
+.e0{color:#7fd88a}.e1{color:#ff6b6b}.e2{color:#f0c060}.e3{color:#e6e6ee}.e4{color:#6fb6ff}
+.sec{background:var(--bg2)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:3.5em minmax(0,1fr) 2em;gap:10px;align-items:center}
+.bar i{display:block;height:14px;border-radius:7px;background:currentColor}
+.bar div{background:#1d070c;border-radius:7px}
+.years{display:flex;flex-wrap:wrap;gap:8px}
+.yr{border:1px solid var(--line);border-radius:12px;padding:8px 12px;text-align:center;min-width:76px}
+.yr b{display:block;font-size:18px}
+.yr.hot{background:var(--red);border-color:var(--red)}
+.yr.warm{border-color:var(--gold);color:var(--gold)}
+ul{margin:0;padding-left:1.2em}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+footer{padding:20px max(5vw,16px);color:var(--dim);font-size:13px;text-align:center}
+@media(prefers-reduced-motion:no-preference){.frame svg{animation:rise .6s ease-out}@keyframes rise{from{opacity:0;transform:translateY(12px)}}}
+</style>
+</head>
+<body>
+<section class="band top">
+ <div class="wrap">
+  <h1>사주로 보는 미래 배우자 얼굴</h1>
+  <p class="lead">생년월일시로 사주팔자를 세우고, 배우자 자리(일지)와 배우자 별의 오행으로 그 사람의 인상을 그려 드려요. 재미로만 봐 주세요.</p>
+  <div class="grid">
+   <form id="f">
+    <label>이름 (선택)<input id="nm" type="text" placeholder="예: 민지" maxlength="12"></label>
+    <div class="row">
+     <label>생년월일 (양력)<input id="bd" type="date" value="1997-08-15" min="1920-01-01" max="2015-12-31" required></label>
+     <label>태어난 시간<select id="bt">
+      <option value="-1">모름</option>
+      <option value="0">자시 23–01시</option><option value="2">축시 01–03시</option>
+      <option value="4">인시 03–05시</option><option value="6">묘시 05–07시</option>
+      <option value="8">진시 07–09시</option><option value="10" selected>사시 09–11시</option>
+      <option value="12">오시 11–13시</option><option value="14">미시 13–15시</option>
+      <option value="16">신시 15–17시</option><option value="18">유시 17–19시</option>
+      <option value="20">술시 19–21시</option><option value="22">해시 21–23시</option>
+     </select></label>
+    </div>
+    <div><div class="small" style="margin-bottom:6px">내 성별</div>
+     <div class="seg"><label><input type="radio" name="g" id="gf" value="f" checked><span>여성</span></label><label><input type="radio" name="g" id="gm" value="m"><span>남성</span></label></div></div>
+    <div><div class="small" style="margin-bottom:6px">보고 싶은 배우자</div>
+     <div class="seg"><label><input type="radio" name="p" id="pm" value="m" checked><span>남성</span></label><label><input type="radio" name="p" id="pf" value="f"><span>여성</span></label></div></div>
+    <button type="submit">배우자 얼굴 보기</button>
+    <div class="small">처음 화면은 예시 생일(1997년 8월 15일 사시)이에요. 내 정보로 바꿔 보세요. 입력한 정보는 이 브라우저 밖으로 나가지 않아요.</div>
+   </form>
+   <div class="card" id="card" aria-live="polite">
+    <div class="frame" id="face"></div>
+    <div>
+     <div id="tags"></div>
+     <div class="type" id="type"></div>
+     <p class="desc" id="desc"></p>
+     <div class="pillars" id="pil"></div>
+     <div class="actions"><button type="button" class="ghost" id="copy">결과 복사</button><button type="button" class="ghost" id="alt">다른 각도로 보기</button></div>
+     <div class="small" id="msg"></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="band sec">
+ <div class="wrap cols">
+  <div><h2>오행 분포</h2><div class="bars" id="bars"></div><p class="small" id="ohs"></p></div>
+  <div><h2>이런 사람이에요</h2><ul id="trait"></ul></div>
+  <div><h2>인연운이 강한 해</h2><div class="years" id="yrs"></div><p class="small">빨강: 배우자 별이 들어오는 해 · 노랑: 배우자 자리와 합이 드는 해</p></div>
+ </div>
+</section>
+<footer>재미용 콘텐츠예요. 실제 얼굴이나 미래를 예측하지 않으며, 절기는 평균 날짜(입춘 2월 4일 등)로 계산해 경계일 근처는 다를 수 있어요.</footer>
+<script>
+{
+const S='甲乙丙丁戊己庚辛壬癸',B='子丑寅卯辰巳午未申酉戌亥';
+const SK='갑을병정무기경신임계',BK='자축인묘진사오미신유술해';
+const SE=[0,0,1,1,2,2,3,3,4,4],BE=[4,2,0,0,2,1,1,2,3,3,2,4];
+const EN=['목','화','토','금','수'];
+const HE=['木','火','土','金','水'];
+const LIU={0:1,1:0,2:11,11:2,3:10,10:3,4:9,9:4,5:8,8:5,6:7,7:6};
+const $=i=>document.getElementById(i);
+
+// 오행별 인상
+const LOOK=[
+ {t:['사슴상','토끼상'],shape:'long',eye:'soft',brow:.7,lip:.5,kw:['훤칠한 키','맑은 눈','단정한 분위기'],
+  d:'키가 크고 선이 길쭉해요. 눈매가 순하고 맑아서 처음 보면 차분한데, 웃으면 확 어려 보이는 타입.',
+  tr:['배려심이 깊고 성장하는 걸 좋아해요','말보다 행동으로 챙겨 줘요','자연·산책·여행 데이트를 좋아해요']},
+ {t:['여우상','고양이상'],shape:'heart',eye:'sharp',brow:1,lip:.75,kw:['또렷한 이목구비','눈웃음','화사한 인상'],
+  d:'갸름한 턱선에 눈꼬리가 살짝 올라간 화사한 얼굴. 표정이 풍부하고 웃을 때 분위기가 확 밝아져요.',
+  tr:['솔직하고 감정 표현이 확실해요','사람들 사이에서 눈에 띄어요','기념일·이벤트를 잘 챙겨요']},
+ {t:['곰상','강아지상'],shape:'round',eye:'round',brow:1.2,lip:.65,kw:['포근한 얼굴','듬직한 체형','순한 미소'],
+  d:'둥글고 복스러운 얼굴에 눈썹이 진한 편. 옆에 있으면 편안해지는 듬직하고 포근한 인상이에요.',
+  tr:['믿음직하고 약속을 잘 지켜요','생활력이 강하고 알뜰해요','한 번 정하면 오래 가는 사람']},
+ {t:['고양이상','늑대상'],shape:'square',eye:'almond',brow:.9,lip:.45,kw:['선명한 턱선','시크한 눈매','깔끔한 스타일'],
+  d:'턱선과 콧대가 반듯하고 눈매가 시원해요. 처음엔 차가워 보이지만 친해지면 다정한 반전 매력.',
+  tr:['원칙이 분명하고 깔끔해요','내 사람에겐 의리가 강해요','패션·외모 관리에 신경 써요']},
+ {t:['강아지상','토끼상'],shape:'oval',eye:'droop',brow:.8,lip:.6,kw:['동글한 눈','하얀 피부','부드러운 분위기'],
+  d:'눈꼬리가 살짝 내려간 촉촉한 눈에 피부가 맑은 편. 말투가 부드럽고 은근히 생각이 깊은 사람이에요.',
+  tr:['눈치가 빠르고 공감을 잘해요','유머 감각이 은근히 좋아요','밤 산책·카페 수다를 좋아해요']}
+];
+const BG=[['#2f7a52','#a8e6b8'],['#b8323f','#ffb3a0'],['#a2702a','#ffe1a0'],['#5c6478','#e9ecf5'],['#1f4f8f','#a9d4ff']];
+const SKIN=['#f6d7c3','#efc8ad','#e6b896','#d9a47f','#f9e0cf'];
+const HAIR=['#1b1416','#2e1e18','#4a2f22','#6b4a35','#2a2a33'];
+const CLOTH=['#2f6b4a','#c2413f','#c28a3a','#e8e8f0','#2d4f86'];
+
+function jdn(y,m,d){const a=Math.floor((14-m)/12),Y=y+4800-a,M=m+12*a-3;return d+Math.floor((153*M+2)/5)+365*Y+Math.floor(Y/4)-Math.floor(Y/100)+Math.floor(Y/400)-32045}
+const TERMS=[[1,6,1],[2,4,2],[3,6,3],[4,5,4],[5,6,5],[6,6,6],[7,7,7],[8,8,8],[9,8,9],[10,8,10],[11,7,11],[12,7,0]];
+function saju(y,m,d,h){
+ const yy=(m<2||(m==2&&d<4))?y-1:y;
+ const ys=((yy-4)%10+10)%10,yb=((yy-4)%12+12)%12;
+ let mb=0;for(const t of TERMS)if(m>t[0]||(m==t[0]&&d>=t[1]))mb=t[2];
+ const ms=(((ys%5)*2+2)+((mb-2+12)%12))%10;
+ const dg=(jdn(y,m,d)+49)%60,ds=dg%10,db=dg%12;
+ let hp=null;if(h>=0){const hb=Math.floor((h+1)/2)%12;hp=[((ds%5)*2+hb)%10,hb]}
+ return{y:[ys,yb],m:[ms,mb],d:[ds,db],h:hp};
+}
+function rng(str){let h=2166136261;for(const c of str)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^h>>>15,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+
+function face(o){
+ const {g,sh,eye,brow,lip,skin,hair,cloth,bg,r}=o;
+ const W={long:[88,124],oval:[94,114],round:[102,106],heart:[94,114],square:[100,110]}[sh];
+ const cx=150,cy=170,[rx,ry]=W;
+ let fp;
+ if(sh=='square')fp=`M${cx-rx},${cy-ry*.6} Q${cx-rx},${cy-ry} ${cx},${cy-ry} Q${cx+rx},${cy-ry} ${cx+rx},${cy-ry*.6} L${cx+rx-4},${cy+ry*.45} Q${cx+rx-14},${cy+ry*.9} ${cx},${cy+ry} Q${cx-rx+14},${cy+ry*.9} ${cx-rx+4},${cy+ry*.45}Z`;
+ else if(sh=='heart')fp=`M${cx-rx},${cy-ry*.4} Q${cx-rx},${cy-ry} ${cx},${cy-ry} Q${cx+rx},${cy-ry} ${cx+rx},${cy-ry*.4} Q${cx+rx},${cy+ry*.35} ${cx},${cy+ry} Q${cx-rx},${cy+ry*.35} ${cx-rx},${cy-ry*.4}Z`;
+ else fp=`M${cx},${cy-ry} C${cx+rx*1.1},${cy-ry} ${cx+rx},${cy+ry*.55} ${cx},${cy+ry} C${cx-rx},${cy+ry*.55} ${cx-rx*1.1},${cy-ry} ${cx},${cy-ry}Z`;
+ const ey=cy+4,ex=34+r()*6,es=(eye=='round'?1.15:eye=='soft'?1.05:1)*(0.95+r()*.15);
+ const tilt={sharp:-7,almond:-4,droop:5,soft:1,round:0}[eye];
+ const eyeSvg=s=>{const x=cx+s*ex,w=15*es,hgt=(eye=='almond'||eye=='sharp'?7:10)*es,t=tilt*s;
+  return `<g transform="rotate(${-t*s*s} ${x} ${ey})">
+  <path d="M${x-w},${ey} Q${x},${ey-hgt*1.7} ${x+w},${ey} Q${x},${ey+hgt*1.1} ${x-w},${ey}Z" fill="#fff"/>
+  <circle cx="${x+s*1}" cy="${ey-1}" r="${hgt*.95}" fill="#2a1a14"/><circle cx="${x+s*1}" cy="${ey-1}" r="${hgt*.5}" fill="#0b0605"/>
+  <circle cx="${x+s*1+3}" cy="${ey-4}" r="2.6" fill="#fff"/>
+  <path d="M${x-w-1},${ey} Q${x},${ey-hgt*1.75} ${x+w+2},${ey+(eye=='sharp'?-3:0)}" stroke="#1a0f0c" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+  <path d="M${x-w+3},${ey-hgt*1.25} Q${x},${ey-hgt*2.1} ${x+w-1},${ey-hgt*1.05}" stroke="#0003" stroke-width="1.4" fill="none"/>
+  ${g=='f'?`<path d="M${x+s*w},${ey-1} l${s*5},-4" stroke="#1a0f0c" stroke-width="2"/>`:''}</g>`};
+ const bw=(g=='m'?4.5:3)*brow,by=ey-24-(eye=='round'?4:0);
+ const browSvg=s=>{const x=cx+s*ex,a=eye=='sharp'||eye=='almond'?-5:eye=='droop'?3:-1;return `<path d="M${x-s*16},${by+2} Q${x},${by-6+a} ${x+s*16},${by+a+2}" stroke="${hair}" stroke-width="${bw}" fill="none" stroke-linecap="round"/>`};
+ const ny=cy+38,my=cy+62,lw=18+lip*8,smile=4+r()*5;
+ const longHair=g=='f'&&r()<.75,bang=Math.floor(r()*3);
+ const glasses=r()<.18,mole=r()<.3,dimple=r()<.35;
+ const back=g=='f'?(longHair?`<path d="M${cx-rx-22},${cy-20} Q${cx-rx-30},${cy+160} ${cx-rx-10},${cy+200} L${cx+rx+10},${cy+200} Q${cx+rx+30},${cy+160} ${cx+rx+22},${cy-20} Q${cx},${cy-ry-70} ${cx-rx-22},${cy-20}Z" fill="${hair}"/>`:`<path d="M${cx-rx-18},${cy+40} Q${cx-rx-24},${cy-ry-30} ${cx},${cy-ry-28} Q${cx+rx+24},${cy-ry-30} ${cx+rx+18},${cy+40} Q${cx+rx+10},${cy+70} ${cx+rx-6},${cy+60} L${cx-rx+6},${cy+60} Q${cx-rx-10},${cy+70} ${cx-rx-18},${cy+40}Z" fill="${hair}"/>`):'';
+ const front=g=='m'
+  ?[`<path d="M${cx-rx-6},${cy-20} Q${cx-rx-8},${cy-ry-30} ${cx},${cy-ry-24} Q${cx+rx+8},${cy-ry-30} ${cx+rx+6},${cy-20} Q${cx+rx-4},${cy-ry+10} ${cx+20},${cy-ry+28} Q${cx-10},${cy-ry+40} ${cx-rx+2},${cy-34}Z" fill="${hair}"/>`,
+    `<path d="M${cx-rx-6},${cy-10} Q${cx-rx-10},${cy-ry-34} ${cx},${cy-ry-26} Q${cx+rx+10},${cy-ry-34} ${cx+rx+6},${cy-10} L${cx+rx-2},${cy-ry*.45} Q${cx+30},${cy-ry*.62} ${cx},${cy-ry*.42} Q${cx-30},${cy-ry*.62} ${cx-rx+2},${cy-ry*.45}Z" fill="${hair}"/>`,
+    `<path d="M${cx-rx-4},${cy-24} Q${cx-rx},${cy-ry-34} ${cx+10},${cy-ry-30} Q${cx+rx+12},${cy-ry-20} ${cx+rx+4},${cy-24} Q${cx+rx-10},${cy-ry+16} ${cx-30},${cy-ry+18} Q${cx-rx+6},${cy-ry+30} ${cx-rx-4},${cy-24}Z" fill="${hair}"/>`][bang]
+  :[`<path d="M${cx-rx-8},${cy+10} Q${cx-rx-14},${cy-ry-34} ${cx},${cy-ry-30} Q${cx+rx+14},${cy-ry-34} ${cx+rx+8},${cy+10} Q${cx+rx-6},${cy-ry*.4} ${cx+rx-20},${cy-ry*.55} Q${cx},${cy-ry*.25} ${cx-rx+20},${cy-ry*.55} Q${cx-rx+6},${cy-ry*.4} ${cx-rx-8},${cy+10}Z" fill="${hair}"/>`,
+    `<path d="M${cx-rx-8},${cy+20} Q${cx-rx-14},${cy-ry-34} ${cx},${cy-ry-30} Q${cx+rx+14},${cy-ry-34} ${cx+rx+8},${cy+20} Q${cx+rx-4},${cy-ry+20} ${cx+6},${cy-ry+12} Q${cx-40},${cy-ry+30} ${cx-rx+4},${cy-10} Z" fill="${hair}"/>`,
+    `<path d="M${cx-rx-8},${cy+20} Q${cx-rx-14},${cy-ry-34} ${cx},${cy-ry-30} Q${cx+rx+14},${cy-ry-34} ${cx+rx+8},${cy+20} Q${cx+rx},${cy-ry+14} ${cx+4},${cy-ry+6} L${cx-4},${cy-ry+6} Q${cx-rx},${cy-ry+14} ${cx-rx-8},${cy+20}Z" fill="${hair}"/>`][bang];
+ const sw=g=='m'?150:126;
+ return `<svg viewBox="0 0 300 360" role="img" aria-label="미래 배우자 일러스트 초상">
+ <defs><radialGradient id="bgg" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="${bg[1]}"/><stop offset="1" stop-color="${bg[0]}"/></radialGradient>
+ <linearGradient id="sk" x1="0" x2="1"><stop offset="0" stop-color="${skin}"/><stop offset="1" stop-color="${skin}" stop-opacity=".92"/></linearGradient></defs>
+ <rect width="300" height="360" fill="url(#bgg)"/>
+ <circle cx="230" cy="70" r="46" fill="#fff" opacity=".12"/><circle cx="60" cy="300" r="70" fill="#fff" opacity=".07"/>
+ ${back}
+ <path d="M${cx-sw},360 Q${cx-sw+10},${cy+130} ${cx-30},${cy+118} L${cx+30},${cy+118} Q${cx+sw-10},${cy+130} ${cx+sw},360Z" fill="${cloth}"/>
+ <path d="M${cx-30},${cy+118} Q${cx},${cy+150} ${cx+30},${cy+118}" fill="${skin}"/>
+ <rect x="${cx-22}" y="${cy+70}" width="44" height="52" fill="${skin}"/><rect x="${cx-22}" y="${cy+70}" width="44" height="22" fill="#0001"/>
+ <ellipse cx="${cx-rx+2}" cy="${cy+8}" rx="12" ry="18" fill="${skin}"/><ellipse cx="${cx+rx-2}" cy="${cy+8}" rx="12" ry="18" fill="${skin}"/>
+ <path d="${fp}" fill="url(#sk)"/>
+ <path d="${fp}" fill="none" stroke="#0000001a" stroke-width="2"/>
+ <ellipse cx="${cx-ex-4}" cy="${ey+26}" rx="14" ry="8" fill="#ff6f7d" opacity="${g=='f'?.35:.15}"/><ellipse cx="${cx+ex+4}" cy="${ey+26}" rx="14" ry="8" fill="#ff6f7d" opacity="${g=='f'?.35:.15}"/>
+ ${browSvg(-1)}${browSvg(1)}${eyeSvg(-1)}${eyeSvg(1)}
+ <path d="M${cx-2},${ey+8} Q${cx+6},${ny} ${cx+5},${ny+4} Q${cx},${ny+8} ${cx-6},${ny+4}" stroke="#0003" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+ <path d="M${cx-lw},${my-4} Q${cx},${my+smile+10*lip+6} ${cx+lw},${my-4} Q${cx},${my+2} ${cx-lw},${my-4}Z" fill="#b2434e"/>
+ <path d="M${cx-lw+5},${my-1} Q${cx},${my+smile*.6+4} ${cx+lw-5},${my-1} Q${cx},${my+1} ${cx-lw+5},${my-1}Z" fill="#fff" opacity=".85"/>
+ <path d="M${cx-lw-3},${my-6} q3,1 4,3 M${cx+lw+3},${my-6} q-3,1 -4,3" stroke="#0003" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ ${dimple?`<path d="M${cx+lw+6},${my-2} q2,5 -1,8" stroke="#0003" stroke-width="2" fill="none"/>`:''}
+ ${mole?`<circle cx="${cx+ex+14}" cy="${ey+12}" r="2.2" fill="#4a2a20"/>`:''}
+ ${front}
+ ${glasses?`<g fill="none" stroke="#2a1a14" stroke-width="3"><circle cx="${cx-ex}" cy="${ey-1}" r="22"/><circle cx="${cx+ex}" cy="${ey-1}" r="22"/><path d="M${cx-ex+22},${ey-3} Q${cx},${ey-10} ${cx+ex-22},${ey-3}"/></g>`:''}
+ </svg>`;
+}
+
+let alt=0,last='';
+function render(){
+ const v=$('bd').value;if(!v)return;
+ const [y,m,d]=v.split('-').map(Number);
+ const h=+$('bt').value,g=document.querySelector('input[name=g]:checked').value,p=document.querySelector('input[name=p]:checked').value;
+ const nm=$('nm').value.trim();
+ const s=saju(y,m,d,h);
+ const dm=SE[s.d[0]];
+ const star=g=='m'?(dm+2)%5:(dm+3)%5; // 남: 재성, 여: 관성
+ const palace=BE[s.d[1]];
+ const r=rng([v,h,g,p,alt].join('|'));
+ const L=LOOK[star],L2=LOOK[palace];
+ const typeName=L.t[r()<.6?0:1];
+ const cnt=[0,0,0,0,0];
+ const ps=[s.h,s.d,s.m,s.y];
+ ps.forEach(q=>{if(q){cnt[SE[q[0]]]++;cnt[BE[q[1]]]++}});
+ $('face').innerHTML=face({g:p,sh:r()<.7?L.shape:L2.shape,eye:r()<.75?L.eye:L2.eye,brow:L.brow,lip:L.lip,
+  skin:SKIN[(palace+Math.floor(r()*2))%5],hair:HAIR[Math.floor(r()*5)],cloth:CLOTH[star],bg:BG[star],r});
+ const who=p=='m'?'그':'그녀';
+ $('tags').innerHTML=[...new Set([...L.kw.slice(0,2),L2.kw[2]])].map(k=>`<span class="tag">${k}</span>`).join('');
+ $('type').textContent=`${typeName}의 ${p=='m'?'남자':'여자'}`;
+ $('desc').textContent=(nm?nm+'님의 ':'')+`미래 배우자는 ${L.d} 배우자 자리에 ${EN[palace]} 기운이 있어 ${L2.kw[1]}도 함께 보여요.`;
+ const lab=['시주','일주','월주','년주'];
+ $('pil').innerHTML=ps.map((q,i)=>q?`<div class="pil${i==1?' me':''}"><small>${lab[i]}</small><b><span class="e${SE[q[0]]}">${S[q[0]]}</span><br><span class="e${BE[q[1]]}">${B[q[1]]}</span></b><small>${SK[q[0]]}${BK[q[1]]}</small></div>`:`<div class="pil"><small>${lab[i]}</small><b>?<br>?</b><small>시간 모름</small></div>`).join('');
+ const mx=Math.max(...cnt,1);
+ $('bars').innerHTML=cnt.map((c,i)=>`<div class="bar e${i}"><span>${HE[i]} ${EN[i]}</span><div><i style="width:${c/mx*100}%"></i></div><span>${c}</span></div>`).join('');
+ $('ohs').textContent=`일간(나) ${S[s.d[0]]}${EN[dm]} · 배우자 별 ${EN[star]}(${g=='m'?'재성':'관성'}) · 배우자 자리 ${B[s.d[1]]}${EN[palace]}`+(cnt[star]==0?' · 원국에 배우자 별이 없어 운에서 들어올 때 인연이 강해져요':'');
+ $('trait').innerHTML=[...L.tr,L2.tr[0]].map(t=>`<li>${t}</li>`).join('');
+ const now=new Date().getFullYear();let ys=[];
+ for(let k=0;k<10;k++){const Y=now+k,st=((Y-4)%10+10)%10,br=((Y-4)%12+12)%12;
+  const hot=SE[st]==star||BE[br]==star,warm=LIU[s.d[1]]==br;
+  ys.push(`<div class="yr ${hot?'hot':warm?'warm':''}"><b>${Y}</b>${S[st]}${B[br]}</div>`)}
+ $('yrs').innerHTML=ys.join('');
+ last=`💘 사주로 본 내 미래 배우자: ${typeName}의 ${p=='m'?'남자':'여자'}\n#${L.kw.join(' #').replace(/ (?=[^#])/g,'')}\n사주 ${ps.filter(Boolean).reverse().map(q=>SK[q[0]]+BK[q[1]]).join(' ')}\n(재미로 보는 결과예요)`;
+ $('msg').textContent='';
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();alt=0;render()});
+$('f').addEventListener('change',()=>{alt=0;render()});
+$('alt').addEventListener('click',()=>{alt++;render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(last);$('msg').textContent='복사했어요!'}catch{$('msg').textContent='복사가 막혀 있어요. 화면을 캡처해 주세요.'}});
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
