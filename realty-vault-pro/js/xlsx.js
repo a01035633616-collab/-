@@ -104,9 +104,10 @@
   function download(sheets, filename) {
     const bytes = build(sheets);
     const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const name = filename.endsWith('.xlsx') ? filename : filename + '.xlsx';
+    if (typeof App !== 'undefined' && App.saveBlob) return App.saveBlob(name, blob);
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = filename.endsWith('.xlsx') ? filename : filename + '.xlsx';
+    a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   }

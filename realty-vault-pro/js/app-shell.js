@@ -13,9 +13,17 @@
   App.acts = {};
 
   /* ---------------- 라우팅 ---------------- */
-  App.go = function (view, pid) { location.hash = pid ? `#/p/${pid}/${view}` : `#/${view}`; };
+  /* 해시 라우팅 — 해시를 바꿀 수 없는 환경(샌드박스 프레임)에서는 내부 경로로 대체 */
+  App._route = null;
+  App.curHash = () => App._route !== null ? App._route : location.hash;
+  App.go = function (view, pid) {
+    const h = pid ? `#/p/${pid}/${view}` : `#/${view}`;
+    try { location.hash = h; } catch (e) { /* ignore */ }
+    if (location.hash !== h) { App._route = h; parseHash(); App.render(); document.body.classList.remove('side-open'); }
+    else App._route = null;
+  };
   function parseHash() {
-    const h = location.hash.replace(/^#\/?/, '').split('/');
+    const h = App.curHash().split('?')[0].replace(/^#\/?/, '').split('/');
     if (h[0] === 'p' && h[1]) { S.pid = h[1]; S.view = h[2] || 'overview'; }
     else { S.view = h[0] || 'dashboard'; if (!GVIEWS.some((g) => g[0] === S.view)) S.view = 'dashboard'; }
     if (S.pid && !App.project()) { S.pid = null; S.view = 'dashboard'; }
@@ -296,8 +304,18 @@
     applyTheme();
     parseHash();
     App.render();
-    window.addEventListener('hashchange', () => { parseHash(); App.render(); document.body.classList.remove('side-open'); });
+    window.addEventListener('hashchange', () => { App._route = null; parseHash(); App.render(); document.body.classList.remove('side-open'); });
     const root = document.body;
+    // 내부 링크(#/...)는 라우터로 처리 — 해시를 쓸 수 없는 프레임에서도 동작
+    root.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="#/"]');
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const m = a.getAttribute('href').match(/^#\/(?:p\/([^/]+)\/)?([^/?]+)(\?.*)?$/);
+      if (!m) return;
+      if (m[3]) { App._route = '#/' + (m[1] ? 'p/' + m[1] + '/' : '') + m[2] + m[3]; try { location.hash = App._route; } catch (x) { /* ignore */ } if (location.hash === App._route) App._route = null; parseHash(); App.render(); return; }
+      App.go(m[2], m[1]);
+    }, true);
     root.addEventListener('input', (e) => {
       if (e.target.id === 'q') return doSearch(e.target.value);
       if (e.target.matches('[data-path]') && !['checkbox', 'date', 'month'].includes(e.target.type) && e.target.tagName !== 'SELECT') onInput(e.target, false);

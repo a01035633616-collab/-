@@ -273,13 +273,19 @@
   };
 
   /* ---------------- 다운로드 유틸 ---------------- */
-  App.download = function (name, text, type) {
-    const blob = new Blob([text], { type: type || 'application/json' });
+  /* 파일 저장: claude.ai 아티팩트에서는 downloads 기능, 그 외에는 일반 다운로드 */
+  let dlCap = null;
+  try { if (window.claude && window.claude.use) window.claude.use('downloads').then((d) => { dlCap = d; }).catch(() => {}); } catch (e) { /* ignore */ }
+  App.saveBlob = function (name, blob) {
+    if (dlCap) {
+      return dlCap.save({ filename: name, data: blob }).then(() => App.toast('저장했습니다: ' + name)).catch(() => App.toast('저장이 취소되었거나 허용되지 않았습니다', 'err'));
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
+  App.download = function (name, text, type) { return App.saveBlob(name, new Blob([text], { type: type || 'application/json' })); };
   App.fileStamp = () => new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '');
   App.safeFile = (s) => String(s || 'project').replace(/[\\/:*?"<>|\[\]]/g, '').trim().slice(0, 60) || 'project';
 })();

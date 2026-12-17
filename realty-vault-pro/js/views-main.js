@@ -187,7 +187,7 @@
   ];
   V.glossary = {
     render() {
-      const focus = (location.hash.split('?')[1] || '').trim();
+      const focus = (App.curHash().split('?')[1] || '').trim();
       const body = GROUPS.map(([g, ks]) => h.card(g, `<table class="tbl gl"><thead><tr><th>지표</th><th>영문 · 약어</th><th>계산 공식</th><th>정의 · 기준</th></tr></thead><tbody>${ks.filter((k) => R.DEF[k]).map((k) => { const d = R.DEF[k]; return `<tr id="gl-${k}" data-row="${esc([d.ko, d.en, d.abbr, d.f].join(' ').toLowerCase())}" class="${focus === k ? 'hl' : ''}"><td><b>${esc(d.ko)}</b></td><td>${esc(d.en || '')}${d.abbr ? ` <span class="tag">${esc(d.abbr)}</span>` : ''}</td><td><code>${esc(d.f)}</code></td><td class="sm">${esc([d.def, d.basis].filter(Boolean).join(' · '))}</td></tr>`; }).join('')}</tbody></table>`)).join('');
       return `<div class="page-h"><div><h1>지표 사전 <small>Glossary</small></h1><p class="muted">모든 재무지표의 정의·공식·계산 기준. 연간/월간, 세전/세후, 총투자/자기자본 기준을 명시합니다.</p></div></div>
         <div class="tbl-filter"><input type="search" data-filter=".gl" placeholder="지표 검색 (예: DSCR, 순영업소득)"></div>
@@ -202,7 +202,7 @@
           <li><b>추정치</b>: 모든 가치평가 결과는 투자검토용 추정치로, 「감정평가 및 감정평가사에 관한 법률」에 따른 공식 감정평가액이 아닙니다.</li></ul>`)}
         ${body}`;
     },
-    after() { const f = (location.hash.split('?')[1] || '').trim(); if (f) { const el = document.getElementById('gl-' + f); if (el) el.scrollIntoView({ block: 'center' }); } },
+    after() { const f = (App.curHash().split('?')[1] || '').trim(); if (f) { const el = document.getElementById('gl-' + f); if (el) el.scrollIntoView({ block: 'center' }); } },
   };
 
   /* ================= 설정 · 백업 ================= */
@@ -238,7 +238,7 @@
   Object.assign(App.acts, {
     'reset-global-assume': () => { S.data.settings.assume = R.clone(R.DEFAULT_ASSUMPTIONS); App.save(true); App.render(); App.toast('앱 기본 가정값으로 초기화했습니다'); },
     backup: () => { App.download(`REALTY_VAULT_PRO_백업_${App.fileStamp()}.json`, JSON.stringify(Object.assign({ app: 'REALTY VAULT PRO', exportedAt: new Date().toISOString() }, S.data), null, 1)); App.log(null, '백업', 'settings'); App.save(); },
-    'reset-all': () => App.confirm('모든 프로젝트와 설정을 삭제합니다. 되돌릴 수 없습니다. 먼저 백업 파일을 내려받으세요.', () => { localStorage.removeItem('rvp.data.v1'); App.load(); S.pid = null; App.save(true); App.go('dashboard'); App.render(); }, '모두 삭제'),
+    'reset-all': () => App.confirm('모든 프로젝트와 설정을 삭제합니다. 되돌릴 수 없습니다. 먼저 백업 파일을 내려받으세요.', () => { try { localStorage.removeItem('rvp.data.v1'); } catch (e) { /* ignore */ } App.load(); S.pid = null; App.save(true); App.go('dashboard'); App.render(); }, '모두 삭제'),
     restore: (el) => readJson(el, (d) => {
       if (!d || !Array.isArray(d.projects)) return App.toast('올바른 백업 파일이 아닙니다', 'err');
       App.modal('백업 복원', `<p>백업 파일: 프로젝트 ${d.projects.length}건${d.exportedAt ? ' · 생성 ' + new Date(d.exportedAt).toLocaleString('ko-KR') : ''}</p><p>복원 방식을 선택하세요.</p>`,

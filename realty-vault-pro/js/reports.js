@@ -151,7 +151,7 @@
   Object.assign(App.acts, {
     'rp-type': (el) => { App.reportType = el.dataset.type; App.render(); },
     'rp-cmp': (el) => { if (el.checked) S.compare.push(el.value); else S.compare = S.compare.filter((x) => x !== el.value); App.render(); },
-    'rp-print': () => { App.log(App.project(), '보고서 출력', 'report'); App.save(); window.print(); },
+    'rp-print': () => { App.log(App.project(), '보고서 출력', 'report'); App.save(); try { window.print(); } catch (e) { /* ignore */ } if (window.self !== window.top) App.toast('인쇄 창이 열리지 않으면 "HTML 저장" 후 그 파일을 브라우저에서 열어 PDF로 인쇄하세요'); },
     'rp-html': () => {
       const p = App.project(), doc = document.getElementById('report-doc').innerHTML;
       const css = [...document.styleSheets].map((s) => { try { return [...s.cssRules].map((r) => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
