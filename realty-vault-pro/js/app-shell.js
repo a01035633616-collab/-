@@ -8,7 +8,7 @@
     ['am', '자산관리 (AM)', '◎'], ['pm', '임대관리 (PM)', '☰'], ['fin', '금융·PF', '⛁'], ['reit', '리츠·펀드', '◈'],
     ['val', '가치평가', '⚖'], ['sens', '민감도·시나리오', '▤'], ['rev', '역산 계산기', '⇆'], ['market', '시장·입지', '⌖'], ['report', '보고서 출력', '⎙'],
   ];
-  const GVIEWS = [['dashboard', '메인 대시보드', '▣'], ['home', '내 집 계산기', '🏠'], ['quick', '30초 빠른 계산', '⚡'], ['loan', '대출 계산기', '％'], ['compare', '프로젝트 비교', '⇄'], ['glossary', '지표 사전', '§'], ['settings', '설정·백업', '⚙']];
+  const GVIEWS = [['dashboard', '메인 대시보드', '▣'], ['home', '내 집 계산기', '🏠'], ['money', '내 돈으로 뭐 할까', '💰'], ['quick', '30초 빠른 계산', '⚡'], ['loan', '대출 계산기', '％'], ['compare', '프로젝트 비교', '⇄'], ['glossary', '지표 사전', '§'], ['settings', '설정·백업', '⚙']];
   App.PVIEWS = PVIEWS; App.GVIEWS = GVIEWS;
   App.acts = {};
 
@@ -86,7 +86,7 @@
     if (!App.isEasy()) { if (bn) bn.remove(); document.body.classList.remove('has-bnav'); return; }
     if (!bn) { bn = document.createElement('nav'); bn.id = 'bnav'; bn.setAttribute('aria-label', '빠른 이동'); document.body.appendChild(bn); }
     document.body.classList.add('has-bnav');
-    const it = [['dashboard', '⌂', '처음'], ['home', '🏠', '내 집'], ['quick', '⚡', '빠른 계산'], ['loan', '％', '대출'], ['settings', '⚙', '설정']];
+    const it = [['dashboard', '⌂', '처음'], ['home', '🏠', '내 집'], ['money', '💰', '내 돈'], ['quick', '⚡', '빠른 계산'], ['loan', '％', '대출']];
     bn.innerHTML = it.map(([v, i, l]) => `<a href="#/${v}" class="${S.view === v ? 'on' : ''}"><i>${i}</i><span>${l}</span></a>`).join('');
   }
   /** 입력 변경 후 결과 영역만 갱신 (포커스 유지) */
@@ -135,7 +135,7 @@
       const sub = p && PVIEWS.some((v) => v[0] === S.view) ? `<div class="nav-sub">${PVIEWS.filter((v) => EASY_TABS.includes(v[0])).map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${cur(v[0])}"><i>${v[2]}</i>${v[1]}</a>`).join('')}</div>` : '';
       side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard">${App.logo(38)}<div><b>REALTY VAULT</b><span>쉬운 모드 · 부동산 계산</span></div></div>
         <nav class="nav"><a href="#/dashboard" class="${cur('dashboard')}"><i>⌂</i>처음 화면</a>${App.h.btn('+ 새로 계산하기', 'nav', 'data-view="dashboard"', 'primary block')}
-        <a href="#/home" class="${cur('home')}"><i>🏠</i>내 집 계산기 (전세·월세·매매)</a><a href="#/quick" class="${cur('quick')}"><i>⚡</i>30초 빠른 계산</a>        <a href="#/loan" class="${cur('loan')}"><i>％</i>대출 이자 계산기</a>
+        <a href="#/home" class="${cur('home')}"><i>🏠</i>내 집 계산기 (전세·월세·매매)</a><a href="#/money" class="${cur('money')}"><i>💰</i>내 돈으로 뭐 할까</a><a href="#/quick" class="${cur('quick')}"><i>⚡</i>30초 빠른 계산</a>        <a href="#/loan" class="${cur('loan')}"><i>％</i>대출 이자 계산기</a>
         <div class="nav-sec">내 프로젝트</div>${plist || '<div class="nav-empty">아직 없어요</div>'}${sub}
         <div class="nav-sec">기타</div><a href="#/glossary" class="${cur('glossary')}"><i>§</i>용어 사전</a><a href="#/settings" class="${cur('settings')}"><i>⚙</i>설정·백업</a></nav>
         <div class="side-foot"><button type="button" class="btn ghost block sm" data-act="mode" data-mode="pro">전문가 모드로 전환</button><span>모든 분석 화면(AM·PM·PF·리츠 등)이 나와요</span></div>`;

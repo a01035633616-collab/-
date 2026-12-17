@@ -49,7 +49,7 @@
 
   /* ---------- 화면 ---------- */
   const TABS = {
-    cmp: { t: '전세·월세·매매 비교', s: '한 달에 실제로 얼마 드는지', i: '⚖' },
+    cmp: { t: '전세·월세·매매 비교', s: '내 돈 ○억이면 뭐가 나을까', i: '⚖' },
     buy: { t: '집 살 때 드는 돈', s: '취득세·복비·필요한 현금', i: '🔑' },
     conv: { t: '전세↔월세 바꾸기', s: '보증금을 줄이면 월세는 얼마?', i: '⇄' },
     fee: { t: '복비(중개보수)', s: '법정 최대 금액', i: '🧾' },
@@ -57,10 +57,10 @@
   };
   const F = {
     cmp: [
-      ['g', '전세'], ['jDep', '전세 보증금', '억원'], ['jLoan', '그중 전세대출 (선택)', '억원'], ['jRate', '전세대출 금리', '%'],
+      ['g', '내 돈'], ['cash', '내가 가진 돈 (여윳돈)', '억원'], ['save', '예금하면 받는 이자', '%'], ['years', '살 기간', '년'],
+      ['g', '전세'], ['jDep', '전세 보증금', '억원'], ['jRate', '전세대출 금리', '%'], ['jLoan', '전세대출 직접 정하기 (선택)', '억원'],
       ['g', '월세'], ['wDep', '월세 보증금', '억원'], ['wRent', '월세', '만원/월'],
-      ['g', '매매'], ['bPrice', '집값', '억원'], ['bLoan', '주택담보대출 (선택)', '억원'], ['bRate', '대출 금리', '%'], ['bHold', '재산세·수리비 등 (선택)', '만원/년'], ['bGrow', '집값 오를 것 같은 정도 (선택)', '%/년'],
-      ['g', '공통'], ['save', '내 돈을 예금하면 받는 이자', '%'], ['years', '살 기간', '년'],
+      ['g', '매매'], ['bPrice', '집값', '억원'], ['bRate', '주택담보대출 금리', '%'], ['bLoan', '대출 직접 정하기 (선택)', '억원'], ['bHold', '재산세·수리비 등 (선택)', '만원/년'], ['bGrow', '집값 오를 것 같은 정도 (선택)', '%/년'],
     ],
     buy: [['price', '집값(매매가)', '억원'], ['loan', '대출 (선택)', '억원'], ['etc', '법무사·이사비 등 (선택)', '만원']],
     conv: [['dep', '지금 보증금', '억원'], ['rent', '지금 월세 (없으면 비움)', '만원/월'], ['newDep', '바꿀 보증금', '억원'], ['base', '한국은행 기준금리', '%'], ['mkt', '동네 실제 전환율 (선택)', '%']],
@@ -73,7 +73,7 @@
     safe: [['region', '지역', [['수도권', '수도권'], ['지방', '그 외 지역']]]],
   };
   const EX = {
-    cmp: { jDep: '4', jLoan: '2', jRate: '4', wDep: '0.5', wRent: '150', bPrice: '7', bLoan: '3', bRate: '4.5', bHold: '200', bGrow: '', save: '3', years: '4' },
+    cmp: { cash: '3', save: '3', years: '4', jDep: '4', jRate: '4', wDep: '0.5', wRent: '150', bPrice: '7', bRate: '4.5', bHold: '200', bGrow: '' },
     buy: { price: '7', loan: '3', etc: '200', big: 'n', first: 'n', vat: 'n' },
     conv: { dep: '4', rent: '', newDep: '2', base: '', mkt: '' },
     fee: { kind: 'jeonse', price: '4', rent: '', vat: 'n' },
@@ -86,7 +86,7 @@
     after() { const on = document.querySelector('.hm-tab.on'); if (on && on.parentElement.scrollWidth > on.parentElement.clientWidth) on.parentElement.scrollLeft = on.offsetLeft - 16; },
     render() {
       const H = hs(), tab = H.tab in TABS ? H.tab : 'cmp', v = H[tab];
-      const inp = ([k, l, u]) => k === 'g' ? `<div class="hm-g">${esc(l)}</div>` : `<label class="ez-in"><span class="ez-l">${esc(l)}</span><span class="ez-box"><input data-hk="${k}" type="text" inputmode="decimal" value="${esc(v[k] ?? '')}" placeholder="${k === 'base' ? HR.baseRate : k === 'years' ? '2' : /선택|없으면/.test(l) ? '없으면 비워두세요' : '숫자'}"><em>${esc(u)}</em></span></label>`;
+      const inp = ([k, l, u]) => k === 'g' ? `<div class="hm-g">${esc(l)}</div>` : `<label class="ez-in"><span class="ez-l">${esc(l)}</span><span class="ez-box"><input data-hk="${k}" type="text" inputmode="decimal" value="${esc(v[k] ?? '')}" placeholder="${k === 'base' ? HR.baseRate : k === 'years' ? '2' : /직접 정하기/.test(l) ? '비우면 자동' : /선택|없으면/.test(l) ? '없으면 비워두세요' : '숫자'}"><em>${esc(u)}</em></span></label>`;
       const ch = (CH[tab] || []).map(([k, l, os]) => `<div class="hm-ch"><span class="ez-l">${esc(l)}</span><div class="ez-choices row">${os.map(([val, t], i) => `<button type="button" class="ez-choice${(v[k] || os[0][0]) === val ? ' on' : ''}" data-act="hm-set" data-k="${k}" data-v="${val}" aria-pressed="${(v[k] || os[0][0]) === val}">${esc(t)}</button>`).join('')}</div></div>`).join('');
       return `<div class="page-h"><h1>🏠 내 집 계산기</h1><p class="muted">전세·월세·매매로 집을 구할 때 필요한 계산을 모았어요. 숫자를 넣으면 바로 계산돼요.</p></div>
         <div class="hm-tabs" role="tablist">${Object.entries(TABS).map(([k, t]) => `<button type="button" role="tab" aria-selected="${tab === k}" class="hm-tab${tab === k ? ' on' : ''}" data-act="hm-tab" data-t="${k}"><i>${t.i}</i><b>${t.t}</b><small>${t.s}</small></button>`).join('')}</div>
@@ -110,36 +110,58 @@
   /* 전세·월세·매매 한 달 비용 — 원금 상환은 저축이므로 빼고, 이자·포기한 예금이자·세금·복비만 비용으로 */
   function outCmp() {
     const g = (k) => val('cmp', k), sv = (g('save') || 0) / 100, yrs = g('years') > 0 ? g('years') : 2, mo = yrs * 12;
-    const rows = [], miss = [];
+    const cash = g('cash'), auto = isNum(cash);
+    const rows = [], miss = [], warn = [];
+    // 대출: 직접 넣은 값이 있으면 그 값, 없고 "내 돈"이 있으면 필요한 만큼 자동
+    const loanFor = (need, typed) => (isNum(typed) ? Math.min(typed, need) : auto ? Math.max(0, need - cash) : 0);
     if (isNum(g('jDep'))) {
-      const loan = Math.min(g('jLoan') || 0, g('jDep')), own = g('jDep') - loan;
+      const D = g('jDep'), fee = brokerFee('jeonse', { dep: D }).fee * Math.ceil(yrs / 2), loan = loanFor(D, g('jLoan')), own = D - loan;
       if (loan > 0 && !isNum(g('jRate'))) miss.push('전세대출 금리');
-      else { const fee = brokerFee('jeonse', { dep: g('jDep') }).fee * Math.ceil(yrs / 2);
-        const it = [['대출 이자', (loan * (g('jRate') || 0)) / 100 / 12], ['못 받는 예금이자', (own * sv) / 12], ['복비(2년마다)', fee / mo]];
-        rows.push({ k: '전세', it, note: `보증금 ${eok(g('jDep'))} 중 내 돈 ${eok(own)}` }); }
+      else {
+        if (loan > D * 0.8) warn.push(`전세는 보증금의 ${pct((loan / D) * 100, 0)}를 빌려야 해요 — 전세대출은 보통 보증금의 일부까지만 나와요`);
+        rows.push({ k: '전세', loan, own, it: [['대출 이자', (loan * (g('jRate') || 0)) / 100 / 12], ['못 받는 예금이자', (own * sv) / 12], ['복비(2년마다)', fee / mo]], note: `보증금 ${eok(D)} = 내 돈 ${eok(own)} + 대출 ${eok(loan)}` });
+      }
     }
     if (isNum(g('wRent'))) {
       const dep = g('wDep') || 0, fee = brokerFee('wolse', { dep, rent: g('wRent') }).fee * Math.ceil(yrs / 2);
-      rows.push({ k: '월세', it: [['월세', g('wRent')], ['못 받는 예금이자', (dep * sv) / 12], ['복비(2년마다)', fee / mo]], note: `보증금 ${eok(dep)} · 월세 ${man(g('wRent'))}` });
+      if (auto && dep > cash) warn.push(`월세 보증금이 내 돈보다 ${eok(dep - cash)} 많아요`);
+      rows.push({ k: '월세', loan: 0, own: dep, it: [['월세', g('wRent')], ['못 받는 예금이자', (dep * sv) / 12], ['복비(2년마다)', fee / mo]], note: `보증금 ${eok(dep)} · 월세 ${man(g('wRent'))}` });
     }
+    let buy = null;
     if (isNum(g('bPrice'))) {
-      const P = g('bPrice'), loan = Math.min(g('bLoan') || 0, P), own = P - loan;
-      if (loan > 0 && !isNum(g('bRate'))) miss.push('대출 금리');
-      else { const tx = acqTax(P, false, false), fee = brokerFee('sale', { price: P }).fee, own2 = own + tx.total + fee;
-        const it = [['대출 이자', (loan * (g('bRate') || 0)) / 100 / 12], ['못 받는 예금이자', (own2 * sv) / 12], ['재산세·수리비 등', (g('bHold') || 0) / 12], ['취득세·복비 나눠서', (tx.total + fee) / mo]];
+      const P = g('bPrice'), tx = acqTax(P, false, false), fee = brokerFee('sale', { price: P }).fee, need = P + tx.total + fee;
+      const loan = isNum(g('bLoan')) ? Math.min(g('bLoan'), P) : auto ? Math.min(P, Math.max(0, need - cash)) : 0, own = need - loan;
+      if (loan > 0 && !isNum(g('bRate'))) miss.push('주택담보대출 금리');
+      else {
+        if (auto && own > cash + 1) warn.push(`매매는 세금·복비까지 내 돈이 ${eok(own - cash)} 더 필요해요`);
+        if (loan > 0) warn.push(`매매는 집값의 ${pct((loan / P) * 100, 0)}를 빌려야 해요 — 실제 대출 한도는 소득·LTV·DSR 규제에 따라 달라요`);
+        const it = [['대출 이자', (loan * (g('bRate') || 0)) / 100 / 12], ['못 받는 예금이자', (own * sv) / 12], ['재산세·수리비 등', (g('bHold') || 0) / 12], ['취득세·복비 나눠서', (tx.total + fee) / mo]];
+        const base = it.reduce((a, x) => a + x[1], 0);
         if (g('bGrow')) it.push(['집값 오르는 몫(−)', -(P * g('bGrow')) / 100 / 12]);
-        rows.push({ k: '매매', it, note: `집값 ${eok(P)} · 내 돈 ${eok(own2)}(세금·복비 포함)` }); }
+        buy = { k: '매매', loan, own, it, base, P, note: `집값 ${eok(P)} + 세금·복비 = 내 돈 ${eok(own)} + 대출 ${eok(loan)}` };
+        rows.push(buy);
+      }
     }
     if (miss.length) return need(miss);
     if (!rows.length) return need(['전세 보증금, 월세, 집값 중 하나 이상']);
-    rows.forEach((r) => { r.sum = r.it.reduce((a, x) => a + x[1], 0); });
+    rows.forEach((r) => { r.sum = r.it.reduce((a, x) => a + x[1], 0); r.left = auto ? cash - r.own : null; });
     const best = rows.length > 1 ? rows.reduce((a, b) => (b.sum < a.sum ? b : a)) : null;
     const others = best ? rows.filter((r) => r !== best) : [];
-    const head = best ? light('pos', `${best.k}가 가장 적게 들어요 (한 달 ${man(best.sum)})`, others.map((r) => `${r.k}보다 한 달 ${man(r.sum - best.sum)} 덜 듦 (${yrs}년이면 약 ${eok((r.sum - best.sum) * mo)})`).join(' · ')) : light('mid', `${rows[0].k}: 한 달 ${man(rows[0].sum)}`, '다른 방식도 넣으면 비교해 드려요');
-    return `<h3>결과</h3>${head}
+    const who = auto ? `내 돈 ${eok(cash)} 기준: ` : '';
+    const head = best ? light('pos', `${who}${best.k}가 가장 적게 들어요 (한 달 ${man(best.sum)})`, others.map((r) => `${r.k}보다 한 달 ${man(r.sum - best.sum)} 덜 듦 (${yrs}년이면 약 ${eok((r.sum - best.sum) * mo)})`).join(' · ')) : light('mid', `${who}${rows[0].k}: 한 달 ${man(rows[0].sum)}`, '다른 방식도 넣으면 비교해 드려요');
+    // 매매가 나아지려면 집값이 매년 몇 % 올라야 하나 (손익분기 상승률)
+    let be = '';
+    const rent = rows.filter((r) => r !== buy);
+    if (buy && rent.length) {
+      const alt = rent.reduce((a, b) => (b.sum < a.sum ? b : a)), gStar = ((buy.base - alt.sum) * 12 / buy.P) * 100;
+      be = `<div class="hm-be"><b>🏠 매매 vs ${alt.k}</b> ${gStar <= 0 ? `집값이 안 올라도 매매가 ${alt.k}보다 한 달 ${man(alt.sum - buy.base)} 덜 들어요.` : `집값이 <b>매년 ${pct(gStar, 1)}</b> 넘게 오르면 매매가 ${alt.k}보다 나아요. 그보다 덜 오르거나 내리면 ${alt.k}가 나아요.`}</div>`;
+    }
+    return `<h3>결과</h3>${head}${be}
       <div class="hm-cmp">${rows.map((r) => `<div class="hm-c${best && r === best ? ' best' : ''}"><span>${r.k}${best && r === best ? ' <em>가장 적게 듦</em>' : ''}</span><b>${man(r.sum)}<small>/월</small></b><small class="muted">${r.note}</small>
+        ${auto ? `<small class="${r.left < 0 ? 'neg' : 'muted'}">${r.left >= 0 ? `남는 내 돈 ${eok(r.left)} (예금)` : `내 돈 ${eok(-r.left)} 부족`}</small>` : ''}
         <ul>${r.it.map(([l, x]) => `<li><span>${l}</span><b>${man(x)}</b></li>`).join('')}</ul></div>`).join('')}</div>
-      <p class="muted xs">대출 원금을 갚는 돈은 결국 내 재산(저축)이라 비용에서 뺐어요. "못 받는 예금이자"는 보증금·집값에 묶인 내 돈을 예금했다면 받았을 이자예요(예금 금리를 비우면 0으로 계산). 매매는 1주택 일반세율 취득세와 법정 최대 복비를 넣었고, 집값이 내려가면 손해가 커질 수 있어요. 전세는 보증금을 돌려받지 못할 위험이 있으니 "전세 안전 점검"도 해 보세요.</p>`;
+      ${warn.length ? `<ul class="hm-warn">${warn.map((w) => `<li>⚠ ${w}</li>`).join('')}</ul>` : ''}
+      <p class="muted xs">${auto ? '"내 돈"을 넣으면 모자란 만큼 대출받는다고 보고 자동 계산해요(대출 칸에 직접 넣으면 그 값 우선). 남는 돈은 예금에 둔다고 봐서 비용에 넣지 않았어요. ' : ''}대출 원금을 갚는 돈은 결국 내 재산(저축)이라 비용에서 뺐어요. "못 받는 예금이자"는 보증금·집값에 묶인 내 돈을 예금했다면 받았을 이자예요(예금 금리를 비우면 0). 매매는 1주택 일반세율 취득세와 법정 최대 복비를 넣었고, 집값이 내려가면 손해가 커질 수 있어요. 전세는 보증금을 돌려받지 못할 위험이 있으니 "전세 안전 점검"도 해 보세요.</p>`;
   }
 
   function outBuy() {

@@ -541,3 +541,19 @@ details summary { font-size: 14px; }
   .hm-tab { flex: 0 0 62%; scroll-snap-align: start; }
   .ez-home-hero { flex-wrap: wrap; padding: 16px; } .ez-home-hero em { width: 100%; text-align: right; }
 }
+.hm-be { margin: 10px 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--warn) 12%, var(--panel)); border: 1px solid color-mix(in srgb, var(--warn) 40%, transparent); font-size: 14.5px; }
+.hm-warn { list-style: none; margin: 8px 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in srgb, var(--neg) 8%, var(--panel)); font-size: 13.5px; } .hm-warn li { padding: 2px 0; }
+/* 내 돈으로 뭐 할까 */
+.ez-home-hero.money { background: linear-gradient(135deg, color-mix(in srgb, var(--warn) 16%, var(--panel)), var(--panel)); border-color: color-mix(in srgb, var(--warn) 50%, transparent); }
+.mn-list { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+.mn-row { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; } .mn-row.best { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.mn-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; } .mn-h b { flex: 1; min-width: 0; font-size: 15.5px; } .mn-h a { text-decoration: none; }
+.mn-rank { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; background: var(--panel2); } .mn-row.best .mn-rank { background: var(--accent); color: #fff; }
+.mn-h .tag { font-size: 12px; padding: 2px 8px; border-radius: 99px; } .mn-h .tag.pos { background: color-mix(in srgb, var(--pos) 16%, transparent); color: var(--pos); } .mn-h .tag.warn { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); } .mn-h .tag.neg { background: color-mix(in srgb, var(--neg) 16%, transparent); color: var(--neg); }
+.mn-bar { height: 8px; border-radius: 99px; background: var(--panel2); margin: 10px 0 8px; overflow: hidden; } .mn-bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; } .mn-bar i.neg { background: var(--neg); }
+.mn-nums { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; margin-bottom: 4px; } .mn-nums b { font-size: 15.5px; }
+.mn-no { list-style: none; padding: 0; margin: 0 0 10px; font-size: 14px; } .mn-no li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.mn-cust { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr) auto auto; gap: 6px; align-items: center; margin: 8px 0; }
+.mn-cust > input, .mn-cust select { min-width: 0; padding: 10px; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel2); color: var(--fg); font: inherit; font-size: 14px; }
+.mn-cust .ez-box input { padding: 10px 6px; font-size: 14px; }
+@media (max-width: 640px) { .mn-cust { grid-template-columns: 1fr 1fr; } .mn-cust > input { grid-column: 1 / -1; } }
