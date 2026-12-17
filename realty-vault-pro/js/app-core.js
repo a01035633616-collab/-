@@ -291,6 +291,9 @@
     setTimeout(() => el.remove(), ms || 10000);
   };
   App.toast = function (t, cls) {
+    const box = document.getElementById('toasts');
+    [...box.children].forEach((x) => { if (x.textContent === t) x.remove(); }); // 같은 알림은 하나만
+    while (box.children.length >= 3) box.firstChild.remove();
     const el = document.createElement('div');
     el.className = 'toast ' + (cls || '');
     el.textContent = t;

@@ -510,3 +510,34 @@ details summary { font-size: 14px; }
   .ez-actions .btn { flex: 1 1 calc(50% - 8px); white-space: normal; }
 }
 @media print { #bnav { display: none !important; } }
+
+/* 내 집 계산기 */
+.ez-home-hero { display: flex; align-items: center; gap: 16px; padding: 18px 22px; margin: 0 0 16px; border-radius: 16px; text-decoration: none; color: var(--fg); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--panel)), var(--panel)); border: 1.5px solid color-mix(in srgb, var(--accent) 45%, transparent); }
+.ez-home-hero:hover { border-color: var(--accent); }
+.ez-home-hero .ez-ico { font-size: 34px; } .ez-home-hero div { flex: 1; min-width: 0; } .ez-home-hero b { display: block; font-size: 19px; } .ez-home-hero small { color: var(--fg2); font-size: 14px; } .ez-home-hero em { font-style: normal; font-weight: 700; color: var(--accent); white-space: nowrap; }
+.hm-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.hm-tab { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); font: inherit; text-align: left; cursor: pointer; }
+.hm-tab i { font-style: normal; font-size: 20px; } .hm-tab b { font-size: 15px; } .hm-tab small { color: var(--muted); font-size: 12.5px; }
+.hm-tab.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, var(--panel)); box-shadow: inset 0 0 0 1px var(--accent); } .hm-tab.on small { color: var(--fg2); }
+.hm-g { grid-column: 1 / -1; font-weight: 750; font-size: 14px; color: var(--accent); margin: 8px 0 -2px; padding-top: 8px; border-top: 1px dashed var(--line); } .hm-g:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.hm-ch { margin-bottom: 12px; } .ez-choices.row { display: flex; flex-wrap: wrap; gap: 6px; } .ez-choices.row .ez-choice { flex: 1 1 auto; width: auto; padding: 9px 12px; text-align: center; }
+.hm-cmp { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.hm-c { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 3px; }
+.hm-c.best { border-color: var(--pos, #16a34a); box-shadow: inset 0 0 0 1px var(--pos, #16a34a); }
+.hm-c > span { font-weight: 700; } .hm-c > span em { font-style: normal; font-size: 11.5px; color: #fff; background: var(--pos, #16a34a); border-radius: 99px; padding: 1px 8px; margin-left: 4px; }
+.hm-c > b { font-size: 24px; } .hm-c > b small { font-size: 13px; color: var(--muted); font-weight: 500; }
+.hm-c ul { list-style: none; margin: 6px 0 0; padding: 6px 0 0; border-top: 1px solid var(--line); font-size: 13px; } .hm-c li { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; } .hm-c li span { color: var(--fg2); }
+.tbl tr.on td { background: color-mix(in srgb, var(--accent) 14%, transparent); font-weight: 700; } .tbl tr.sum td { border-top: 2px solid var(--line); }
+.hm-h4 { margin: 14px 0 6px; font-size: 15px; } .hm-list, .hm-check { list-style: none; margin: 0; padding: 0; }
+.hm-list li { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; } .hm-list i { font-style: normal; flex: 0 0 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+.hm-y { background: color-mix(in srgb, #16a34a 18%, transparent); color: #16a34a; } .hm-n { background: color-mix(in srgb, #dc2626 18%, transparent); color: #dc2626; } .hm-q { background: var(--line); color: var(--muted); }
+.hm-check li { border-bottom: 1px solid var(--line); } .hm-check li:last-child { border-bottom: 0; }
+.hm-check label { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; cursor: pointer; } .hm-check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--accent); flex: 0 0 auto; }
+.hm-check b { display: block; } .hm-check small { color: var(--fg2); font-size: 13.5px; } .hm-check input:checked + span b { text-decoration: line-through; color: var(--muted); }
+.hm-basis { margin-top: 14px; }
+@media (max-width: 900px) { .hm-tabs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .hm-tabs { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -16px 14px; padding: 0 16px 4px; }
+  .hm-tab { flex: 0 0 62%; scroll-snap-align: start; }
+  .ez-home-hero { flex-wrap: wrap; padding: 16px; } .ez-home-hero em { width: 100%; text-align: right; }
+}
