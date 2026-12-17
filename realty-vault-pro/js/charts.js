@@ -28,8 +28,8 @@
    * o = {labels, series:[{name, values, type:'bar'|'line', color, axis:1|2, dash}], stacked, fmt, fmt2, height, title, yLabel}
    */
   function xy(o) {
-    const id = 'ch' + ++seq;
-    const W = 820, H = o.height || 300, padL = 74, padR = o.series.some((s) => s.axis === 2) ? 74 : 18, padT = o.yLabel ? 30 : 14, padB = 46;
+    const id = o.id || 'ch' + ++seq;
+    const W = o.W || 820, H = o.height || 300, padL = 74, padR = o.series.some((s) => s.axis === 2) ? 74 : 18, padT = o.yLabel ? 30 : 14, padB = 46;
     const iw = W - padL - padR, ih = H - padT - padB;
     const labels = o.labels || [];
     const n = labels.length;
@@ -58,7 +58,7 @@
     let g = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(o.title || '차트')}">`;
     t1.ticks.forEach((tv) => { g += `<line class="grid${tv === 0 ? ' zero' : ''}" x1="${padL}" x2="${W - padR}" y1="${y(tv)}" y2="${y(tv)}"/><text class="ax" x="${padL - 8}" y="${y(tv) + 4}" text-anchor="end">${esc(fmt(tv, true))}</text>`; });
     if (t2) t2.ticks.forEach((tv) => { g += `<text class="ax" x="${W - padR + 8}" y="${y2(tv) + 4}">${esc(fmt2(tv, true))}</text>`; });
-    const every = Math.max(1, Math.ceil(n / 14));
+    const every = Math.max(1, Math.ceil(n / Math.max(2, Math.min(14, Math.floor(iw / 58)))));
     labels.forEach((l, i) => { if (i % every === 0 || i === n - 1) g += `<text class="ax" x="${x(i)}" y="${H - padB + 18}" text-anchor="middle">${esc(l)}</text>`; });
     if (o.yLabel) g += `<text class="ax ttl" x="12" y="14">${esc(o.yLabel)}</text>`;
     // bars
@@ -132,10 +132,10 @@
     if (!rows.length) return `<div class="ch-empty">표시할 데이터가 없습니다</div>`;
     const base = rows[0].base;
     const fmt = o.fmt || ((v) => v.toLocaleString());
-    const W = 820, rowH = 30, padL = 170, padR = 30, padT = 24, H = padT + rows.length * rowH + 30;
+    const W = o.W || 820, rowH = 30, padL = W < 520 ? 130 : 170, padR = 30, padT = 24, H = padT + rows.length * rowH + 30;
     let mn = base, mx = base;
     rows.forEach((r) => { mn = Math.min(mn, r.lo, r.hi); mx = Math.max(mx, r.lo, r.hi); });
-    const t = niceTicks(mn, mx, 6);
+    const t = niceTicks(mn, mx, W < 640 ? 4 : 6);
     const x = (v) => padL + ((v - t.lo) / (t.hi - t.lo)) * (W - padL - padR);
     let g = `<svg class="chart" viewBox="0 0 ${W} ${H}">`;
     t.ticks.forEach((tv) => (g += `<line class="grid" x1="${x(tv)}" x2="${x(tv)}" y1="${padT - 6}" y2="${H - 24}"/><text class="ax" x="${x(tv)}" y="${H - 8}" text-anchor="middle">${esc(fmt(tv, true))}</text>`));
@@ -149,5 +149,25 @@
     return `<div class="chart-wrap">${o.title ? `<div class="ch-title">${esc(o.title)}</div>` : ''}${g}</div>`;
   }
 
-  root.Charts = { xy, donut, tornado, PAL, niceTicks };
+  /* 화면 실제 너비에 맞춰 다시 그리기 — 축 글자가 항상 같은 크기(px)로 보이도록 */
+  const specs = new Map(); let fitSeq = 0;
+  function fitted(fn, o) {
+    const k = 'f' + ++fitSeq;
+    o = Object.assign({}, o, { id: o.id || 'ch' + ++seq });
+    specs.set(k, { fn, o });
+    if (specs.size > 400) specs.delete(specs.keys().next().value);
+    return `<div class="chart-fit" data-cfit="${k}">${fn(o)}</div>`;
+  }
+  function fit(rootEl) {
+    (rootEl || document).querySelectorAll('.chart-fit').forEach((el) => {
+      const sp = specs.get(el.dataset.cfit); if (!sp) return;
+      const w = Math.round(el.clientWidth);
+      if (!w || Math.abs((sp.w || 820) - w) < 8) return;
+      sp.w = w;
+      const old = el.firstElementChild, cls = old ? old.className : '';
+      el.innerHTML = sp.fn(Object.assign({}, sp.o, { W: Math.max(280, w) }));
+      if (el.firstElementChild && cls) el.firstElementChild.className = cls;
+    });
+  }
+  root.Charts = { xy: (o) => fitted(xy, o), tornado: (o) => fitted(tornado, o), donut, PAL, niceTicks, fit };
 })(typeof self !== 'undefined' ? self : this);

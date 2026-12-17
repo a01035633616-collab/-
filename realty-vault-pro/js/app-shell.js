@@ -59,6 +59,7 @@
     if (V && V.after) try { V.after(p, S.res); } catch (e) { console.error(e); }
     document.title = (p && isProjView ? p.name + ' · ' : '') + 'REALTY VAULT PRO';
     markMissing();
+    if (window.Charts && Charts.fit) Charts.fit(el);
   };
   /** 입력 변경 후 결과 영역만 갱신 (포커스 유지) */
   App.refresh = function () {
@@ -71,6 +72,7 @@
     const st = document.getElementById('ph-status');
     if (st) st.innerHTML = statusChips(p, res);
     markMissing();
+    if (window.Charts && Charts.fit) Charts.fit(document.getElementById('view'));
   };
   function markMissing() {
     document.querySelectorAll('#view [data-req]').forEach((i) => {
@@ -317,6 +319,7 @@
     applyTheme();
     parseHash();
     App.render();
+    let fitT; window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => Charts.fit(document.getElementById('view')), 150); });
     window.addEventListener('hashchange', () => { App._route = null; parseHash(); App.render(); document.body.classList.remove('side-open'); });
     const root = document.body;
     // 내부 링크(#/...)는 라우터로 처리 — 해시를 쓸 수 없는 프레임에서도 동작

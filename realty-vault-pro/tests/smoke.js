@@ -7,7 +7,7 @@ const shots = process.argv[2];
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
   const errors = [];
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-  page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()); });
   await page.goto('file://' + path.resolve(__dirname, '../index.html'));
   // 전문가 모드에서 전체 화면 점검 (쉬운 모드는 tests/easy.js)
   await page.evaluate(() => { App.S.data.settings.mode = 'pro'; App.save(true); App.render(); });

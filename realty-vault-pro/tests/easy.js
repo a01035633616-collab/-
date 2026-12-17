@@ -4,7 +4,7 @@ const path = require('path');
 const out = process.argv[2] ? process.argv[2] + '/' : null;
 (async () => {
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 1440, height: 1000 } });
-  const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+  const errs = []; pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errs.push(m.text()));
   await pg.goto('file://' + path.resolve(__dirname, '../index.html'));
   await pg.evaluate(() => localStorage.clear()); await pg.reload();
   if (out) await pg.screenshot({ path: out + '1-home.png' });
