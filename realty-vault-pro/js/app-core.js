@@ -267,6 +267,29 @@
     if (f) setTimeout(() => f.focus(), 30);
   };
   App.closeModal = () => { const m = document.getElementById('modal'); m.hidden = true; m.innerHTML = ''; };
+  /* 로고: 계단처럼 올라가는 건물 3동(= 가치 상승) + 지붕 위 화살표 */
+  App.logo = function (size, opt) {
+    const o = opt || {}, bg = o.bg || 'var(--accent)', fg = o.fg || '#fff';
+    return `<svg class="rv-logo" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true">
+      <rect width="48" height="48" rx="12" fill="${bg}"/>
+      <rect x="9" y="26" width="8" height="13" rx="1.5" fill="${fg}" opacity=".72"/>
+      <rect x="20" y="19" width="8" height="20" rx="1.5" fill="${fg}" opacity=".86"/>
+      <rect x="31" y="12" width="8" height="27" rx="1.5" fill="${fg}"/>
+      <g fill="${bg}" opacity=".55"><rect x="11.5" y="29" width="3" height="2.4"/><rect x="11.5" y="33.5" width="3" height="2.4"/><rect x="22.5" y="22" width="3" height="2.4"/><rect x="22.5" y="26.5" width="3" height="2.4"/><rect x="22.5" y="31" width="3" height="2.4"/><rect x="33.5" y="15.5" width="3" height="2.4"/><rect x="33.5" y="20" width="3" height="2.4"/><rect x="33.5" y="24.5" width="3" height="2.4"/><rect x="33.5" y="29" width="3" height="2.4"/></g>
+      <path d="M8 21.5 L19 14.5 L25 17 L36.5 7.5" fill="none" stroke="${fg}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M31.5 7 L37 7 L37 12.5" fill="none" stroke="${fg}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="7" y="39" width="34" height="2.2" rx="1.1" fill="${fg}"/></svg>`;
+  };
+  /** 버튼이 있는 알림 (예: 삭제 되돌리기) */
+  App.toastAct = function (t, label, act, ms) {
+    const el = document.createElement('div');
+    el.className = 'toast act';
+    el.innerHTML = `<span></span><button type="button" class="btn sm" data-act="${act}">${label}</button>`;
+    el.firstChild.textContent = t;
+    document.getElementById('toasts').appendChild(el);
+    setTimeout(() => el.classList.add('out'), (ms || 10000) - 600);
+    setTimeout(() => el.remove(), ms || 10000);
+  };
   App.toast = function (t, cls) {
     const el = document.createElement('div');
     el.className = 'toast ' + (cls || '');

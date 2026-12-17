@@ -479,3 +479,15 @@ details summary { font-size: 14px; }
 @media (max-width: 1024px) { .qk-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .qk-in { grid-template-columns: minmax(0, 1fr); } }
 .ez-choice.on small, .ez-choice.on .muted { color: rgba(255,255,255,.88); }
+
+/* 로고 · 삭제 */
+.rv-logo { flex: none; display: block; border-radius: 12px; }
+.brand .rv-logo { box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent); }
+.ez-brandline { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
+.ez-brandline b { display: block; font-size: 17px; letter-spacing: .14em; } .ez-brandline span { font-size: 13px; color: var(--muted); }
+.ez-pcard-w { position: relative; } .ez-pcard-w .ez-pcard { height: 100%; padding-right: 48px; }
+.ez-del { position: absolute; top: 8px; right: 8px; width: 36px; height: 36px; border-radius: 9px; border: 1px solid transparent; background: transparent; cursor: pointer; font-size: 16px; opacity: .55; }
+.ez-del:hover, .ez-del:focus-visible { opacity: 1; border-color: color-mix(in srgb, var(--neg) 50%, transparent); background: color-mix(in srgb, var(--neg) 10%, transparent); }
+.toast.act { display: flex; align-items: center; gap: 12px; } .toast.act .btn { flex: none; }
+@media (hover: none) { .ez-del { opacity: .85; } }
+.rp-brand { display: flex; align-items: center; gap: 8px; } .rp-brand .rv-logo { border-radius: 7px; }

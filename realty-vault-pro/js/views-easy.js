@@ -334,7 +334,7 @@
   V.easy = {
     render(p, res) {
       const key = kindKey(p);
-      const head = `<div class="ez-actions">${key ? h.btn('✎ 질문으로 입력·수정', 'easy-wiz', '', 'ghost') : ''}${h.btn('⎙ 보고서 만들기', 'easy-pro', 'data-view="report"', 'ghost')}${h.btn('자세한 분석(전문가 화면) →', 'easy-pro', `data-view="${key === 'dev' ? 'dev' : key === 'inv' ? 'inv' : p.kind === '리츠·펀드' ? 'reit' : 'overview'}"`, 'ghost')}</div>`;
+      const head = `<div class="ez-actions">${key ? h.btn('✎ 질문으로 입력·수정', 'easy-wiz', '', 'ghost') : ''}${h.btn('⎙ 보고서 만들기', 'easy-pro', 'data-view="report"', 'ghost')}${h.btn('🗑 삭제', 'del-project', `data-id="${p.id}"`, 'danger-ghost')}${h.btn('자세한 분석(전문가 화면) →', 'easy-pro', `data-view="${key === 'dev' ? 'dev' : key === 'inv' ? 'inv' : p.kind === '리츠·펀드' ? 'reit' : 'overview'}"`, 'ghost')}</div>`;
       if (key === 'dev') return head + easyDev(p, res);
       if (key === 'inv') return head + easyInv(p, res);
       const s = R.summary(p, res);
@@ -423,10 +423,10 @@
       if (key === 'dev' && res.dev.ok) { const mg = res.dev.m.marginRev.v, pr = res.dev.sim.profit, sf = res.dev.sim.shortfall > 1; lv = pr < 0 ? 'neg' : mg < 5 || sf ? 'warn' : mg < 10 ? 'mid' : 'pos'; line = `예상 이익 ${eok(pr)} · 매출의 ${pct(mg)}${sf ? ' · 자금 부족 ' + eok(res.dev.sim.shortfall) : ''}`; }
       else if (key === 'inv' && res.inv.ok) { const irr = res.inv.m.irrL.v, t = res.inv.r.discount; lv = !isNum(irr) || irr < 0 ? 'neg' : irr < t ? 'warn' : 'pos'; line = `연 수익률 ${pct(irr, 2)} · 목표 ${pct(t)}`; }
       else if (!key) { const s = R.summary(p, res); line = `${s.valueBasis || '가치'} ${eok(s.value)}`; }
-      return `<a class="ez-pcard" href="#/p/${p.id}/easy"><span class="ez-lamp ${lv}"></span><div><b>${esc(p.name)}</b><span>${esc(p.kind === '개발' ? '짓고 팔기' : p.kind === '투자' ? '사서 임대' : p.kind)}${p.sample ? ' · 샘플(가상)' : ''}</span><em>${esc(line)}</em></div></a>`;
+      return `<div class="ez-pcard-w"><a class="ez-pcard" href="#/p/${p.id}/easy"><span class="ez-lamp ${lv}"></span><div><b>${esc(p.name)}</b><span>${esc(p.kind === '개발' ? '짓고 팔기' : p.kind === '투자' ? '사서 임대' : p.kind)}${p.sample ? ' · 샘플(가상)' : ''}</span><em>${esc(line)}</em></div></a><button type="button" class="ez-del" data-act="del-project" data-id="${p.id}" title="삭제" aria-label="${esc(p.name)} 삭제">🗑</button></div>`;
     }).join('');
     return `<div class="ez-home">
-      <div class="ez-hello"><h1>무엇을 계산해 볼까요?</h1><p>질문에 하나씩 답하면 이익과 수익률을 바로 알려드려요. 어려운 용어는 몰라도 됩니다.</p></div>
+      <div class="ez-hello"><div class="ez-brandline">${App.logo(52)}<div><b>REALTY VAULT</b><span>누구나 쉽게 하는 부동산 계산</span></div></div><h1>무엇을 계산해 볼까요?</h1><p>질문에 하나씩 답하면 이익과 수익률을 바로 알려드려요. 어려운 용어는 몰라도 됩니다.</p></div>
       <div class="ez-start">
         <button type="button" class="ez-big" data-act="easy-start" data-kind="개발"><span class="ez-ico">🏗</span><b>땅을 사서 건물을 짓고 팔기</b><small>개발·분양 사업 — 얼마 남는지, 돈이 모자라지 않은지</small></button>
         <button type="button" class="ez-big" data-act="easy-start" data-kind="투자"><span class="ez-ico">🏢</span><b>건물을 사서 임대 놓기</b><small>매입·임대 투자 — 월세로 얼마 남고, 팔면 몇 % 버는지</small></button>
@@ -435,7 +435,7 @@
       </div>
       <section class="ez-card"><h3>내 프로젝트 ${ps.length ? ps.length + '개' : ''}</h3>
         ${ps.length ? `<div class="ez-plist">${cards}</div>` : `<p class="muted">아직 없어요. 위에서 하나를 골라 시작하거나, 예시를 먼저 둘러보세요.</p>`}
-        <div class="row-btns">${h.btn('예시(가상) 프로젝트 둘러보기', 'load-samples', '', 'ghost')}${h.btn('전문가 모드로 전환', 'mode', 'data-mode="pro"', 'ghost')}</div>
+        <div class="row-btns">${ps.some((p) => p.sample) ? h.btn('예시 모두 지우기', 'del-samples', '', 'ghost') : h.btn('예시(가상) 프로젝트 둘러보기', 'load-samples', '', 'ghost')}${h.btn('전문가 모드로 전환', 'mode', 'data-mode="pro"', 'ghost')}</div>
         <p class="muted xs">초록: 양호 · 노랑: 주의 · 빨강: 손해/위험. 판단 기준은 이 앱의 단순 참고 기준입니다. 입력한 데이터는 이 브라우저에만 저장돼요.</p>
       </section></div>`;
   };

@@ -123,7 +123,7 @@
       const cur = (v) => (S.view === v ? 'on' : '');
       const plist = S.data.projects.slice(0, 12).map((x) => `<a href="#/p/${x.id}/easy" class="${p && p.id === x.id && PVIEWS.some((v) => v[0] === S.view) ? 'on' : ''}"><i>${x.kind === '개발' ? '🏗' : x.kind === '투자' ? '🏢' : '◈'}</i>${esc(x.name)}</a>`).join('');
       const sub = p && PVIEWS.some((v) => v[0] === S.view) ? `<div class="nav-sub">${PVIEWS.filter((v) => EASY_TABS.includes(v[0])).map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${cur(v[0])}"><i>${v[2]}</i>${v[1]}</a>`).join('')}</div>` : '';
-      side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard"><div class="logo">RV</div><div><b>REALTY VAULT</b><span>쉬운 모드 · 부동산 계산</span></div></div>
+      side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard">${App.logo(38)}<div><b>REALTY VAULT</b><span>쉬운 모드 · 부동산 계산</span></div></div>
         <nav class="nav"><a href="#/dashboard" class="${cur('dashboard')}"><i>⌂</i>처음 화면</a>${App.h.btn('+ 새로 계산하기', 'nav', 'data-view="dashboard"', 'primary block')}
         <a href="#/quick" class="${cur('quick')}"><i>⚡</i>30초 빠른 계산</a>        <a href="#/loan" class="${cur('loan')}"><i>％</i>대출 이자 계산기</a>
         <div class="nav-sec">내 프로젝트</div>${plist || '<div class="nav-empty">아직 없어요</div>'}${sub}
@@ -132,7 +132,7 @@
       return;
     }
     const projItems = p ? `<div class="nav-sec">현재 프로젝트</div><div class="nav-proj" title="${esc(p.name)}">${esc(p.name)}</div>` + PVIEWS.map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${S.view === v[0] ? 'on' : ''}"><i>${v[2]}</i>${v[1]}</a>`).join('') : `<div class="nav-sec">프로젝트</div><div class="nav-empty">대시보드에서 프로젝트를 선택하거나 새로 만드세요.</div>`;
-    side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard"><div class="logo">RV</div><div><b>REALTY VAULT</b><span>PRO · 부동산 통합 분석</span></div></div>
+    side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard">${App.logo(38)}<div><b>REALTY VAULT</b><span>PRO · 부동산 통합 분석</span></div></div>
       <nav class="nav">${GVIEWS.slice(0, 1).map(gl).join('')}${App.h.btn('+ 새 프로젝트', 'new-project', '', 'primary block')}${projItems}<div class="nav-sec">도구</div>${GVIEWS.slice(1).map(gl).join('')}</nav>
       <div class="side-foot"><button type="button" class="btn ghost block sm" data-act="mode" data-mode="easy">쉬운 모드로 전환</button>데이터는 이 브라우저에 자동 저장됩니다.<br>정기적으로 <a href="#/settings">백업</a>하세요.</div>`;
     function gl(v) { return `<a href="${v[0] === 'dashboard' ? '#/dashboard' : '#/' + v[0]}" class="${S.view === v[0] ? 'on' : ''}"><i>${v[2]}</i>${v[1]}</a>`; }
@@ -291,12 +291,34 @@
     'del-project': (el) => {
       const src = S.data.projects.find((x) => x.id === el.dataset.id);
       if (!src) return;
-      App.confirm(`<b>${esc(src.name)}</b> 프로젝트와 모든 입력·분석 데이터를 삭제할까요? 이 작업은 되돌릴 수 없습니다. (필요하면 먼저 백업하세요)`, () => {
+      App.confirm(`<b>${esc(src.name)}</b> 프로젝트를 삭제할까요?<br><span class="muted sm">입력한 값과 분석 결과가 모두 지워집니다. 삭제 후 10초 안에는 "되돌리기"로 복구할 수 있어요.</span>`, () => {
+        const idx = S.data.projects.indexOf(src);
         S.data.projects = S.data.projects.filter((x) => x.id !== src.id);
+        App._trash = { list: [[src, idx]], t: Date.now() };
         App.log(src, '삭제', 'dashboard');
-        if (S.pid === src.id) S.pid = null;
-        App.save(true); App.go('dashboard'); App.render(); App.toast('삭제했습니다');
+        if (S.pid === src.id) { S.pid = null; S.wiz = null; }
+        App.histStack = App.histStack.filter((r) => !r.includes(src.id));
+        App.save(true); App.go('dashboard'); App.render();
+        App.toastAct(`"${src.name}" 삭제했어요`, '되돌리기', 'undo-del');
       }, '삭제');
+    },
+    'undo-del': (el) => {
+      const T = App._trash; App._trash = null;
+      const tt = el.closest('.toast'); if (tt) tt.remove();
+      if (!T || Date.now() - T.t > 15000) return App.toast('되돌릴 수 있는 시간이 지났어요');
+      T.list.slice().sort((a, b) => a[1] - b[1]).forEach(([p, i]) => { if (!S.data.projects.some((x) => x.id === p.id)) S.data.projects.splice(Math.min(i, S.data.projects.length), 0, p); });
+      App.log(T.list[0][0], '삭제 취소', 'dashboard'); App.save(true); App.render(); App.toast('되돌렸어요');
+    },
+    'del-samples': () => {
+      const sm = S.data.projects.filter((x) => x.sample);
+      if (!sm.length) return;
+      App.confirm(`예시(가상) 프로젝트 ${sm.length}개를 모두 삭제할까요?<br><span class="muted sm">직접 만든 프로젝트는 그대로 남아요. 10초 안에 되돌릴 수 있어요.</span>`, () => {
+        App._trash = { list: sm.map((p) => [p, S.data.projects.indexOf(p)]), t: Date.now() };
+        S.data.projects = S.data.projects.filter((x) => !x.sample);
+        if (S.pid && !App.project()) S.pid = null;
+        App.save(true); App.go('dashboard'); App.render();
+        App.toastAct(`예시 ${sm.length}개를 삭제했어요`, '되돌리기', 'undo-del');
+      }, '모두 삭제');
     },
     'load-samples': () => {
       const ss = window.RVP_SAMPLES.all();

@@ -53,7 +53,7 @@
 
   function buildReport(type, p, res) {
     const T = (TYPES.find((t) => t[0] === type) || TYPES[0])[1];
-    const head = `<header class="rp-head"><div class="rp-brand">REALTY VAULT PRO</div><h1>${esc(T)}</h1><div class="rp-meta"><b>${esc(p.name)}</b> · ${esc(p.kind)} · ${esc(p.location || '소재지 미입력')} · 진행 단계 ${esc(p.stage)}<br>작성일 ${new Date().toLocaleString('ko-KR')} · 금액 단위 ${esc(S.data.settings.money)} · 면적 단위 ${esc(S.data.settings.area)}</div>
+    const head = `<header class="rp-head"><div class="rp-brand">${App.logo(28, { bg: '#2563EB' })}<span>REALTY VAULT PRO</span></div><h1>${esc(T)}</h1><div class="rp-meta"><b>${esc(p.name)}</b> · ${esc(p.kind)} · ${esc(p.location || '소재지 미입력')} · 진행 단계 ${esc(p.stage)}<br>작성일 ${new Date().toLocaleString('ko-KR')} · 금액 단위 ${esc(S.data.settings.money)} · 면적 단위 ${esc(S.data.settings.area)}</div>
       <div class="rp-disc">본 보고서는 입력값과 공개된 가정에 기반한 투자검토용 추정 결과입니다. 공식 감정평가·세무·법률 자문을 대체하지 않습니다.${p.sample ? ' <b>[샘플 — 가상 데이터]</b>' : ''}</div></header>`;
     const risks = sec(5, '위험요인', App.riskList(res.risks));
     const d = res.dev, iv = res.inv, f = res.fin;
