@@ -5,11 +5,17 @@
   const PY = R.PY, isNum = R.isNum, N = R.N;
   const STORE_KEY = 'rvp.data.v1';
   const App = (window.App = { views: {}, R });
+  App.THEMES = [
+    ['light', '화이트·블루', '밝고 깔끔한 기본 색상', ['#FFFFFF', '#F4F7FC', '#2563EB', '#16A34A']],
+    ['dark', '네이비 다크', '눈이 편한 어두운 남색', ['#0A1830', '#101D31', '#5B9BFF', '#45C88A']],
+    ['ocean', '딥 오션', '어두운 청록 톤', ['#051316', '#0D2529', '#2CC5B4', '#6AD48A']],
+    ['warm', '샌드·오렌지', '따뜻하고 부드러운 밝은 톤', ['#FFFDF9', '#FAF6F0', '#D9480F', '#2B8A3E']],
+  ];
 
   /* ---------------- 상태 & 저장 ---------------- */
   const S = (App.S = { data: null, view: 'dashboard', pid: null, res: null, dirty: false, saveTimer: null, calcTimer: null, lastSaved: null, compare: [] });
   function defaults() {
-    return { version: 1, projects: [], log: [], settings: { theme: 'dark', mode: 'easy', money: '억원', area: '㎡', assume: R.clone(R.DEFAULT_ASSUMPTIONS) } };
+    return { version: 1, projects: [], log: [], settings: { theme: 'light', themeV: 2, mode: 'easy', money: '억원', area: '㎡', assume: R.clone(R.DEFAULT_ASSUMPTIONS) } };
   }
   App.load = function () {
     let d = null;
@@ -17,6 +23,8 @@
     if (!d || !Array.isArray(d.projects)) d = defaults();
     d.settings = Object.assign(defaults().settings, d.settings || {});
     d.settings.assume = Object.assign(R.clone(R.DEFAULT_ASSUMPTIONS), d.settings.assume || {});
+    if (!d.settings.themeV) { d.settings.theme = 'light'; d.settings.themeV = 2; } // 새 기본 색상(화이트·블루)으로 한 번 전환
+    if (!App.THEMES.some((t) => t[0] === d.settings.theme)) d.settings.theme = 'light';
     d.projects = d.projects.map(R.migrate);
     d.log = d.log || [];
     S.data = d;

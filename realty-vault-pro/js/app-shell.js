@@ -8,7 +8,7 @@
     ['am', '자산관리 (AM)', '◎'], ['pm', '임대관리 (PM)', '☰'], ['fin', '금융·PF', '⛁'], ['reit', '리츠·펀드', '◈'],
     ['val', '가치평가', '⚖'], ['sens', '민감도·시나리오', '▤'], ['rev', '역산 계산기', '⇆'], ['market', '시장·입지', '⌖'], ['report', '보고서 출력', '⎙'],
   ];
-  const GVIEWS = [['dashboard', '메인 대시보드', '▣'], ['loan', '대출 계산기', '％'], ['compare', '프로젝트 비교', '⇄'], ['glossary', '지표 사전', '§'], ['settings', '설정·백업', '⚙']];
+  const GVIEWS = [['dashboard', '메인 대시보드', '▣'], ['quick', '30초 빠른 계산', '⚡'], ['loan', '대출 계산기', '％'], ['compare', '프로젝트 비교', '⇄'], ['glossary', '지표 사전', '§'], ['settings', '설정·백업', '⚙']];
   App.PVIEWS = PVIEWS; App.GVIEWS = GVIEWS;
   App.acts = {};
 
@@ -32,7 +32,25 @@
   }
 
   /* ---------------- 렌더 ---------------- */
+  /* 뒤로가기: 앱 안에서 방문한 화면 기록 (샌드박스 프레임에서도 동작) */
+  App.histStack = [];
+  const routeKey = () => (S.pid && PVIEWS.some((v) => v[0] === S.view) ? `p/${S.pid}/${S.view}` : S.view);
+  App.back = function () {
+    while (App.histStack.length) {
+      const r = App.histStack.pop(), m = r.match(/^p\/([^/]+)\/(.+)$/);
+      if (m && !S.data.projects.some((p) => p.id === m[1])) continue;
+      App._backing = true;
+      if (S.view === 'wiz') S.wiz = null;
+      if (m) App.go(m[2], m[1]); else App.go(r);
+      return;
+    }
+    App.toast('더 돌아갈 화면이 없어요');
+  };
   App.render = function () {
+    const rk = routeKey();
+    const backing = App._backing; App._backing = false;
+    if (App._lastRoute && App._lastRoute !== rk && !backing) { App.histStack.push(App._lastRoute); if (App.histStack.length > 50) App.histStack.shift(); }
+    App._lastRoute = rk;
     App.REG.clear();
     applyTheme();
     renderSide();
@@ -103,11 +121,11 @@
     const side = document.getElementById('side');
     if (App.isEasy()) {
       const cur = (v) => (S.view === v ? 'on' : '');
-      const plist = S.data.projects.slice(0, 12).map((x) => `<a href="#/p/${x.id}/easy" class="${p && p.id === x.id && S.view !== 'dashboard' ? 'on' : ''}"><i>${x.kind === '개발' ? '🏗' : x.kind === '투자' ? '🏢' : '◈'}</i>${esc(x.name)}</a>`).join('');
+      const plist = S.data.projects.slice(0, 12).map((x) => `<a href="#/p/${x.id}/easy" class="${p && p.id === x.id && PVIEWS.some((v) => v[0] === S.view) ? 'on' : ''}"><i>${x.kind === '개발' ? '🏗' : x.kind === '투자' ? '🏢' : '◈'}</i>${esc(x.name)}</a>`).join('');
       const sub = p && PVIEWS.some((v) => v[0] === S.view) ? `<div class="nav-sub">${PVIEWS.filter((v) => EASY_TABS.includes(v[0])).map((v) => `<a href="#/p/${p.id}/${v[0]}" class="${cur(v[0])}"><i>${v[2]}</i>${v[1]}</a>`).join('')}</div>` : '';
       side.innerHTML = `<div class="brand" data-act="nav" data-view="dashboard"><div class="logo">RV</div><div><b>REALTY VAULT</b><span>쉬운 모드 · 부동산 계산</span></div></div>
         <nav class="nav"><a href="#/dashboard" class="${cur('dashboard')}"><i>⌂</i>처음 화면</a>${App.h.btn('+ 새로 계산하기', 'nav', 'data-view="dashboard"', 'primary block')}
-        <a href="#/loan" class="${cur('loan')}"><i>％</i>대출 이자 계산기</a>
+        <a href="#/quick" class="${cur('quick')}"><i>⚡</i>30초 빠른 계산</a>        <a href="#/loan" class="${cur('loan')}"><i>％</i>대출 이자 계산기</a>
         <div class="nav-sec">내 프로젝트</div>${plist || '<div class="nav-empty">아직 없어요</div>'}${sub}
         <div class="nav-sec">기타</div><a href="#/glossary" class="${cur('glossary')}"><i>§</i>용어 사전</a><a href="#/settings" class="${cur('settings')}"><i>⚙</i>설정·백업</a></nav>
         <div class="side-foot"><button type="button" class="btn ghost block sm" data-act="mode" data-mode="pro">전문가 모드로 전환</button><span>모든 분석 화면(AM·PM·PF·리츠 등)이 나와요</span></div>`;
@@ -125,12 +143,13 @@
     const p = App.project();
     const top = document.getElementById('top');
     top.innerHTML = `<button class="ic burger" data-act="toggle-side" aria-label="메뉴">☰</button>
+      <button type="button" class="btn sm ghost back-btn" data-act="back" title="이전 화면으로 (Alt+←)"${App.histStack.length ? '' : ' disabled'}>← 뒤로</button>
       <div class="search"><input id="q" type="search" placeholder="프로젝트·메뉴·지표 검색 (예: IRR, 오피스, 사업수지)" autocomplete="off"><div id="q-res" class="q-res" hidden></div></div>
       ${App.isEasy() ? '' : `<select id="proj-switch" title="프로젝트 전환"><option value="">프로젝트 선택…</option>${S.data.projects.map((x) => `<option value="${x.id}"${p && p.id === x.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>`}
       <div class="units"><label title="금액 단위">₩<select data-unit="money">${Object.keys(App.MONEY).map((u) => `<option${st.money === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>
       ${App.isEasy() ? '' : `<label title="면적 단위">▱<select data-unit="area">${['㎡', '평'].map((u) => `<option${st.area === u ? ' selected' : ''}>${u}</option>`).join('')}</select></label>`}</div>
       ${App.isEasy() ? `<button type="button" class="btn sm ghost mode-btn" data-act="mode" data-mode="pro" title="모든 분석 화면 보기">전문가 모드</button>` : `<div class="legend-chips"><span class="lg-in">입력값</span><span class="lg-as">가정값</span><span class="lg-calc">계산값</span><span class="lg-miss">누락</span></div><button type="button" class="btn sm ghost mode-btn" data-act="mode" data-mode="easy" title="질문형 입력과 쉬운 결과">쉬운 모드</button>`}
-      <button class="ic theme" data-act="theme" title="다크/라이트 모드">${st.theme === 'dark' ? '☀' : '☾'}</button>
+      <button type="button" class="btn sm ghost" data-act="theme" title="화면 색상 바꾸기">🎨 색상</button>
       <span id="save-status" class="save">${S.lastSaved ? '자동 저장됨 ' + S.lastSaved.toLocaleTimeString('ko-KR') : '자동 저장 대기'}</span>`;
   }
 
@@ -226,7 +245,12 @@
     'confirm-ok': () => { const f = App._confirm; App._confirm = null; App.closeModal(); if (f) f(); },
     'toggle-side': () => document.body.classList.toggle('side-open'),
     nav: (el) => App.go(el.dataset.view),
-    theme: () => { const st = S.data.settings; st.theme = st.theme === 'dark' ? 'light' : 'dark'; applyTheme(); App.save(); renderTop(); App.render(); },
+    theme: () => {
+      const cur = S.data.settings.theme;
+      App.modal('화면 색상 고르기', `<div class="theme-picks">${App.THEMES.map(([k, n, d, c]) => `<button type="button" class="theme-pick${cur === k ? ' on' : ''}" data-act="set-theme" data-t="${k}"><div class="sw" style="background:${c[1]}"><i style="background:${c[0]}"></i><div><span style="background:${c[2]};width:70%"></span><span style="background:${c[3]};width:45%"></span><span style="background:${c[2]};opacity:.35;width:85%"></span></div></div><b>${n}</b><small>${d}</small></button>`).join('')}</div><p class="muted sm">고른 색상은 자동 저장돼요. 설정 화면에서도 바꿀 수 있습니다.</p>`);
+    },
+    'set-theme': (el) => { S.data.settings.theme = el.dataset.t; applyTheme(); App.save(); App.closeModal(); App.render(); },
+    back: () => App.back(),
     'row-add': (el) => {
       const path = el.dataset.path;
       const [p, pth] = target(path);
@@ -365,6 +389,7 @@
       if (e.target.closest('.q-res a')) { document.getElementById('q-res').hidden = true; document.getElementById('q').value = ''; }
     });
     root.addEventListener('keydown', (e) => {
+      if (e.altKey && e.key === 'ArrowLeft') { e.preventDefault(); App.back(); return; }
       if (e.key === 'Escape') { App.closeModal(); const q = document.getElementById('q-res'); if (q) q.hidden = true; }
       const t = e.target;
       if ((e.key === 'Enter' || e.key === ' ') && t.matches && t.matches('[data-m]')) { e.preventDefault(); t.click(); }

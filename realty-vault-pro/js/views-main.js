@@ -213,7 +213,7 @@
       const sp = { id: '$settings', assume: A };
       const Fs = (path, label, kind, o) => F(sp, path, label, kind, o).replace(/data-path="assume\./g, 'data-path="$s.assume.');
       return `<div class="page-h"><div><h1>설정 · 백업</h1><p class="muted">화면 설정, 신규 프로젝트에 적용할 기본 가정값, 데이터 백업·복원</p></div></div>
-        ${h.card('화면', h.grid(F({ st }, 'st.theme', '테마', 'select', { options: [['dark', '다크 모드'], ['light', '라이트 모드']], blank: false }).replace('data-path="st.theme"', 'data-path="$s.theme" data-rr="1"') +
+        ${h.card('화면', h.grid(F({ st }, 'st.theme', '테마', 'select', { options: App.THEMES.map((t) => [t[0], t[1]]), blank: false }).replace('data-path="st.theme"', 'data-path="$s.theme" data-rr="1"') +
           F({ st }, 'st.money', '금액 표시 단위', 'select', { options: Object.keys(App.MONEY), blank: false }).replace('data-path="st.money"', 'data-path="$s.money" data-rr="1"') +
           F({ st }, 'st.area', '면적 표시 단위', 'select', { options: ['㎡', '평'], blank: false }).replace('data-path="st.area"', 'data-path="$s.area" data-rr="1"'), 3))}
         ${h.card('신규 프로젝트 기본 가정값', `${h.note('여기서 바꾼 값은 <b>앞으로 만드는 프로젝트</b>에 적용됩니다. 기존 프로젝트는 각 프로젝트 대시보드 하단 "적용 가정값"에서 수정하세요.')}

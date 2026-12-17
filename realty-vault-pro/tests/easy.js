@@ -1,4 +1,4 @@
-/* 쉬운 모드 흐름 테스트: 홈 → 질문형 입력(개발·투자) → 결과 → 대출 계산기 → 샘플 → 모바일 → 모드 전환. 사용: node tests/easy.js [스크린샷 폴더] */
+/* 쉬운 모드 흐름 테스트: 홈 → 질문형 입력(개발·투자) → 결과 → 대출 계산기 → 30초 빠른 계산 → 뒤로가기 → 색상 테마 → 샘플 → 모바일 → 모드 전환. 사용: node tests/easy.js [스크린샷 폴더] */
 const { chromium } = require('playwright');
 const path = require('path');
 const out = process.argv[2] ? process.argv[2] + '/' : null;
@@ -61,6 +61,30 @@ const out = process.argv[2] ? process.argv[2] + '/' : null;
   await pg.fill('[data-lk="amt"]', '5'); await pg.fill('[data-lk="rate"]', '4.5'); await pg.fill('[data-lk="years"]', '30'); await pg.waitForTimeout(200);
   if (out) await pg.screenshot({ path: out + '6-loan.png' });
   const lf = await pg.$eval('#loan-out .ez-big3 b', (e) => e.textContent); console.log('대출 5억·4.5%·30년 첫 달:', lf); if (lf !== '253만원') errs.push('대출 계산 오류: ' + lf);
+  // 30초 빠른 계산: 10억 매입·보증금 1억·월세 400만·대출 5억(4%) → 내 돈 4억, 연 순수익 2,800만 → 7.00%
+  await pg.click('a[href="#/quick"]'); await pg.waitForTimeout(200);
+  for (const [k, v] of [['price', '10'], ['deposit', '1'], ['rent', '400'], ['loan', '5'], ['rate', '4']]) await pg.fill(`[data-qk="${k}"]`, v);
+  await pg.waitForTimeout(150);
+  const qv = await pg.$eval('#qk-out .ez-verdict b', (e) => e.textContent).catch(() => 'NONE');
+  console.log('빠른 계산:', qv); if (qv !== '내 돈 대비 연 7.00%') errs.push('빠른 계산 오류: ' + qv);
+  if (out) await pg.screenshot({ path: out + '6b-quick.png', fullPage: true });
+  await pg.click('[data-act="qk-project"]'); await pg.waitForTimeout(300);
+  const qp = await pg.evaluate(() => { const p = App.project(); return [App.S.view, p.inv.price, p.inv.rent, p.inv.loanAmt]; });
+  if (qp.join() !== ['wiz', 1e9, 4e6, 5e8].join()) errs.push('빠른 계산 → 프로젝트 전환 오류: ' + qp);
+  // 뒤로가기
+  await pg.click('[data-act="back"]'); await pg.waitForTimeout(300);
+  const bv = await pg.evaluate(() => App.S.view); console.log('뒤로가기 →', bv); if (bv !== 'quick') errs.push('뒤로가기 실패: ' + bv);
+  await pg.click('[data-act="back"]'); await pg.waitForTimeout(300);
+  const bv2 = await pg.evaluate(() => App.S.view); if (bv2 !== 'loan') errs.push('두 번째 뒤로가기 실패: ' + bv2);
+  // 색상 테마
+  await pg.click('[data-act="theme"]'); await pg.waitForTimeout(150);
+  if (out) await pg.screenshot({ path: out + '6c-theme-picker.png' });
+  await pg.click('[data-act="set-theme"][data-t="ocean"]'); await pg.waitForTimeout(200);
+  const th = await pg.evaluate(() => document.documentElement.dataset.theme); if (th !== 'ocean') errs.push('테마 변경 실패: ' + th);
+  if (out) await pg.screenshot({ path: out + '6d-ocean.png' });
+  await pg.click('[data-act="theme"]'); await pg.click('[data-act="set-theme"][data-t="warm"]'); await pg.waitForTimeout(200);
+  if (out) await pg.screenshot({ path: out + '6e-warm.png' });
+  await pg.click('[data-act="theme"]'); await pg.click('[data-act="set-theme"][data-t="light"]'); await pg.waitForTimeout(200);
   await pg.click('a[href="#/dashboard"]'); await pg.waitForTimeout(200);
   await pg.click('[data-act="load-samples"]'); await pg.waitForTimeout(300);
   if (out) await pg.screenshot({ path: out + '7-home2.png', fullPage: true });

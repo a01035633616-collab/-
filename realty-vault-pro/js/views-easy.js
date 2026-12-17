@@ -25,27 +25,27 @@
     dev: [
       { q: '프로젝트 이름을 정해주세요', help: '나중에 알아보기 쉬운 이름이면 됩니다.', f: [{ k: 'name', t: 'text', ph: '예: 성수동 오피스텔 신축' }] },
       { q: '무엇을 지어서 팔 계획인가요?', help: '건물 종류를 고르세요. 결과 계산 방식은 같고, 보고서와 목록에 표시됩니다.', f: [{ k: 'type', t: 'choice', opts: DEV_TYPES }] },
-      { q: '땅은 어디에 있나요?', help: '주소나 동네 이름. 비워둬도 계산에는 지장이 없습니다.', f: [{ k: 'location', t: 'text', opt: true, ph: '예: 서울 성동구 성수동' }] },
+      { x: true, q: '땅은 어디에 있나요?', help: '주소나 동네 이름. 비워둬도 계산에는 지장이 없습니다.', f: [{ k: 'location', t: 'text', opt: true, ph: '예: 서울 성동구 성수동' }] },
       { q: '땅을 사는 데 얼마가 드나요?', help: '토지 매매가격(계약서 금액)입니다. 세금·등기비는 다음 질문에서 따로 넣습니다.', f: [{ k: 'land', u: '억원' }] },
       { q: '땅을 살 때 내는 세금·부대비용은요?', help: '취득세, 등기비, 중개수수료 등. 잘 모르면 아래 버튼으로 취득세만 자동 계산할 수 있습니다(가정값).', f: [{ k: 'acq', u: '억원', opt: true }],
         helper: { label: (A) => `땅값 × 취득세 ${A.acqTaxRate}%로 계산`, run: (a, A) => (isNum(N(a.land)) ? { acq: rnd((N(a.land) * A.acqTaxRate) / 100, 4) } : null), need: '먼저 땅값을 입력하세요' } },
       { q: '건물 전체 크기(연면적)는 몇 평인가요?', help: '지하·주차장을 포함한 모든 층 바닥면적의 합입니다. 설계사무소의 규모 검토서에 나옵니다.', f: [{ k: 'gfaPy', u: '평' }] },
       { q: '1평 짓는 데 공사비가 얼마인가요?', help: '평당 건축공사비입니다. 시공사 견적서 기준으로 넣으세요.', f: [{ k: 'constPy', u: '만원/평' }] },
-      { q: '설계·감리·인허가 같은 기타 비용은요?', help: '설계비, 감리비, 각종 부담금, 인허가 비용을 합친 금액. 모르면 비워두세요 — 결과에 "0으로 처리됨"이라고 표시됩니다.', f: [{ k: 'other', u: '억원', opt: true }] },
+      { x: true, q: '설계·감리·인허가 같은 기타 비용은요?', help: '설계비, 감리비, 각종 부담금, 인허가 비용을 합친 금액. 모르면 비워두세요 — 결과에 "0으로 처리됨"이라고 표시됩니다.', f: [{ k: 'other', u: '억원', opt: true }] },
       { q: '몇 평을, 평당 얼마에 팔 계획인가요?', help: '분양할 면적(계약면적 합계)과 평균 평당 분양가입니다.', f: [{ k: 'sellPy', u: '평', l: '분양 면적' }, { k: 'sellPrice', u: '만원/평', l: '평당 분양가' }] },
       { q: '전체 중 몇 %나 팔릴 것 같나요?', help: '예상 분양률입니다. 100%는 전부 팔린다는 뜻이에요. 보수적으로 잡을수록 안전합니다.', f: [{ k: 'salesRate', u: '%' }] },
-      { q: '분양대행 수수료는 매출의 몇 %인가요?', help: '분양 대행사에 주는 수수료율. 직접 분양하거나 모르면 비워두세요.', f: [{ k: 'salesFee', u: '%', opt: true }] },
+      { x: true, q: '분양대행 수수료는 매출의 몇 %인가요?', help: '분양 대행사에 주는 수수료율. 직접 분양하거나 모르면 비워두세요.', f: [{ k: 'salesFee', u: '%', opt: true }] },
       { q: '내 돈(자기자본)은 얼마나 넣나요?', help: '대출 없이 내가 직접 투입하는 금액입니다.', f: [{ k: 'equity', u: '억원' }] },
       { q: '땅 살 때 빌리는 돈(브릿지론)은요?', help: '착공 전에 땅값 등을 내려고 빌리는 단기 대출입니다. 한도와 연 금리를 넣으세요. 없으면 비워두세요.', f: [{ k: 'bridge', u: '억원', opt: true, l: '대출 한도' }, { k: 'bridgeRate', u: '%', opt: true, l: '연 금리' }] },
       { q: '공사할 때 빌리는 돈(PF 대출)은요?', help: '착공 때 받는 본 대출입니다. 땅 대출을 갚고 공사비로 씁니다. 한도와 연 금리를 넣으세요.', f: [{ k: 'pf', u: '억원', opt: true, l: '대출 한도' }, { k: 'pfRate', u: '%', opt: true, l: '연 금리' }] },
       { q: '일정은 어떻게 되나요?', help: '땅을 산 달을 0개월로 봅니다.', f: [{ k: 'constStart', u: '개월', l: '땅 산 뒤 착공까지' }, { k: 'constMonths', u: '개월', l: '공사 기간' }] },
       { q: '분양은 언제, 얼마 동안 하나요?', help: '착공과 함께 분양하면 계약금·중도금이 공사 중에 들어옵니다(선분양).', f: [{ k: 'salesWhen', t: 'choice', opts: [['with', '착공과 함께 (선분양)'], ['after', '다 지은 뒤 (후분양)']] }, { k: 'salesMonths', u: '개월', l: '다 파는 데 걸리는 기간' }] },
-      { q: '세금(법인세)까지 빼고 볼까요?', help: '"예"를 고르면 법인세·지방소득세를 뺀 세후 이익도 보여줍니다. 세율은 설정의 가정값(누진세율)을 씁니다.', f: [{ k: 'tax', t: 'choice', opts: [['yes', '예, 세후도 볼래요'], ['no', '아니요, 세전만']] }] },
+      { x: true, q: '세금(법인세)까지 빼고 볼까요?', help: '"예"를 고르면 법인세·지방소득세를 뺀 세후 이익도 보여줍니다. 세율은 설정의 가정값(누진세율)을 씁니다.', f: [{ k: 'tax', t: 'choice', opts: [['yes', '예, 세후도 볼래요'], ['no', '아니요, 세전만']] }] },
     ],
     inv: [
       { q: '프로젝트 이름을 정해주세요', help: '나중에 알아보기 쉬운 이름이면 됩니다.', f: [{ k: 'name', t: 'text', ph: '예: 강남 꼬마빌딩 매입' }] },
-      { q: '어떤 건물인가요?', help: '목록과 보고서에 표시됩니다.', f: [{ k: 'bkind', t: 'choice', opts: ['오피스', '상가·근린생활', '물류·창고', '주거(임대)', '호텔', '기타'] }] },
-      { q: '건물은 어디에 있나요?', help: '비워둬도 계산에는 지장이 없습니다.', f: [{ k: 'location', t: 'text', opt: true, ph: '예: 서울 강남구 역삼동' }] },
+      { x: true, q: '어떤 건물인가요?', help: '목록과 보고서에 표시됩니다.', f: [{ k: 'bkind', t: 'choice', opts: ['오피스', '상가·근린생활', '물류·창고', '주거(임대)', '호텔', '기타'] }] },
+      { x: true, q: '건물은 어디에 있나요?', help: '비워둬도 계산에는 지장이 없습니다.', f: [{ k: 'location', t: 'text', opt: true, ph: '예: 서울 강남구 역삼동' }] },
       { q: '건물을 얼마에 사나요?', help: '매매 계약 금액입니다.', f: [{ k: 'price', u: '억원' }] },
       { q: '살 때 드는 세금·부대비용은요?', help: '취득세, 중개수수료, 법무·실사비 등. 아래 버튼으로 취득세만 자동 계산할 수 있습니다(가정값).', f: [{ k: 'acq', u: '억원', opt: true }],
         helper: { label: (A) => `매입가 × 취득세 ${A.acqTaxRate}%로 계산`, run: (a, A) => (isNum(N(a.price)) ? { acq: rnd((N(a.price) * A.acqTaxRate) / 100, 4) } : null), need: '먼저 매입가를 입력하세요' } },
@@ -54,13 +54,15 @@
       { q: '1년 중 비어 있을 것 같은 비율은요?', help: '공실률입니다. 임차인이 바뀌는 사이 비는 기간, 못 받는 월세까지 생각해서 넣으세요.', f: [{ k: 'vacancy', u: '%' }] },
       { q: '건물주가 1년에 내는 운영비는요?', help: '관리 위탁비, 보험료, 재산세, 수선비 등 임차인에게 받지 못하고 내가 내는 비용의 1년 합계입니다.', f: [{ k: 'opex', u: '만원/년' }] },
       { q: '대출은 얼마를, 몇 % 금리로 받나요?', help: '대출이 없으면 비워두세요.', f: [{ k: 'loan', u: '억원', opt: true, l: '대출금' }, { k: 'loanRate', u: '%', opt: true, l: '연 금리' }] },
-      { q: '대출은 어떻게 갚나요?', help: '이자만 내다가 팔 때 한 번에 갚는 방식이 상업용 부동산에서 흔합니다.', f: [{ k: 'amort', t: 'choice', opts: [['bullet', '이자만 내고 마지막에 한 번에'], ['annuity', '매달 같은 금액(원리금균등)'], ['equal', '원금을 매달 똑같이(원금균등)']] }] },
+      { x: true, q: '대출은 어떻게 갚나요?', help: '이자만 내다가 팔 때 한 번에 갚는 방식이 상업용 부동산에서 흔합니다.', f: [{ k: 'amort', t: 'choice', opts: [['bullet', '이자만 내고 마지막에 한 번에'], ['annuity', '매달 같은 금액(원리금균등)'], ['equal', '원금을 매달 똑같이(원금균등)']] }] },
       { q: '몇 년 동안 갖고 있을 건가요?', help: '보유기간입니다. 이 기간이 끝나면 판다고 보고 계산합니다.', f: [{ k: 'hold', u: '년' }] },
       { q: '팔 때 얼마에 팔 수 있을까요?', help: '예상 매각가격. 잘 모르면 산 가격과 같다고 보고 시작해도 됩니다(버튼).', f: [{ k: 'exitPrice', u: '억원' }],
         helper: { label: () => '산 가격과 같게', run: (a) => (isNum(N(a.price)) ? { exitPrice: N(a.price) } : null), need: '먼저 매입가를 입력하세요' } },
       { q: '최소 몇 %는 벌어야 투자할 만한가요?', help: '목표 수익률(할인율)입니다. 예금 금리나 다른 투자처를 생각해서, 이 정도는 나와야 한다고 생각하는 연 수익률을 넣으세요.', f: [{ k: 'discount', u: '%' }] },
     ],
   };
+  /** 화면에 보일 질문: 기본은 핵심 질문만, '모든 질문 보기'를 켜면 전부 */
+  const vis = (key) => (S.data.settings.wizAll ? STEPS[key] : STEPS[key].filter((s) => !s.x));
   const kindKey = (p) => (p.kind === '개발' ? 'dev' : p.kind === '투자' || p.kind === '운용' ? 'inv' : null);
 
   /* ---------------- 프로젝트 → 답변 ---------------- */
@@ -146,7 +148,7 @@
     if (!S.wiz || S.wiz.pid !== p.id) {
       const res = App.analyze(p);
       const base = fromProject(key, p, res);
-      S.wiz = { pid: p.id, key, step: Math.min((p.easy && p.easy.step) || 0, STEPS[key].length - 1), base, ans: Object.assign({}, base), msg: '' };
+      S.wiz = { pid: p.id, key, step: Math.min((p.easy && p.easy.step) || 0, vis(key).length - 1), base, ans: Object.assign({}, base), msg: '' };
     }
     return S.wiz;
   }
@@ -186,7 +188,7 @@
     render(p) {
       const key = kindKey(p);
       if (!key) return h.note(`"${esc(p.kind)}" 유형은 질문형 입력을 지원하지 않습니다. 전문가 화면에서 입력하세요. ${h.btn('전문가 화면 열기', 'easy-pro', `data-view="${p.kind === '리츠·펀드' ? 'reit' : 'overview'}"`, 'sm')}`);
-      const W = wiz(p), steps = STEPS[key], st = steps[W.step], A = assume(p);
+      const W = wiz(p), steps = vis(key), st = steps[W.step], A = assume(p);
       const last = W.step === steps.length - 1;
       const dots = steps.map((s, i) => {
         const done = s.f.every((f) => f.opt || String(W.ans[f.k] ?? '') !== '');
@@ -195,6 +197,7 @@
       const helper = st.helper ? `<div class="ez-help-btn">${h.btn(esc(st.helper.label(A)), 'wiz-helper', '', 'ghost sm')}<span class="muted sm"> 가정값 — 실제 금액과 다를 수 있어요</span></div>` : '';
       const req = st.f.some((f) => !f.opt && f.t !== 'text');
       return `<div class="ez-wrap">
+        <div class="ez-prog"><label class="ez-short"><input type="checkbox" data-act="wiz-all"${S.data.settings.wizAll ? ' checked' : ''}> 선택 질문까지 모두 보기</label></div>
         <div class="ez-prog"><div class="ez-bar"><i style="width:${Math.round(((W.step + 1) / steps.length) * 100)}%"></i></div><span>${W.step + 1} / ${steps.length}</span></div>
         <div class="ez-dots">${dots}</div>
         <div class="ez-main">
@@ -228,7 +231,7 @@
       const miss = key === 'dev' ? res.dev.r.missing : res.inv.r.missing;
       live = `<div class="ez-live"><span>결과를 보려면 아직 필요한 값</span><b class="sm">${(miss || []).length}개</b><small>${esc((miss || []).slice(0, 4).join(', '))}${(miss || []).length > 4 ? ' …' : ''}</small></div>`;
     }
-    const W = S.wiz, steps = STEPS[key];
+    const W = S.wiz, steps = vis(key);
     const list = steps.map((s, i) => s.f.filter((f) => f.k !== 'name').map((f) => {
       const v = W.ans[f.k];
       if (String(v ?? '') === '') return '';
@@ -244,7 +247,7 @@
     document.querySelectorAll('#view [data-wk]').forEach((i) => { W.ans[i.dataset.wk] = i.value.trim(); });
   }
   function stepCheck() {
-    const W = S.wiz, st = STEPS[W.key][W.step];
+    const W = S.wiz, st = vis(W.key)[W.step];
     const bad = [];
     st.f.forEach((f) => {
       if (f.t === 'text' || f.t === 'choice') return;
@@ -265,20 +268,28 @@
     if (bad.length && to > S.wiz.step) { S.wiz.msg = `<span class="neg">${esc(bad[0])}</span>`; App.render(); return; }
     S.wiz.msg = '';
     commit(p);
-    S.wiz.step = Math.max(0, Math.min(to, STEPS[S.wiz.key].length - 1));
+    S.wiz.step = Math.max(0, Math.min(to, vis(S.wiz.key).length - 1));
     p.easy.step = S.wiz.step;
     App.render();
     const first = document.querySelector('#view [data-wk]');
     if (first) first.focus();
   }
   Object.assign(App.acts, {
+    'wiz-all': (el) => {
+      readWizInputs();
+      const W = S.wiz, cur = vis(W.key)[W.step];
+      S.data.settings.wizAll = !S.data.settings.wizAll; App.save();
+      const nv = vis(W.key), i = nv.indexOf(cur);
+      W.step = i >= 0 ? i : Math.min(W.step, nv.length - 1);
+      commit(App.project()); App.render();
+    },
     'wiz-next': () => move(S.wiz.step + 1),
     'wiz-prev': () => move(S.wiz.step - 1),
     'wiz-go': (el) => move(+el.dataset.i),
-    'wiz-choose': (el) => { readWizInputs(); S.wiz.ans[el.dataset.k] = el.dataset.v; commit(App.project()); const st = STEPS[S.wiz.key][S.wiz.step]; if (st.f.length === 1) move(S.wiz.step + 1); else App.render(); },
+    'wiz-choose': (el) => { readWizInputs(); S.wiz.ans[el.dataset.k] = el.dataset.v; commit(App.project()); const st = vis(S.wiz.key)[S.wiz.step]; if (st.f.length === 1) move(S.wiz.step + 1); else App.render(); },
     'wiz-helper': () => {
       readWizInputs();
-      const p = App.project(), st = STEPS[S.wiz.key][S.wiz.step], out = st.helper.run(S.wiz.ans, assume(p));
+      const p = App.project(), st = vis(S.wiz.key)[S.wiz.step], out = st.helper.run(S.wiz.ans, assume(p));
       if (!out) { S.wiz.msg = `<span class="neg">${esc(st.helper.need)}</span>`; App.render(); return; }
       Object.assign(S.wiz.ans, out); S.wiz.msg = '<span class="warn-t">가정값으로 채웠어요. 실제 금액을 알면 고쳐주세요.</span>'; commit(p); App.render();
     },
@@ -293,7 +304,7 @@
     const t = e.target;
     if (!t.dataset || !t.dataset.wk || !S.wiz) return;
     S.wiz.ans[t.dataset.wk] = t.value.trim();
-    const st = STEPS[S.wiz.key][S.wiz.step], f = st.f.find((x) => x.k === t.dataset.wk);
+    const st = vis(S.wiz.key)[S.wiz.step], f = st.f.find((x) => x.k === t.dataset.wk);
     const ec = document.querySelector(`[data-echo="${t.dataset.wk}"]`);
     if (ec && f) ec.innerHTML = echo(f, t.value);
     clearTimeout(S.wizTimer);
@@ -306,7 +317,7 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.dataset && e.target.dataset.wk && !e.isComposing) {
       e.preventDefault();
-      const last = S.wiz && S.wiz.step === STEPS[S.wiz.key].length - 1;
+      const last = S.wiz && S.wiz.step === vis(S.wiz.key).length - 1;
       App.acts[last ? 'wiz-done' : 'wiz-next']();
     }
   });
@@ -420,6 +431,7 @@
         <button type="button" class="ez-big" data-act="easy-start" data-kind="개발"><span class="ez-ico">🏗</span><b>땅을 사서 건물을 짓고 팔기</b><small>개발·분양 사업 — 얼마 남는지, 돈이 모자라지 않은지</small></button>
         <button type="button" class="ez-big" data-act="easy-start" data-kind="투자"><span class="ez-ico">🏢</span><b>건물을 사서 임대 놓기</b><small>매입·임대 투자 — 월세로 얼마 남고, 팔면 몇 % 버는지</small></button>
         <a class="ez-big" href="#/loan"><span class="ez-ico">🧮</span><b>대출 이자 계산하기</b><small>매달 낼 돈과 총 이자를 바로 계산</small></a>
+        <a class="ez-big" href="#/quick"><span class="ez-ico">⚡</span><b>30초 빠른 계산</b><small>질문 없이 숫자 몇 개만 — 월세 수익률·개발 이익</small></a>
       </div>
       <section class="ez-card"><h3>내 프로젝트 ${ps.length ? ps.length + '개' : ''}</h3>
         ${ps.length ? `<div class="ez-plist">${cards}</div>` : `<p class="muted">아직 없어요. 위에서 하나를 골라 시작하거나, 예시를 먼저 둘러보세요.</p>`}
@@ -498,4 +510,97 @@
   const D = V.dashboard, dRender = D.render, dAfter = D.after;
   D.render = function () { return App.isEasy() ? App.easyHome() : dRender.apply(this, arguments); };
   if (dAfter) D.after = function () { if (!App.isEasy()) return dAfter.apply(this, arguments); };
+
+  /* ---------------- 30초 빠른 계산 (질문 없이 한 화면) ---------------- */
+  const QK = {
+    rent: { title: '월세 수익률', sub: '건물·상가·오피스텔을 사서 월세 받을 때', f: [
+      ['price', '매입가', '억원'], ['deposit', '보증금 (선택)', '억원'], ['rent', '월세 합계', '만원/월'], ['opex', '1년 운영비 (선택)', '만원/년'],
+      ['loan', '대출금 (선택)', '억원'], ['rate', '대출 금리', '%'], ['costPct', '취득세·중개비 등 (선택)', '%'],
+    ] },
+    dev: { title: '개발 이익', sub: '땅을 사서 지어 팔 때 대략 얼마 남는지', f: [
+      ['land', '땅값', '억원'], ['gfaPy', '건물 연면적', '평'], ['constPy', '평당 공사비', '만원/평'], ['etc', '기타 비용 (선택)', '억원'],
+      ['sellPy', '분양 면적', '평'], ['sellPrice', '평당 분양가', '만원/평'],
+    ] },
+  };
+  const qs = () => (S.data.settings.quick = S.data.settings.quick || { tab: 'rent', rent: {}, dev: {} });
+  V.quick = {
+    render() {
+      const Q = qs(), T = QK[Q.tab], vals = Q[Q.tab];
+      const inp = ([k, l, u]) => `<label class="ez-in"><span class="ez-l">${esc(l)}</span><span class="ez-box"><input data-qk="${k}" type="text" inputmode="decimal" value="${esc(vals[k] ?? '')}" placeholder="${/선택/.test(l) ? '없으면 비워두세요' : '숫자'}"><em>${esc(u)}</em></span></label>`;
+      const tax = assume({ assume: S.data.settings.assume }).acqTaxRate;
+      return `<div class="page-h"><h1>30초 빠른 계산</h1><p class="muted">질문 없이 한 화면에서 숫자만 넣으면 바로 계산돼요. 더 정확히 보려면 아래 "자세히 계산하기"를 누르세요.</p></div>
+        <div class="qk-tabs">${Object.entries(QK).map(([k, t]) => `<button type="button" class="ez-choice${Q.tab === k ? ' on' : ''}" data-act="qk-tab" data-t="${k}">${t.title}<small class="muted"> · ${t.sub}</small></button>`).join('')}</div>
+        <div class="qk-grid"><section class="ez-card"><h3>숫자 넣기</h3><div class="qk-in">${T.f.map(inp).join('')}</div>
+          ${Q.tab === 'rent' ? `<div class="ez-help-btn">${h.btn(`취득세 ${tax}%로 넣기`, 'qk-tax', '', 'ghost sm')}<span class="muted sm"> 가정값 — 중개비·법무비는 포함 안 됨</span></div>` : ''}
+          <div class="row-btns">${h.btn('모두 지우기', 'qk-clear', '', 'ghost sm')}</div></section>
+          <section class="ez-card qk-res" id="qk-out">${qkOut()}</section></div>`;
+    },
+  };
+  function qkOut() {
+    const Q = qs(), v = Q[Q.tab], n = (k) => N(v[k]);
+    const has = (k) => isNum(n(k));
+    if (Q.tab === 'rent') {
+      const miss = [!has('price') && '매입가', !has('rent') && '월세 합계', has('loan') && n('loan') > 0 && !has('rate') && '대출 금리'].filter(Boolean);
+      if (miss.length) return `<h3>결과</h3><p class="muted">${esc(miss.join(', '))}을(를) 넣으면 바로 계산돼요.</p>`;
+      const price = n('price') * 1e8, dep = (n('deposit') || 0) * 1e8, loan = (n('loan') || 0) * 1e8, rate = n('rate') || 0;
+      const acq = (price * (n('costPct') || 0)) / 100, incY = n('rent') * 1e4 * 12, opY = (n('opex') || 0) * 1e4, intY = (loan * rate) / 100;
+      const cash = price + acq - dep - loan, netY = incY - opY - intY;
+      const gross = price - dep > 0 ? (incY / (price - dep)) * 100 : null;
+      const yc = cash > 0 ? (netY / cash) * 100 : null;
+      const lv = !isNum(yc) ? '' : yc < 0 ? 'neg' : yc < 3 ? 'warn' : 'pos';
+      return `<h3>결과</h3>
+        ${isNum(yc) ? light(lv, `내 돈 대비 연 ${pct(yc, 2)}`, lv === 'neg' ? '이자·운영비가 월세보다 많아요' : lv === 'warn' ? '수익이 작아요 — 예금 금리와 비교해 보세요' : '월세 기준으로 수익이 나요') : light('warn', '실제 들어가는 내 돈이 0원 이하예요', '대출과 보증금이 매입비용보다 커서 수익률을 계산할 수 없어요')}
+        <div class="ez-big3"><div><span>실제 들어가는 내 돈</span><b>${eok(cash)}</b><small>매입가+부대비용−보증금−대출</small></div>
+          <div class="${netY >= 0 ? 'pos' : 'neg'}"><span>매달 손에 남는 돈</span><b>${man(netY / 12)}</b><small>1년 ${eok(netY)}</small></div>
+          <div><span>표면 수익률</span><b>${pct(gross, 2)}</b><small>연 월세 ÷ (매입가−보증금)</small></div></div>
+        <div class="qk-formula">
+          연 월세 <b>${eok(incY)}</b> − 운영비 <b>${eok(opY)}</b> − 이자 <b>${eok(intY)}</b> = 연 순수익 <b>${eok(netY)}</b><br>
+          연 순수익 ÷ 내 돈 <b>${eok(cash)}</b> = <b>${pct(yc, 2)}</b>
+        </div>
+        <p class="muted xs">공실, 세금, 건물값 오르내림, 대출 원금 상환은 빠져 있어요.</p>
+        <div class="row-btns">${h.btn('이 숫자로 자세히 계산하기 →', 'qk-project', '', 'primary')}</div>`;
+    }
+    const miss = [['land', '땅값'], ['gfaPy', '연면적'], ['constPy', '평당 공사비'], ['sellPy', '분양 면적'], ['sellPrice', '평당 분양가']].filter(([k]) => !has(k)).map((x) => x[1]);
+    if (miss.length) return `<h3>결과</h3><p class="muted">${esc(miss.join(', '))}을(를) 넣으면 바로 계산돼요.</p>`;
+    const land = n('land') * 1e8, cons = n('gfaPy') * n('constPy') * 1e4, etc = (n('etc') || 0) * 1e8, rev = n('sellPy') * n('sellPrice') * 1e4;
+    const cost = land + cons + etc, pr = rev - cost, mg = rev ? (pr / rev) * 100 : null;
+    const lv = pr < 0 ? 'neg' : mg < 5 ? 'warn' : mg < 10 ? 'mid' : 'pos';
+    return `<h3>결과</h3>
+      ${light(lv, pr < 0 ? '손해가 예상돼요' : `매출의 ${pct(mg)}가 남아요`, '대출 이자·세금·분양률은 빠진 대략 계산이에요')}
+      <div class="ez-big3"><div><span>팔아서 들어오는 돈</span><b>${eok(rev)}</b><small>전부 팔렸을 때</small></div>
+        <div><span>나가는 돈</span><b>${eok(cost)}</b><small>땅값+공사비+기타</small></div>
+        <div class="${pr >= 0 ? 'pos' : 'neg'}"><span>남는 돈</span><b>${eok(pr)}</b><small>매출 대비 ${pct(mg)}</small></div></div>
+      <div class="qk-formula">공사비 = ${n1(n('gfaPy'))}평 × ${n1(n('constPy'))}만원 = <b>${eok(cons)}</b><br>
+        분양매출 = ${n1(n('sellPy'))}평 × ${n1(n('sellPrice'))}만원 = <b>${eok(rev)}</b><br>
+        남는 돈 = <b>${eok(rev)}</b> − (${eok(land)} + ${eok(cons)} + ${eok(etc)}) = <b>${eok(pr)}</b></div>
+      <p class="muted xs">대출 이자, 분양 수수료, 세금, 다 안 팔릴 위험은 빠져 있어요. 자세히 계산하면 이런 비용까지 반영돼요.</p>
+      <div class="row-btns">${h.btn('이 숫자로 자세히 계산하기 →', 'qk-project', '', 'primary')}</div>`;
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target;
+    if (!t.dataset || !t.dataset.qk) return;
+    const Q = qs(); Q[Q.tab][t.dataset.qk] = t.value.trim(); App.save();
+    const o = document.getElementById('qk-out'); if (o) o.innerHTML = qkOut();
+  });
+  Object.assign(App.acts, {
+    'qk-tab': (el) => { qs().tab = el.dataset.t; App.save(); App.render(); },
+    'qk-clear': () => { const Q = qs(); Q[Q.tab] = {}; App.save(); App.render(); },
+    'qk-tax': () => { const Q = qs(); Q.rent.costPct = String(assume({ assume: S.data.settings.assume }).acqTaxRate); App.save(); App.render(); },
+    'qk-project': () => {
+      const Q = qs(), v = Q[Q.tab], n = (k) => N(v[k]);
+      const isDev = Q.tab === 'dev';
+      const p = R.newProject(isDev ? '빠른 계산 개발사업' : '빠른 계산 임대 투자', isDev ? '개발' : '투자', S.data.settings.assume);
+      p.easy = { step: 0, created: true };
+      if (isDev) {
+        Object.assign(p.dev, { landPrice: fromU(n('land'), '억원'), gfa: n('gfaPy') * PY, constPerPy: fromU(n('constPy'), '만원/평'), design: isNum(n('etc')) ? fromU(n('etc'), '억원') : null, taxOn: false,
+          sales: [{ use: p.dev.type, area: n('sellPy') * PY, price: fromU(n('sellPrice'), '만원/평') }] });
+      } else {
+        Object.assign(p.inv, { price: fromU(n('price'), '억원'), deposit: fromU(n('deposit'), '억원'), rent: fromU(n('rent'), '만원/월'), opex: fromU(n('opex'), '만원/년'),
+          loanMode: 'amount', loanAmt: fromU(n('loan'), '억원'), loanRate: n('rate'), acqCost: isNum(n('costPct')) && isNum(n('price')) ? Math.round((n('price') * 1e8 * n('costPct')) / 100) : null });
+      }
+      S.data.projects.unshift(p); App.log(p, '빠른 계산에서 생성', 'wiz'); App.save(true);
+      S.wiz = null; App.go('wiz', p.id);
+      App.toast('넣은 숫자를 옮겨 왔어요. 남은 질문만 답하면 돼요');
+    },
+  });
 })();
