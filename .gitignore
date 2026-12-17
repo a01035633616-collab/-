@@ -5,3 +5,8 @@ reels/*/out/bgm.wav
 reels/*/out/video_only.mp4
 node_modules/
 reels/*/out/video_full.mp4
+# stock footage must not be redistributed as-is (Pexels/Pixabay licence) — keep raw clips out of the public repo
+reels/*/footage/*.mp4
+reels/*/out/bg.mp4
+reels/*/out/seg/
+reels/*/out/shot_*.png

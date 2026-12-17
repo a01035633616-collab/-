@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 매달 50만 원 복리 30년 (graphics layer)</title>
+<!--
+  Motion-graphics layer, 1080x1920. Transparent where live footage shows through (S1, S2, S4),
+  opaque navy in the pure motion-graphics scenes (S3 chart, S5 end card).
+  Everything is a pure function of time: seek(t). render.js screenshots it with alpha and
+  composites it over the graded footage track in ffmpeg.
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--navy:#070b16;--navy2:#0c1528;--gold:#d8c08a;--gold2:#efe0b8;--gold3:#b89a5e;--white:#f4f3ef;--slate:#6f7f9c;--muted:#a9b0bf}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:transparent;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:var(--white);
+    -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;flex:none;transform-origin:center}
+  .abs{position:absolute;left:0;right:0}
+  .gold{color:var(--gold)}
+  .goldgrad{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lbl{font-size:30px;font-weight:600;letter-spacing:8px;color:var(--gold);text-transform:uppercase}
+
+  /* legibility scrims over footage */
+  #scrim{inset:0;position:absolute;
+    background:linear-gradient(180deg,rgba(4,7,14,.78) 0%,rgba(4,7,14,.15) 22%,rgba(4,7,14,.10) 50%,rgba(4,7,14,.55) 70%,rgba(4,7,14,.92) 100%)}
+  #vign{inset:0;position:absolute;background:radial-gradient(130% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%)}
+  /* opaque backgrounds for motion-graphics scenes */
+  .bgfill{position:absolute;inset:0;opacity:0;
+    background:radial-gradient(900px 700px at 50% 30%,#13213d 0%,transparent 70%),linear-gradient(180deg,var(--navy2) 0%,var(--navy) 70%)}
+
+  #brand{top:200px;text-align:center;font-size:28px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+
+  .scene{position:absolute;inset:0;opacity:0}
+  /* S1 hook */
+  #s1 .l1{top:640px;text-align:center;font-size:66px;font-weight:600}
+  #s1 .l2{top:735px;text-align:center;white-space:nowrap;font-size:250px;font-weight:800;letter-spacing:-6px;line-height:1.1}
+  #s1 .l3{top:1030px;text-align:center;font-size:84px;font-weight:700}
+  .mask{overflow:hidden}
+  .mask>span{display:inline-block}
+  /* S2 assumptions */
+  #s2 .wrap{left:90px;right:90px;top:820px}
+  #s2 .row{display:flex;align-items:baseline;gap:28px;padding:26px 0;border-bottom:1px solid rgba(216,192,138,.35)}
+  #s2 .row .k{font-size:32px;font-weight:500;color:var(--muted);width:240px;flex:none}
+  #s2 .row .v{font-size:64px;font-weight:700}
+  #s2 .line{height:2px;background:var(--gold);transform-origin:left}
+  /* S3 chart */
+  #s3 .head{top:330px;left:90px;right:90px}
+  #s3 .yr{font-size:40px;font-weight:600;color:var(--muted)}
+  #s3 .yr b{color:var(--white);font-weight:700}
+  #s3 .big{font-size:110px;font-weight:800;letter-spacing:-3px;line-height:1.15;white-space:nowrap}
+  #chart{position:absolute;left:60px;top:660px;width:960px;height:700px}
+  #legend{position:absolute;right:90px;top:600px;display:flex;gap:40px;font-size:30px;font-weight:500;color:var(--muted)}
+  #legend i{display:inline-block;width:22px;height:22px;border-radius:4px;margin-right:12px;vertical-align:-3px}
+  /* S4 climax */
+  #s4 .t{top:560px;text-align:center}
+  #s4 .big{top:625px;text-align:center;font-size:116px;font-weight:800;letter-spacing:-4px;white-space:nowrap}
+  #s4 .bar{left:90px;right:90px;top:900px}
+  #s4 .track{height:26px;border-radius:13px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+  #s4 .pp{position:absolute;left:0;top:0;bottom:0;background:var(--slate)}
+  #s4 .gg{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--gold3),var(--gold2))}
+  #s4 .cols{display:flex;justify-content:space-between;margin-top:30px}
+  #s4 .col .k{font-size:32px;font-weight:500;color:var(--muted)}
+  #s4 .col .v{font-size:58px;font-weight:700;margin-top:6px}
+  #s4 .mult{top:1170px;text-align:center;font-size:40px;font-weight:600;color:var(--muted)}
+  #s4 .mult b{color:var(--gold);font-weight:800}
+  /* S5 end card */
+  #s5 .lines{top:560px;text-align:center}
+  #s5 .a{font-size:72px;font-weight:600;line-height:1.35}
+  #s5 .c{font-size:170px;font-weight:800;letter-spacing:-4px;margin-top:14px}
+  #s5 .mark{top:1110px;text-align:center;font-size:34px;font-weight:600;letter-spacing:14px;color:var(--gold)}
+  #s5 .mark i{display:block;width:70px;height:1px;background:var(--gold);margin:0 auto 26px}
+  #s5 .disc{left:90px;right:90px;top:1240px;text-align:center;font-size:30px;font-weight:500;line-height:1.55;color:#b9bfcb}
+
+  /* subtitles (Instagram safe area: above the caption/UI zone, clear of right-side buttons) */
+  #sub{left:80px;right:150px;top:1420px;text-align:center;font-size:46px;font-weight:600;line-height:1.38;
+    text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+  #sub b{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scrim"></div><div id="vign"></div>
+  <div class="bgfill" id="bg3"></div>
+  <div class="bgfill" id="bg5" style="background:radial-gradient(800px 600px at 50% 38%,#101b33 0%,transparent 70%),#05080f"></div>
+
+  <div class="abs" id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <!-- S1 hook -->
+  <div class="scene" id="s1">
+    <div class="abs l1 mask"><span id="s1a">매달 <b class="gold">50만 원</b>이</span></div>
+    <div class="abs l2 mask"><span id="s1b" class="goldgrad">7억 원</span></div>
+    <div class="abs l3 mask"><span id="s1c">이 된다고?</span></div>
+  </div>
+
+  <!-- S2 assumptions -->
+  <div class="scene" id="s2">
+    <div class="abs wrap">
+      <div class="lbl" id="s2l">Simulation</div>
+      <div class="line" id="s2line" style="margin-top:22px"></div>
+      <div class="row" id="r1"><div class="k">매월 적립</div><div class="v">50만 원</div></div>
+      <div class="row" id="r2"><div class="k">연 수익률</div><div class="v"><span class="gold">8%</span> <span style="font-size:36px;color:var(--muted);font-weight:500">가정 · 월복리</span></div></div>
+      <div class="row" id="r3"><div class="k">수익</div><div class="v">전액 재투자</div></div>
+    </div>
+  </div>
+
+  <!-- S3 compound chart -->
+  <div class="scene" id="s3">
+    <div class="abs head">
+      <div class="yr" id="yr"><b>5년</b> 후 누적 자산</div>
+      <div class="big goldgrad" id="c3">약 3,674만 원</div>
+    </div>
+    <svg id="chart" viewBox="0 0 960 700">
+      <defs>
+        <linearGradient id="gGain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d8c08a" stop-opacity=".55"/><stop offset="1" stop-color="#d8c08a" stop-opacity=".08"/></linearGradient>
+        <linearGradient id="gPrin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6f7f9c" stop-opacity=".75"/><stop offset="1" stop-color="#6f7f9c" stop-opacity=".35"/></linearGradient>
+        <clipPath id="plot"><rect x="30" y="0" width="900" height="620"/></clipPath>
+      </defs>
+      <g id="grid"></g>
+      <g clip-path="url(#plot)">
+        <path id="aGain" fill="url(#gGain)"/>
+        <path id="aPrin" fill="url(#gPrin)"/>
+        <path id="lTot" fill="none" stroke="#efe0b8" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+      <g id="xaxis"></g>
+      <g id="marks"></g>
+    </svg>
+    <div id="legend"><span><i style="background:var(--slate)"></i>투자 원금</span><span><i style="background:var(--gold)"></i>투자 수익 (가정)</span></div>
+  </div>
+
+  <!-- S4 climax -->
+  <div class="scene" id="s4">
+    <div class="abs t lbl" id="s4l">30년 후 예상 자산</div>
+    <div class="abs big goldgrad" id="c4">약 7억 4,518만 원</div>
+    <div class="abs bar" id="s4bar">
+      <div class="track"><div class="pp" id="pp"></div><div class="gg" id="gg"></div></div>
+      <div class="cols">
+        <div class="col" id="colp"><div class="k">투자 원금</div><div class="v">1억 8,000만</div></div>
+        <div class="col" id="colg" style="text-align:right"><div class="k">가정한 투자 수익</div><div class="v gold">약 5억 6,518만</div></div>
+      </div>
+    </div>
+    <div class="abs mult" id="mult">원금의 약 <b>4.1배</b></div>
+  </div>
+
+  <!-- S5 end card -->
+  <div class="scene" id="s5">
+    <div class="abs lines">
+      <div class="a mask"><span id="e1">복리의 핵심은</span></div>
+      <div class="a mask"><span id="e2">돈의 크기만이 아니라</span></div>
+      <div class="c mask"><span id="e3" class="goldgrad">시간입니다.</span></div>
+    </div>
+    <div class="abs mark" id="mark"><i></i>REALTY VAULT</div>
+    <div class="abs disc" id="disc">※ 연 8% 수익률을 가정한 시뮬레이션입니다.<br>실제 수익률은 보장되지 않으며 원금 손실이 발생할 수 있습니다.<br>세금·수수료 제외.</div>
+  </div>
+
+  <div class="abs" id="sub"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script src="data.js"></script>
+<script>
+const TL = window.TL, D = window.DATA, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);                 // ease-out cubic
+const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x); // ease-out expo
+const mix = (a, b, p) => a + (b - a) * p;
+
+// scene windows: a scene starts a beat before its first line and hands over to the next
+const SC = ['s1','s2','s3','s4','s5'];
+const first = sc => TL.lines.find(l => l.scene === sc).start;
+const IN = {s1: 0, s2: first('s2') - .35, s3: first('s3') - .45, s4: first('s4') - .35, s5: first('s5') - .6};
+const OUT = {s1: IN.s2 + .35, s2: IN.s3 + .45, s3: IN.s4 + .35, s4: IN.s5 + .6, s5: DURATION + 1};
+window.SCENES = SC.map(s => ({id: s, in: IN[s], out: OUT[s]}));   // render.js uses this for the footage edit
+
+// money formatting in 억/만
+const fmt = won => { const man = Math.round(won / 1e4), e = Math.floor(man / 1e4), m = man % 1e4;
+  return (e ? e + '억' + (m ? ' ' : '') : '') + (m ? m.toLocaleString('en-US') + '만' : '') + ' 원'; };
+
+// masked line reveal: slides up from below its own baseline, no bounce
+function reveal(el, t, at, dur = .7) {
+  const p = eoE(lin(t, at, at + dur));
+  el.style.transform = `translateY(${(1 - p) * 105}%)`; el.style.opacity = p > 0 ? 1 : 0;
+}
+function fadeUp(el, t, at, dur = .6, dist = 40) {
+  const p = eo(lin(t, at, at + dur));
+  el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dist}px)`;
+}
+
+// ---------- chart geometry ----------
+const X0 = 30, X1 = 930, Y0 = 620, Y1 = 20;
+const NS = 'http://www.w3.org/2000/svg';
+const xOf = m => X0 + (X1 - X0) * m / 360;
+let yMax = 1e8;
+const yOf = v => Y0 - (Y0 - Y1) * v / yMax;
+function path(arr, upTo) {
+  let d = '';
+  const n = Math.floor(upTo), f = upTo - n;
+  for (let m = 0; m <= n; m++) d += (m ? 'L' : 'M') + xOf(m).toFixed(1) + ',' + yOf(arr[m]).toFixed(1);
+  if (f > 0 && n < 360) d += 'L' + xOf(upTo).toFixed(1) + ',' + yOf(mix(arr[n], arr[n+1], f)).toFixed(1);
+  return d;
+}
+function area(top, bottom, upTo) {
+  let d = path(top, upTo);
+  const n = Math.floor(upTo), f = upTo - n;
+  const pts = [];
+  if (f > 0 && n < 360) pts.push([upTo, mix(bottom[n], bottom[n+1], f)]);
+  for (let m = n; m >= 0; m--) pts.push([m, bottom[m]]);
+  for (const [m, v] of pts) d += 'L' + xOf(m).toFixed(1) + ',' + yOf(v).toFixed(1);
+  return d + 'Z';
+}
+const ZERO = new Array(361).fill(0);
+// x axis (static): year ticks
+(() => {
+  const g = $('xaxis');
+  g.innerHTML = `<line x1="${X0}" x2="${X1}" y1="${Y0}" y2="${Y0}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>` +
+    [0,5,10,20,30].map(y => `<text x="${xOf(y*12)}" y="${Y0+46}" fill="#a9b0bf" font-size="28" font-weight="500" text-anchor="middle">${y}년</text>`).join('');
+})();
+function grid() {        // y gridlines re-labelled as the axis zooms out (honest rescale, never distorted)
+  const step = yMax > 4e8 ? 2e8 : yMax > 1.6e8 ? 1e8 : yMax > 6e7 ? 2e7 : 1e7;
+  let s = '';
+  for (let v = step; v < yMax * 1.001; v += step) {
+    const y = yOf(v); if (y < Y1 - 1) break;
+    const lab = v >= 1e8 ? (v / 1e8) + '억' : (v / 1e4).toLocaleString('en-US') + '만';
+    s += `<line x1="${X0}" x2="${X1}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.08)" stroke-width="1.5"/>` +
+         `<text x="${X1}" y="${y - 10}" fill="rgba(169,176,191,.75)" font-size="24" text-anchor="end">${lab}</text>`;
+  }
+  $('grid').innerHTML = s;
+}
+const MARKS = [5, 10, 20].map(y => ({y, m: y * 12, v: D.key[y].total, line: {5: 'n3', 10: 'n4', 20: 'n5'}[y]}));
+
+// ---------- timeline for S3: month reached + y-axis max, keyed to the narration ----------
+function chartState(t) {
+  // reach 5y, 10y, 20y as each figure is spoken
+  const keys = [[IN.s3 + .2, 0, 1.6e7], [C('n3') + .1, 60, 5e7], [C('n4') + .1, 120, 1.1e8], [C('n5') + .1, 240, 3.4e8], [OUT.s3, 240, 3.4e8]];
+  let m = 0, ym = keys[0][2];
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [ta, ma, ya] = keys[i], [tb, mb, yb] = keys[i + 1];
+    if (t >= ta) { const p = eio(lin(t, ta, tb - .15)); m = mix(ma, mb, p); ym = Math.exp(mix(Math.log(ya), Math.log(yb), p)); }
+  }
+  return {m, ym};
+}
+
+let curSub = null;
+function seek(t) {
+  // scene opacity (cross-dissolves)
+  for (const s of SC) {
+    const a = lin(t, IN[s], IN[s] + .45), b = 1 - lin(t, OUT[s] - .1, OUT[s] + .35);
+    $(s).style.opacity = s === 's1' ? b : Math.min(a, b);
+  }
+  // opaque backgrounds for graphics scenes + scrim only over footage
+  const b3 = Math.min(lin(t, IN.s3 - .1, IN.s3 + .45), 1 - lin(t, OUT.s3 - .1, OUT.s3 + .45));
+  const b5 = lin(t, IN.s5 - .2, IN.s5 + .5);
+  $('bg3').style.opacity = b3; $('bg5').style.opacity = b5;
+  $('bg3').style.transform = `scale(${1.04 - .04 * lin(t, IN.s3, OUT.s3)})`;
+  $('scrim').style.opacity = 1 - Math.max(b3, b5); $('vign').style.opacity = 1 - b5 * .6;
+  $('brand').style.opacity = eo(lin(t, .1, .9)) * (1 - .5 * lin(t, IN.s5, IN.s5 + .5)) * (1 - lin(t, IN.s5 + 1, IN.s5 + 1.5));
+
+  // S1 hook: number counts up from 50만 to 7억 as the line lands
+  reveal($('s1a'), t, 0.0, .55);
+  reveal($('s1b'), t, 0.25, .7);
+  const cnt = eoE(lin(t, .3, 1.7));
+  $('s1b').textContent = cnt >= 1 ? '7억 원' : (mix(5e5, 7e8, Math.pow(cnt, 2.2)) / 1e8).toFixed(1) + '억 원';
+  $('s1b').style.letterSpacing = `${-6 + 14 * (1 - eo(lin(t, .25, 1.6)))}px`;
+  reveal($('s1c'), t, 1.15, .6);
+  $('s1').style.transform = `scale(${1.06 - .06 * eo(lin(t, 0, OUT.s1))})`;
+
+  // S2 assumptions, each row with its phrase
+  fadeUp($('s2l'), t, IN.s2 + .1, .5, 20);
+  $('s2line').style.transform = `scaleX(${eoE(lin(t, IN.s2 + .15, IN.s2 + 1.0))})`;
+  const n2 = Lm.n2, d2 = n2.end - n2.start;
+  fadeUp($('r1'), t, n2.start + .05, .6); fadeUp($('r2'), t, n2.start + d2 * .38, .6); fadeUp($('r3'), t, n2.start + d2 * .78, .6);
+
+  // S3 chart
+  const st = chartState(t); yMax = st.ym; grid();
+  $('aPrin').setAttribute('d', area(D.principal, ZERO, st.m));
+  $('aGain').setAttribute('d', area(D.total, D.principal, st.m));
+  $('lTot').setAttribute('d', path(D.total, st.m));
+  let mk = '';
+  for (const k of MARKS) {
+    const p = eo(lin(t, C(k.line) + .1, C(k.line) + .6)); if (!p || st.m < k.m - .5) continue;
+    const x = xOf(k.m), y = yOf(k.v);
+    mk += `<circle cx="${x}" cy="${y}" r="${9 * p}" fill="#efe0b8"/><circle cx="${x}" cy="${y}" r="${9 + 14 * p}" fill="none" stroke="#efe0b8" stroke-opacity="${.5 * (1 - p) + .15}" stroke-width="2"/>` +
+          `<text x="${x - 14}" y="${y - 26}" fill="#f4f3ef" fill-opacity="${p}" font-size="30" font-weight="700" text-anchor="end">${fmt(k.v).replace(' 원','')}</text>`;
+  }
+  $('marks').innerHTML = mk;
+  // headline counter follows the spoken figure
+  let yr = 5, from = 0, to = D.key[5].total, at = C('n3');
+  if (t >= C('n4') - .05) { yr = 10; from = D.key[5].total; to = D.key[10].total; at = C('n4'); }
+  if (t >= C('n5') - .05) { yr = 20; from = D.key[10].total; to = D.key[20].total; at = C('n5'); }
+  const pc = eo(lin(t, at - .05, at + 1.1));
+  $('c3').textContent = '약 ' + fmt(mix(from, to, pc));
+  $('yr').innerHTML = `<b>${yr}년</b> 후 누적 자산`;
+  fadeUp($('yr'), t, IN.s3 + .2, .5, 20); $('c3').style.opacity = lin(t, C('n3') - .3, C('n3'));
+  $('legend').style.opacity = lin(t, C('n3') + .3, C('n3') + .9);
+
+  // S4 climax: the big number, then principal vs assumed gain
+  fadeUp($('s4l'), t, C('n6') - .1, .6, 16);
+  const p4 = eoE(lin(t, C('n6') + .7, C('n6') + 2.4));
+  $('c4').textContent = '약 ' + fmt(mix(D.key[20].total, D.key[30].total, p4));
+  const s4 = eo(lin(t, C('n6') + .6, C('n6') + 1.2));
+  $('c4').style.opacity = s4; $('c4').style.transform = `scale(${.96 + .04 * s4})`;
+  fadeUp($('s4bar'), t, C('n7') - .2, .6, 30);
+  const pr = D.key[30].principal / D.key[30].total;
+  const pw = eio(lin(t, C('n7'), C('n7') + 1.0)), gw = eio(lin(t, C('n7') + .7, C('n7') + 1.9));
+  $('pp').style.width = (pr * 100 * pw) + '%';
+  $('gg').style.left = (pr * 100) + '%'; $('gg').style.width = ((1 - pr) * 100 * gw) + '%';
+  $('colp').style.opacity = lin(t, C('n7') + .2, C('n7') + .7); $('colg').style.opacity = lin(t, C('n7') + 1.0, C('n7') + 1.6);
+  fadeUp($('mult'), t, C('n8') + .2, .7, 20);
+
+  // S5 end card: lines arrive with the words
+  const n9 = Lm.n9, d9 = n9.end - n9.start;
+  reveal($('e1'), t, n9.start - .15, .8); reveal($('e2'), t, n9.start + d9 * .32, .8); reveal($('e3'), t, n9.start + d9 * .66, 1.0);
+  fadeUp($('mark'), t, n9.end + .2, .8, 16); fadeUp($('disc'), t, n9.end + .35, .8, 16);
+
+  // subtitles: meaning-unit lines, simple fade (hidden in S5 where the typography says the same words)
+  let line = null;
+  for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line && line.scene === 's5') line = null;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+window.seek = seek; window.DURATION = DURATION;
+
+if (location.search.includes('render')) {
+  seek(0);
+} else {   // preview: loop with the narration
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
