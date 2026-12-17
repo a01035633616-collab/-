@@ -102,6 +102,29 @@ const out = process.argv[2] ? process.argv[2] + '/' : null;
   console.log('삭제·되돌리기:', n0, '→', n1, '→', n2);
   await pg.click('.ez-pcard >> nth=3'); await pg.waitForTimeout(300);
   if (out) await pg.screenshot({ path: out + '8-sample-easy.png', fullPage: true });
+  // 한국식 금액 입력
+  const pk = await pg.evaluate(() => [App.parseKo('12억 5천', '억원'), App.parseKo('5000만', '억원'), App.parseKo('1.2억', '만원'), App.parseKo('3,000', '만원'), App.parseKo('12억 5천만원', '만원')]);
+  console.log('한국식 금액:', pk.join(' / ')); if (pk.join() !== '12.5,0.5,12000,3,000,125000') errs.push('한국식 금액 해석 오류: ' + pk);
+  // 만약에 슬라이더
+  const w0 = await pg.$eval('#wi-out', (e) => e.textContent).catch(() => 'NONE'); if (w0 === 'NONE') errs.push('만약에 슬라이더 없음');
+  const t0 = Date.now(); const k1 = await pg.$eval('[data-wi]', (e) => e.dataset.wi);
+  await pg.$eval('[data-wi]', (e) => { e.value = e.max / 2; e.dispatchEvent(new Event('input', { bubbles: true })); }); await pg.waitForTimeout(150);
+  const w1 = await pg.$eval('#wi-out', (e) => e.textContent); if (w1 === w0) errs.push('슬라이더 변경 시 결과 그대로');
+  console.log('만약에(' + k1 + ') 반응', Date.now() - t0, 'ms');
+  if (!(await pg.$('.ez-imp'))) errs.push('목표 맞추려면 안내 없음');
+  if (out) await pg.screenshot({ path: out + '8b-whatif.png', fullPage: true });
+  // 복사해서 다르게 · 이름 바꾸기 · 결과 복사
+  const d0 = await pg.evaluate(() => App.S.data.projects.length);
+  await pg.click('[data-act="easy-dup"]'); await pg.waitForTimeout(250);
+  const d1 = await pg.evaluate(() => [App.S.data.projects.length, App.project().name]);
+  if (d1[0] !== d0 + 1) errs.push('프로젝트 복사 실패'); console.log('복사:', d0, '→', d1.join(' · '));
+  await pg.click('[data-act="easy-rename"]'); await pg.fill('#rn-in', '내 비교안'); await pg.click('[data-act="rename-ok"]'); await pg.waitForTimeout(200);
+  const rn = await pg.evaluate(() => App.project().name); if (rn !== '내 비교안') errs.push('이름 바꾸기 실패: ' + rn);
+  await pg.click('[data-act="easy-copy"]'); await pg.waitForTimeout(300);
+  const cp = await pg.evaluate(async () => { const t = document.querySelector('#modal textarea'); if (t) return t.value; try { return await navigator.clipboard.readText(); } catch (e) { return ''; } });
+  if (!cp.includes('내 비교안')) errs.push('결과 복사 내용 없음'); else console.log('복사된 요약 첫 줄:', cp.split('\n')[0]);
+  if (await pg.$('#modal .mdl [data-act="modal-close"]')) await pg.click('#modal .mdl [data-act="modal-close"]');
+  await pg.click('[data-act="wi-apply"]').catch(() => {}); await pg.waitForTimeout(200);
   await pg.click('[data-act="easy-wiz"]'); await pg.waitForTimeout(200);
   await pg.click('[data-act="wiz-go"][data-i="9"]'); await pg.waitForTimeout(200);
   if (out) await pg.screenshot({ path: out + '9-sample-wiz.png' });
@@ -116,6 +139,14 @@ const out = process.argv[2] ? process.argv[2] + '/' : null;
   // mobile
   await pg.setViewportSize({ width: 390, height: 844 }); await pg.waitForTimeout(200);
   if (out) await pg.screenshot({ path: out + 'm-wiz.png', fullPage: true });
+  const bn = await pg.$$eval('#bnav a, #bnav button', (e) => e.filter((x) => x.offsetWidth > 0).length); if (bn !== 5) errs.push('하단 탭 수 ' + bn);
+  await pg.click('#bnav a[href="#/quick"]'); await pg.waitForTimeout(200);
+  await pg.click('[data-act="qk-example"]'); await pg.waitForTimeout(200);
+  const qe = await pg.$eval('#qk-out .ez-verdict b', (e) => e.textContent).catch(() => 'NONE'); console.log('예시로 채워보기:', qe); if (qe === 'NONE') errs.push('예시 채우기 실패');
+  if (out) await pg.screenshot({ path: out + 'm-quick.png', fullPage: true });
+  await pg.click('#bnav a[href="#/dashboard"]'); await pg.waitForTimeout(200);
+  await pg.click('.ez-pcard >> nth=0'); await pg.waitForTimeout(300);
+  if (out) await pg.screenshot({ path: out + 'm-result.png', fullPage: true });
   // mode toggle
   await pg.setViewportSize({ width: 1440, height: 1000 });
   await pg.click('.mode-btn'); await pg.waitForTimeout(300);

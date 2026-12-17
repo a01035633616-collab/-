@@ -12,6 +12,24 @@
   const rnd = (v, d) => (isNum(v) ? +v.toFixed(d) : '');
   const toU = (v, u, d) => (isNum(v) ? rnd(v / (UNIT[u] || 1), d === undefined ? 4 : d) : '');
   const fromU = (v, u) => (isNum(N(v)) ? (UNIT[u] ? Math.round(N(v) * UNIT[u]) : N(v)) : null);
+  /** "12억 5천", "5000만", "1.2억", "3,000만원" 같은 한국식 금액 → 해당 칸 단위 숫자 문자열 */
+  function parseKo(str, unit) {
+    const raw = String(str ?? '').trim();
+    if (!/[억만천원]/.test(raw) || !UNIT[unit]) return raw;
+    const s = raw.replace(/[,\s]/g, '');
+    let won = 0, rest = s, ok = false;
+    const e = s.match(/^([\d.]+)억(.*)$/);
+    if (e) { won += +e[1] * 1e8; rest = e[2]; ok = true; }
+    const m = rest.match(/^([\d.]+)(천만|백만|천|만)?원?$/);
+    if (m && m[1]) {
+      const v = +m[1], u = m[2];
+      won += u === '천만' ? v * 1e7 : u === '백만' ? v * 1e6 : u === '만' ? v * 1e4 : u === '천' ? (ok ? v * 1e7 : v * 1e3) : ok ? v * 1e4 : v;
+      ok = true;
+    } else if (rest && rest !== '원') return raw;
+    if (!ok || !isFinite(won)) return raw;
+    return String(+(won / UNIT[unit]).toFixed(6));
+  }
+  App.parseKo = parseKo;
   const n1 = (v) => (isNum(v) ? App.numFmt(v, Math.abs(v) < 10 && v % 1 ? 2 : v % 1 ? 1 : 0) : '');
   const eok = (v) => (isNum(v) ? App.numFmt(v / 1e8, Math.abs(v) < 1e9 ? 2 : 1) + '억원' : '—');
   const man = (v) => (isNum(v) ? App.numFmt(v / 1e4, 0) + '만원' : '—');
@@ -212,7 +230,7 @@
               ${W.step > 0 ? h.btn('← 이전', 'wiz-prev', '', 'ghost') : '<span></span>'}
               ${last ? h.btn('결과 보기 →', 'wiz-done', '', 'primary big') : h.btn('다음 →', 'wiz-next', '', 'primary big')}
             </div>
-            <p class="muted xs">Enter 키를 눌러도 다음으로 넘어갑니다. 입력한 값은 자동 저장돼요.</p>
+            <p class="muted xs">Enter 키를 눌러도 다음으로 넘어갑니다. 금액은 "12억 5천", "3000만"처럼 써도 돼요. 입력한 값은 자동 저장돼요.</p>
           </section>
           <aside class="ez-side" id="wiz-side">${wizSide(p)}</aside>
         </div></div>`;
@@ -244,7 +262,8 @@
 
   function readWizInputs() {
     const W = S.wiz; if (!W) return;
-    document.querySelectorAll('#view [data-wk]').forEach((i) => { W.ans[i.dataset.wk] = i.value.trim(); });
+    const fs = vis(W.key)[W.step].f;
+    document.querySelectorAll('#view [data-wk]').forEach((i) => { const f = fs.find((x) => x.k === i.dataset.wk); W.ans[i.dataset.wk] = f && f.u ? parseKo(i.value, f.u) : i.value.trim(); });
   }
   function stepCheck() {
     const W = S.wiz, st = vis(W.key)[W.step];
@@ -303,10 +322,11 @@
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (!t.dataset || !t.dataset.wk || !S.wiz) return;
-    S.wiz.ans[t.dataset.wk] = t.value.trim();
     const st = vis(S.wiz.key)[S.wiz.step], f = st.f.find((x) => x.k === t.dataset.wk);
+    const val = f && f.u ? parseKo(t.value, f.u) : t.value.trim();
+    S.wiz.ans[t.dataset.wk] = val;
     const ec = document.querySelector(`[data-echo="${t.dataset.wk}"]`);
-    if (ec && f) ec.innerHTML = echo(f, t.value);
+    if (ec && f) ec.innerHTML = (val !== t.value.trim() && isNum(N(val)) ? `<b>${esc(n1(N(val)))} ${esc(f.u)}</b> ` : '') + echo(f, val);
     clearTimeout(S.wizTimer);
     S.wizTimer = setTimeout(() => {
       const p = App.project(); if (!p || !S.wiz || stepCheck().length) return;
@@ -334,7 +354,7 @@
   V.easy = {
     render(p, res) {
       const key = kindKey(p);
-      const head = `<div class="ez-actions">${key ? h.btn('✎ 질문으로 입력·수정', 'easy-wiz', '', 'ghost') : ''}${h.btn('⎙ 보고서 만들기', 'easy-pro', 'data-view="report"', 'ghost')}${h.btn('🗑 삭제', 'del-project', `data-id="${p.id}"`, 'danger-ghost')}${h.btn('자세한 분석(전문가 화면) →', 'easy-pro', `data-view="${key === 'dev' ? 'dev' : key === 'inv' ? 'inv' : p.kind === '리츠·펀드' ? 'reit' : 'overview'}"`, 'ghost')}</div>`;
+      const head = `<div class="ez-actions">${key ? h.btn('✎ 질문으로 입력·수정', 'easy-wiz', '', 'ghost') : ''}${h.btn('📋 결과 복사(카톡 공유용)', 'easy-copy', '', 'ghost')}${h.btn('⧉ 복사해서 다르게 해보기', 'easy-dup', '', 'ghost')}${h.btn('이름 바꾸기', 'easy-rename', '', 'ghost')}${h.btn('⎙ 보고서 만들기', 'easy-pro', 'data-view="report"', 'ghost')}${h.btn('🗑 삭제', 'del-project', `data-id="${p.id}"`, 'danger-ghost')}${h.btn('자세한 분석(전문가 화면) →', 'easy-pro', `data-view="${key === 'dev' ? 'dev' : key === 'inv' ? 'inv' : p.kind === '리츠·펀드' ? 'reit' : 'overview'}"`, 'ghost')}</div>`;
       if (key === 'dev') return head + easyDev(p, res);
       if (key === 'inv') return head + easyInv(p, res);
       const s = R.summary(p, res);
@@ -379,7 +399,7 @@
           ${D.r.zeroed.length ? `<p class="muted sm">비워둔 항목(0원으로 계산): ${esc(D.r.zeroed.join(', '))}</p>` : ''}
         </section>
         <section class="ez-card"><h3>꼭 알아두세요</h3>${tips.join('')}</section>
-      </div>${risksEasy(res)}`;
+      </div>${whatIf(p, 'dev')}${improve(p, res, 'dev')}${risksEasy(res)}`;
   }
 
   function easyInv(p, res) {
@@ -411,7 +431,101 @@
           ${r.zeroed.length ? `<p class="muted sm">비워둔 항목(0으로 계산): ${esc(r.zeroed.join(', '))}</p>` : ''}
         </section>
         <section class="ez-card"><h3>꼭 알아두세요</h3>${tips.join('')}</section>
-      </div>${risksEasy(res)}`;
+      </div>${whatIf(p, 'inv')}${improve(p, res, 'inv')}${risksEasy(res)}`;
+  }
+
+  /* ---------------- 만약에? (슬라이더로 바로 다시 계산) ---------------- */
+  const WI = {
+    dev: [['salesPrice', '분양가', -30, 30, 1, '%'], ['salesRate', '분양률', -30, 5, 1, '%p'], ['constPerPy', '공사비', -20, 30, 1, '%'], ['rate', '대출 금리', -2, 3, 0.25, '%p']],
+    inv: [['rent', '월세', -30, 30, 1, '%'], ['vacancy', '공실률', -5, 20, 1, '%p'], ['loanRate', '대출 금리', -2, 3, 0.25, '%p'], ['salePrice', '팔 때 가격', -30, 30, 1, '%']],
+  };
+  const wiState = (p) => { if (!S.wi || S.wi.pid !== p.id) S.wi = { pid: p.id, d: {} }; return S.wi.d; };
+  function whatIf(p, key) {
+    const d = wiState(p);
+    const sl = WI[key].map(([k, l, mn, mx, st, u]) => `<label class="wi-row"><span>${l}</span><input type="range" data-wi="${k}" min="${mn}" max="${mx}" step="${st}" value="${d[k] || 0}" aria-label="${l} 변화"><b id="wi-v-${k}">${fmtD(d[k] || 0, u)}</b></label>`).join('');
+    return `<section class="ez-card"><h3>만약에? <small>막대를 움직이면 바로 다시 계산해요 (저장 전까지 원래 값은 그대로)</small></h3>
+      <div class="wi-grid"><div class="wi-sl">${sl}<div class="row-btns">${h.btn('처음으로', 'wi-reset', '', 'ghost sm')}${h.btn('이 값으로 바꾸기', 'wi-apply', '', 'primary sm')}</div></div><div id="wi-out" class="wi-out">${wiOut(p, key)}</div></div></section>`;
+  }
+  const fmtD = (x, u) => (x > 0 ? '+' : '') + App.numFmt(x, x % 1 ? 2 : 0) + u + (x === 0 ? ' (그대로)' : '');
+  function wiOut(p, key) {
+    const d = wiState(p), q = R.applyDeltas(p, key, d);
+    if (key === 'dev') {
+      const a = R.devCalc(p), b = R.devCalc(q);
+      if (!a.ok || !b.ok) return '<p class="muted">계산할 수 없는 조합이에요.</p>';
+      const pa = a.sim.profit, pb = b.sim.profit, df = pb - pa;
+      return `<div class="ez-big3"><div class="${pb >= 0 ? 'pos' : 'neg'}"><span>남는 돈 (세전)</span><b>${eok(pb)}</b><small>${Math.abs(df) < 1e4 ? '지금과 같아요' : (df > 0 ? '▲ ' : '▼ ') + eok(Math.abs(df)) + (df > 0 ? ' 늘어요' : ' 줄어요')}</small></div>
+        <div><span>매출 대비 이익률</span><b>${pct(b.m.marginRev.v)}</b><small>지금 ${pct(a.m.marginRev.v)}</small></div>
+        <div class="${b.sim.shortfall > 1 ? 'neg' : ''}"><span>모자라는 돈</span><b>${b.sim.shortfall > 1 ? eok(b.sim.shortfall) : '없음'}</b><small>지금 ${a.sim.shortfall > 1 ? eok(a.sim.shortfall) : '없음'}</small></div></div>`;
+    }
+    const a = R.invCalc(p), b = R.invCalc(q);
+    if (!a.ok || !b.ok) return '<p class="muted">계산할 수 없는 조합이에요.</p>';
+    const ia = a.m.irrL.v, ib = b.m.irrL.v, t = a.r.discount;
+    return `<div class="ez-big3"><div class="${isNum(ib) && ib >= t ? 'pos' : 'neg'}"><span>연 수익률(IRR)</span><b>${pct(ib, 2)}</b><small>지금 ${pct(ia, 2)} · 목표 ${pct(t)}</small></div>
+      <div class="${b.model.years[0].btcf >= 0 ? 'pos' : 'neg'}"><span>1년차 손에 남는 돈</span><b>${eok(b.model.years[0].btcf)}</b><small>지금 ${eok(a.model.years[0].btcf)}</small></div>
+      <div><span>팔 때 내 손에 오는 돈</span><b>${eok(b.model.exitEq)}</b><small>지금 ${eok(a.model.exitEq)}</small></div></div>`;
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target; if (!t.dataset || !t.dataset.wi) return;
+    const p = App.project(); if (!p) return;
+    const key = kindKey(p), d = wiState(p), x = +t.value;
+    d[t.dataset.wi] = x;
+    const def = WI[key].find((w) => w[0] === t.dataset.wi);
+    const lab = document.getElementById('wi-v-' + t.dataset.wi); if (lab) lab.textContent = fmtD(x, def[5]);
+    const o = document.getElementById('wi-out'); if (o) o.innerHTML = wiOut(p, key);
+  });
+
+  /* ---------------- 좋아지려면? (목표를 맞추는 값 역산) ---------------- */
+  /** 목표선까지의 변화를 쉬운 말로. good: 값이 커질수록 유리하면 1, 작아질수록 유리하면 -1 */
+  function gap(x, good) {
+    if (Math.abs(x) < 0.05) return '<span class="muted">지금이 딱 목표선이에요</span>';
+    const need = x * good > 0;
+    return need ? `지금보다 ${x >= 0 ? '+' : ''}${pct(x)} 필요` : `<span class="muted">지금보다 ${pct(Math.abs(x))} ${x < 0 ? '낮아져도' : '올라도'} 괜찮아요</span>`;
+  }
+  function improve(p, res, key) {
+    const rows = [];
+    if (key === 'dev') {
+      const T = isNum(N(p.dev.targetMargin)) ? N(p.dev.targetMargin) : 10;
+      const mg = (q) => { const r = R.devResolve(q); if (r.missing.length || r.errors.length) return NaN; const sm = R.devSim(r); return sm.sold ? (sm.profit / sm.sold) * 100 - T : NaN; };
+      const f = (x) => mg(R.applyDeltas(p, 'dev', { salesPrice: x }));
+      const sp = R.solve(f, -60, 300);
+      const avg = res.dev.r.salesArea ? res.dev.r.revenueGross / (res.dev.r.salesArea / PY) : null;
+      if (isNum(sp.x) && isNum(avg)) rows.push(['분양가', `평당 <b>${man(avg * (1 + sp.x / 100))}</b> (${gap(sp.x, 1)})`]);
+      const ml = R.devCalc(Object.assign({}, p, { dev: Object.assign({}, p.dev, { targetMargin: T }) })).m.maxLand;
+      if (ml && isNum(ml.v)) rows.push(['땅값', `<b>${eok(ml.v)}</b> 이하로 사기 (지금 ${eok(res.dev.r.landPrice)})`]);
+      const g = (x) => mg(R.applyDeltas(p, 'dev', { constPerPy: x }));
+      const cp = R.solve(g, -95, 300);
+      if (isNum(cp.x) && isNum(N(p.dev.constPerPy))) rows.push(['공사비', cp.x <= -95 ? '공사비만 줄여서는 어려워요' : `평당 <b>${man(N(p.dev.constPerPy) * (1 + cp.x / 100))}</b> (${gap(cp.x, -1)})`]);
+      if (res.dev.sim.shortfall > 1) rows.push(['자금', `내 돈이나 대출 한도를 <b>${eok(res.dev.sim.shortfall)}</b> 더 마련`]);
+      return rows.length ? `<section class="ez-card"><h3>매출 대비 이익률 ${pct(T, 0)}를 맞추려면 <small>하나씩만 바꿨을 때 기준</small></h3><ul class="ez-imp">${rows.map(([a, b]) => `<li><span>${a}</span><p>${b}</p></li>`).join('')}</ul></section>` : '';
+    }
+    const T = res.inv.r.discount;
+    const f = (x) => { const c = R.invCalc(R.applyDeltas(p, 'inv', { rent: x })); return c.ok && isNum(c.m.irrL.v) ? c.m.irrL.v - T : NaN; };
+    const rr = R.solve(f, -80, 400);
+    if (isNum(rr.x)) rows.push(['월세', `한 달 <b>${man(N(p.inv.rent) * (1 + rr.x / 100))}</b> (${gap(rr.x, 1)})`]);
+    const rv = R.reverseCalc(Object.assign({}, p, { rev: { targetIrr: T, irrBasis: 'levered' } })).find((x) => x.key === 'maxPriceIrr');
+    if (rv && isNum(rv.v)) rows.push(['매입가', `<b>${eok(rv.v)}</b> 이하로 사기 (지금 ${eok(N(p.inv.price))})`]);
+    const g = (x) => { const c = R.invCalc(R.applyDeltas(p, 'inv', { salePrice: x })); return c.ok && isNum(c.m.irrL.v) ? c.m.irrL.v - T : NaN; };
+    const sp = R.solve(g, -90, 400);
+    if (isNum(sp.x)) rows.push(['팔 때 가격', `<b>${eok(res.inv.model.salePrice * (1 + sp.x / 100))}</b> 이상에 팔기 (지금 예상 ${eok(res.inv.model.salePrice)})`]);
+    return rows.length ? `<section class="ez-card"><h3>목표 수익률 ${pct(T)}를 맞추려면 <small>하나씩만 바꿨을 때 기준</small></h3><ul class="ez-imp">${rows.map(([a, b]) => `<li><span>${a}</span><p>${b}</p></li>`).join('')}</ul></section>` : '';
+  }
+
+  /* ---------------- 결과 요약 텍스트 (복사용) ---------------- */
+  function summaryText(p, res) {
+    const key = kindKey(p), L = [`[${p.name}] 부동산 계산 결과`];
+    if (p.location) L.push('위치: ' + p.location);
+    if (key === 'dev' && res.dev.ok) {
+      const s = res.dev.sim, m = res.dev.m;
+      L.push(`분양 매출: ${eok(s.sold)}`, `총 비용: ${eok(s.totalCost)}`, `남는 돈(세전): ${eok(s.profit)} (매출의 ${pct(m.marginRev.v)})`);
+      if (res.dev.r.taxOn && isNum(m.profitPost.v)) L.push(`세후 이익: ${eok(m.profitPost.v)}`);
+      if (isNum(m.bepRate.v)) L.push(`본전 분양률: ${pct(m.bepRate.v)}`);
+      if (s.shortfall > 1) L.push(`자금 부족: ${eok(s.shortfall)}`);
+    } else if (key === 'inv' && res.inv.ok) {
+      const M = res.inv.model, m = res.inv.m;
+      L.push(`매입가: ${eok(res.inv.r.price)} / 내 돈: ${eok(M.equity)}`, `1년 순수입(NOI): ${eok(M.years[0].noi)} (매입가의 ${pct(m.capIn.v, 2)})`, `1년차 손에 남는 돈: ${eok(M.years[0].btcf)}`, `${res.inv.r.hold}년 보유 후 매각 시 연 수익률(IRR): ${pct(m.irrL.v, 2)} (목표 ${pct(res.inv.r.discount)})`);
+    } else L.push('아직 입력이 더 필요해요.');
+    L.push('', '※ 세전·추정치이며 실제 결과와 다를 수 있습니다. (REALTY VAULT로 계산)');
+    return L.join('\n');
   }
 
   /* ---------------- 쉬운 홈 ---------------- */
@@ -475,12 +589,51 @@
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (!t.dataset || !t.dataset.lk) return;
-    S.data.settings.loanCalc[t.dataset.lk] = t.value.trim();
+    S.data.settings.loanCalc[t.dataset.lk] = t.dataset.lk === 'amt' ? parseKo(t.value, '억원') : t.value.trim();
     App.save();
     const o = document.getElementById('loan-out'); if (o) o.innerHTML = loanOut();
   });
 
   /* ---------------- 공통 동작 ---------------- */
+  App.acts['wi-reset'] = () => { if (S.wi) S.wi.d = {}; App.render(); };
+  App.acts['wi-apply'] = () => {
+    const p = App.project(), key = kindKey(p), d = wiState(p);
+    if (!Object.values(d).some((x) => x)) return App.toast('바뀐 값이 없어요');
+    const q = R.applyDeltas(p, key, d);
+    if (key === 'dev') p.dev = q.dev;
+    else {
+      const adj = N(q.inv.salePriceAdj) || 1;
+      if (adj !== 1) { if (q.inv.exitMode === 'price' && isNum(N(q.inv.exitPrice))) q.inv.exitPrice = Math.round(N(q.inv.exitPrice) * adj); else if (isNum(N(q.inv.exitCap))) q.inv.exitCap = +(N(q.inv.exitCap) / adj).toFixed(4); q.inv.salePriceAdj = 1; }
+      p.inv = q.inv;
+    }
+    S.wi = null; S.wiz = null; App.touch(p, 'easy'); App.render(); App.toast('바꾼 값을 저장했어요');
+  };
+  App.acts['easy-copy'] = () => {
+    const p = App.project(), txt = summaryText(p, App.analyze(p));
+    const fallback = () => { App.modal('결과 복사', `<p class="muted sm">아래 글을 길게 눌러(또는 Ctrl+C) 복사하세요.</p><textarea id="copy-ta" rows="10" style="width:100%">${esc(txt)}</textarea>`); const ta = document.getElementById('copy-ta'); if (ta) { ta.focus(); ta.select(); } };
+    try { navigator.clipboard.writeText(txt).then(() => App.toast('결과를 복사했어요. 카톡이나 메모에 붙여넣으세요'), fallback); } catch (e) { fallback(); }
+  };
+  App.acts['easy-dup'] = () => {
+    const p = App.project(), q = R.clone(p);
+    q.id = R.uid(); q.name = p.name.replace(/^\[샘플\]\s*/, '') + ' (복사본)'; q.sample = false; q.createdAt = q.updatedAt = new Date().toISOString();
+    S.data.projects.unshift(q); App.log(q, '복사', 'easy'); App.save(true); S.wiz = null; S.wi = null;
+    App.go('easy', q.id); App.toast('복사본을 만들었어요. 여기서 값을 바꿔 비교해 보세요');
+  };
+  App.acts['easy-rename'] = () => {
+    const p = App.project();
+    App.modal('이름 바꾸기', `<label class="ez-in"><span class="ez-box"><input id="rn-in" type="text" value="${esc(p.name)}" style="text-align:left"></span></label>`, { foot: `${h.btn('취소', 'modal-close', '', 'ghost')}${h.btn('저장', 'rename-ok', '', 'primary')}` });
+    const i = document.getElementById('rn-in'); if (i) { i.focus(); i.select(); i.addEventListener('keydown', (e) => { if (e.key === 'Enter') App.acts['rename-ok'](); }); }
+  };
+  App.acts['rename-ok'] = () => {
+    const p = App.project(), v = (document.getElementById('rn-in') || {}).value;
+    if (!v || !v.trim()) return App.toast('이름을 입력하세요', 'err');
+    p.name = v.trim(); S.wiz = null; App.closeModal(); App.touch(p, 'easy'); App.render(); App.toast('이름을 바꿨어요');
+  };
+  App.acts['qk-example'] = () => {
+    const Q = qs();
+    Q[Q.tab] = Q.tab === 'rent' ? { price: '10', deposit: '1', rent: '400', loan: '5', rate: '4.5', costPct: '4.6', opex: '600' } : { land: '50', gfaPy: '1500', constPy: '800', etc: '10', sellPy: '1300', sellPrice: '2000' };
+    App.save(); App.render(); App.toast('예시 숫자(가상)로 채웠어요. 내 숫자로 바꿔 보세요');
+  };
   const origOpen = App.acts['open-project'];
   Object.assign(App.acts, {
     'loan-type': (el) => { S.data.settings.loanCalc.type = el.dataset.v; App.save(); App.render(); },
@@ -532,7 +685,8 @@
         <div class="qk-tabs">${Object.entries(QK).map(([k, t]) => `<button type="button" class="ez-choice${Q.tab === k ? ' on' : ''}" data-act="qk-tab" data-t="${k}">${t.title}<small class="muted"> · ${t.sub}</small></button>`).join('')}</div>
         <div class="qk-grid"><section class="ez-card"><h3>숫자 넣기</h3><div class="qk-in">${T.f.map(inp).join('')}</div>
           ${Q.tab === 'rent' ? `<div class="ez-help-btn">${h.btn(`취득세 ${tax}%로 넣기`, 'qk-tax', '', 'ghost sm')}<span class="muted sm"> 가정값 — 중개비·법무비는 포함 안 됨</span></div>` : ''}
-          <div class="row-btns">${h.btn('모두 지우기', 'qk-clear', '', 'ghost sm')}</div></section>
+          <div class="row-btns">${h.btn('예시로 채워보기', 'qk-example', '', 'ghost sm')}${h.btn('모두 지우기', 'qk-clear', '', 'ghost sm')}</div>
+          <p class="muted xs">금액은 "12억 5천", "3000만"처럼 써도 돼요.</p></section>
           <section class="ez-card qk-res" id="qk-out">${qkOut()}</section></div>`;
     },
   };
@@ -579,7 +733,7 @@
   document.addEventListener('input', (e) => {
     const t = e.target;
     if (!t.dataset || !t.dataset.qk) return;
-    const Q = qs(); Q[Q.tab][t.dataset.qk] = t.value.trim(); App.save();
+    const Q = qs(), fd = QK[Q.tab].f.find((x) => x[0] === t.dataset.qk); Q[Q.tab][t.dataset.qk] = fd ? parseKo(t.value, fd[2]) : t.value.trim(); App.save();
     const o = document.getElementById('qk-out'); if (o) o.innerHTML = qkOut();
   });
   Object.assign(App.acts, {

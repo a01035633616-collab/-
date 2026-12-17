@@ -491,3 +491,22 @@ details summary { font-size: 14px; }
 .toast.act { display: flex; align-items: center; gap: 12px; } .toast.act .btn { flex: none; }
 @media (hover: none) { .ez-del { opacity: .85; } }
 .rp-brand { display: flex; align-items: center; gap: 8px; } .rp-brand .rv-logo { border-radius: 7px; }
+
+/* 만약에? · 좋아지려면 */
+.wi-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 18px; align-items: start; }
+.wi-row { display: grid; grid-template-columns: 84px minmax(0, 1fr) 118px; gap: 10px; align-items: center; margin-bottom: 12px; font-size: 14.5px; }
+.wi-row input[type="range"] { width: 100%; accent-color: var(--accent); padding: 0; height: 28px; border: 0; background: transparent; }
+.wi-row b { text-align: right; font-variant-numeric: tabular-nums; font-size: 14px; }
+.ez-imp { list-style: none; margin: 0; padding: 0; } .ez-imp li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.ez-imp li:last-child { border-bottom: 0; } .ez-imp span { font-weight: 650; color: var(--fg2); } .ez-imp p { margin: 0; }
+/* 휴대폰 하단 탭 */
+#bnav { display: none; }
+@media (max-width: 640px) {
+  #bnav { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; background: var(--panel); border-top: 1px solid var(--line); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+  #bnav a, #bnav button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; min-height: 52px; color: var(--muted); font: inherit; font-size: 11.5px; background: none; border: 0; text-decoration: none; cursor: pointer; border-radius: 10px; }
+  #bnav i { font-style: normal; font-size: 19px; line-height: 1.2; } #bnav a.on { color: var(--accent); font-weight: 700; background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  body.has-bnav #view { padding-bottom: 84px; } body.has-bnav #toasts { bottom: 76px; }
+  .wi-grid { grid-template-columns: minmax(0, 1fr); } .wi-row { grid-template-columns: 64px minmax(0, 1fr) 96px; font-size: 13.5px; }
+  .ez-actions .btn { flex: 1 1 calc(50% - 8px); white-space: normal; }
+}
+@media print { #bnav { display: none !important; } }

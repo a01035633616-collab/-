@@ -78,7 +78,17 @@
     document.title = (p && isProjView ? p.name + ' · ' : '') + 'REALTY VAULT PRO';
     markMissing();
     if (window.Charts && Charts.fit) Charts.fit(el);
+    renderBottomNav();
   };
+  /** 휴대폰 하단 탭 (쉬운 모드, 좁은 화면에서만 CSS로 표시) */
+  function renderBottomNav() {
+    let bn = document.getElementById('bnav');
+    if (!App.isEasy()) { if (bn) bn.remove(); document.body.classList.remove('has-bnav'); return; }
+    if (!bn) { bn = document.createElement('nav'); bn.id = 'bnav'; bn.setAttribute('aria-label', '빠른 이동'); document.body.appendChild(bn); }
+    document.body.classList.add('has-bnav');
+    const it = [['dashboard', '⌂', '처음'], ['quick', '⚡', '빠른 계산'], ['loan', '％', '대출'], ['settings', '⚙', '설정']];
+    bn.innerHTML = it.map(([v, i, l]) => `<a href="#/${v}" class="${S.view === v ? 'on' : ''}"><i>${i}</i><span>${l}</span></a>`).join('') + `<button type="button" data-act="theme"><i>🎨</i><span>색상</span></button>`;
+  }
   /** 입력 변경 후 결과 영역만 갱신 (포커스 유지) */
   App.refresh = function () {
     const p = App.project(), V = App.views[S.view];
