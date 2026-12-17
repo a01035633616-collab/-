@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 월세 사는 사람, 144만 원 아끼는 법</title>
+<!--
+  Full motion-graphics reel, 1080x1920 (live footage could not be licensed in this environment, so per the brief
+  the piece is carried by typography and data graphics instead of fake/low-grade imagery).
+  A canvas light field + fine film grain sits under/over the typography. Every value is a pure function of
+  time — seek(t) — so render.js can step it frame by frame at 120 fps.
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--navy:#070b16;--gold:#d8c08a;--gold2:#efe0b8;--gold3:#b89a5e;--white:#f4f3ef;--slate:#6f7f9c;--muted:#a3abba;--red:#c2575b;--red2:#e08a84}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:var(--white);
+    -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;flex:none;transform-origin:center}
+  .abs{position:absolute;left:0;right:0}
+  .gold{color:var(--gold)} .red{color:var(--red2)} .muted{color:var(--muted)}
+  .goldgrad{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lbl{font-size:28px;font-weight:600;letter-spacing:8px;color:var(--gold)}
+  .note{font-size:29px;font-weight:500;color:#aab1be;line-height:1.5;text-align:center;left:90px;right:90px}
+  .mask{overflow:hidden;padding:0 10px}
+  .mask>span{display:inline-block}
+  #bgfx,#grain{position:absolute;inset:0}
+  #grain{mix-blend-mode:overlay;opacity:.5;pointer-events:none}
+  #vign{position:absolute;inset:0;background:radial-gradient(130% 85% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
+  #brand{top:200px;text-align:center;font-size:28px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .scene{position:absolute;inset:0;opacity:0;transform-origin:50% 45%}
+
+  /* S1 */
+  #s1 .a{top:600px;text-align:center;font-size:72px;font-weight:600}
+  #s1 .b{top:715px;text-align:center;font-size:230px;font-weight:800;letter-spacing:-8px;line-height:1.1;white-space:nowrap}
+  #s1 .c{top:1020px;text-align:center;font-size:80px;font-weight:700}
+  #s1 .note{top:1300px}
+
+  /* S2 message + contract */
+  #msg{position:absolute;left:90px;right:90px;top:330px;border-radius:40px;padding:34px 38px;
+    background:linear-gradient(180deg,rgba(255,255,255,.085),rgba(255,255,255,.035));border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  #msg .hd{display:flex;align-items:center;gap:18px;font-size:30px;font-weight:600}
+  #msg .av{width:58px;height:58px;border-radius:50%;background:linear-gradient(180deg,#3a4458,#262d3c);display:flex;align-items:center;justify-content:center;font-size:26px;color:#cfd4de}
+  #msg .tm{margin-left:auto;font-size:24px;font-weight:500;color:var(--muted)}
+  #msg .bub{margin-top:26px;display:inline-block;max-width:100%;padding:24px 30px;border-radius:30px 30px 30px 10px;background:#2a3142;font-size:38px;font-weight:500;line-height:1.4}
+  #msg .bub b{color:var(--red2);font-weight:700}
+  #typing{margin-top:26px;display:inline-flex;gap:10px;padding:24px 30px;border-radius:30px 30px 30px 10px;background:#2a3142}
+  #typing i{width:14px;height:14px;border-radius:50%;background:#9aa3b5}
+  #doc{position:absolute;left:90px;right:90px;top:800px;border-radius:24px;padding:40px 44px 44px;
+    background:linear-gradient(180deg,#f1ece0,#e4ddcc);color:#1d2230;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+  #doc .t{font-size:30px;font-weight:700;letter-spacing:10px;text-align:center;color:#3a3f4c}
+  #doc .rule{height:2px;background:#1d2230;margin:22px 0 10px;opacity:.75}
+  #doc .row{display:flex;align-items:baseline;justify-content:space-between;padding:18px 0;border-bottom:1px solid rgba(29,34,48,.18);font-size:30px;font-weight:500;color:#4b5161}
+  #doc .row .v{font-size:34px;font-weight:700;color:#1d2230}
+  #doc .row.k .v{font-size:78px;font-weight:800;letter-spacing:-2px}
+  #doc .lines{margin-top:18px;height:70px;background:repeating-linear-gradient(180deg,rgba(29,34,48,.12) 0 2px,transparent 2px 22px)}
+  #raise{position:absolute;right:90px;top:1235px;padding:14px 26px;border-radius:40px;background:rgba(194,87,91,.16);border:2px solid var(--red);
+    font-size:38px;font-weight:800;color:var(--red2)}
+
+  /* S3 law + 5% */
+  #s3 .law{top:330px;text-align:center}
+  #s3 .nm{top:390px;text-align:center;font-size:100px;font-weight:800;letter-spacing:-2px}
+  #plane{position:absolute;left:140px;right:140px;top:760px;height:560px;transform:perspective(1100px) rotateX(58deg);transform-origin:50% 100%;
+    border-radius:18px;background:linear-gradient(180deg,rgba(241,236,224,.16),rgba(241,236,224,.05));border:1px solid rgba(241,236,224,.22);overflow:hidden}
+  #plane::before{content:"";position:absolute;inset:60px 70px;background:repeating-linear-gradient(180deg,rgba(241,236,224,.22) 0 3px,transparent 3px 46px)}
+  #plane .spot{position:absolute;left:50%;top:50%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;
+    background:radial-gradient(circle,rgba(239,224,184,.55) 0%,rgba(216,192,138,.18) 35%,transparent 65%)}
+  #s3 .cap{top:600px;text-align:center;font-size:46px;font-weight:600;color:var(--muted)}
+  #s3 .pct{top:640px;text-align:center;font-size:440px;font-weight:800;letter-spacing:-14px;line-height:1.05}
+  #s3 .note{top:1310px}
+
+  /* S4 calculation + bars */
+  #eqs{position:absolute;left:90px;right:90px;top:330px}
+  .eq{font-size:50px;font-weight:700;padding:10px 0;white-space:nowrap}
+  .eq .op{color:var(--muted);font-weight:500;margin:0 10px}
+  #bars{position:absolute;left:90px;right:90px;top:640px}
+  .bar{margin-bottom:26px}
+  .bar .k{display:flex;justify-content:space-between;font-size:30px;font-weight:600;color:var(--muted);margin-bottom:10px}
+  .bar .k b{font-size:36px;font-weight:800;color:var(--white)}
+  .bar .tr{height:34px;position:relative}
+  .bar .f{position:absolute;left:0;top:0;bottom:0;border-radius:4px 17px 17px 4px;transform-origin:left}
+  #ghost{position:absolute;top:0;bottom:0;border:2px dashed var(--red2);border-left:none;border-radius:0 17px 17px 0;opacity:0}
+  #gaplb{position:absolute;top:46px;font-size:30px;font-weight:800;color:var(--gold2);white-space:nowrap}
+  #s4 .tot{top:1040px;text-align:center}
+  #s4 .tot .k{font-size:36px;font-weight:600;color:var(--muted)}
+  #s4 .tot .v{font-size:190px;font-weight:800;letter-spacing:-6px;line-height:1.08;white-space:nowrap}
+  #s4 .note{top:1330px}
+
+  /* S5 how to use */
+  #s5 .ttl{top:320px;text-align:center}
+  #tl{position:absolute;left:90px;right:90px;top:400px;height:250px}
+  #tl .cell{position:absolute;top:70px;height:96px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04)}
+  #tl .cell.on{border-color:var(--gold);background:rgba(216,192,138,.22)}
+  #tl .ml{position:absolute;top:178px;font-size:22px;font-weight:500;color:var(--muted);text-align:center}
+  #tl .end{position:absolute;top:50px;width:4px;height:136px;background:var(--white);border-radius:2px}
+  #tl .endl{position:absolute;top:8px;font-size:28px;font-weight:700;white-space:nowrap;transform:translateX(-50%)}
+  #goldline{position:absolute;top:60px;height:4px;background:linear-gradient(90deg,var(--gold3),var(--gold2));border-radius:2px;transform-origin:left;box-shadow:0 0 16px rgba(216,192,138,.6)}
+  #gl{position:absolute;top:8px;font-size:28px;font-weight:700;color:var(--gold2);white-space:nowrap;transform:translateX(-50%)}
+  #pts{position:absolute;left:90px;right:90px;top:720px}
+  .pt{display:flex;gap:30px;align-items:baseline;padding:28px 0;border-top:1px solid rgba(216,192,138,.3)}
+  .pt .n{font-size:34px;font-weight:700;color:var(--gold);width:56px;flex:none}
+  .pt .t{font-size:50px;font-weight:700;line-height:1.3}
+  .pt .t small{display:block;font-size:30px;font-weight:500;color:var(--muted);margin-top:6px}
+  #s5 .note{top:1290px}
+
+  /* S6 */
+  #s6 .a{top:560px;text-align:center;font-size:78px;font-weight:600}
+  #s6 .b{top:665px;text-align:center;font-size:104px;font-weight:800;letter-spacing:-2px;line-height:1.2}
+  #share{top:1000px;text-align:center}
+  #share span{display:inline-block;padding:22px 46px;border-radius:60px;border:2px solid var(--gold);font-size:42px;font-weight:700;color:var(--gold2)}
+  #mark{top:1150px;text-align:center;font-size:32px;font-weight:600;letter-spacing:14px;color:var(--gold)}
+  #mark i{display:block;width:70px;height:1px;background:var(--gold);margin:0 auto 24px}
+  #s6 .note{top:1250px;font-size:27px}
+
+  #sub{left:80px;right:150px;top:1425px;text-align:center;font-size:46px;font-weight:600;line-height:1.38;
+    text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
+  #sub b{color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bgfx" width="1080" height="1920"></canvas>
+  <div id="vign"></div>
+  <div class="abs" id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <!-- S1 hook -->
+  <div class="scene" id="s1">
+    <div class="abs a mask"><span id="s1a">월세 사는 사람</span></div>
+    <div class="abs b mask"><span id="s1b" class="goldgrad">144만 원</span></div>
+    <div class="abs c mask"><span id="s1c">아낄 수 있습니다.</span></div>
+    <div class="abs note" id="s1n">계약갱신 시 절약 사례 · 가상 계산</div>
+  </div>
+
+  <!-- S2 landlord message + lease -->
+  <div class="scene" id="s2">
+    <div id="msg">
+      <div class="hd"><div class="av">집</div>집주인<span class="tm">오후 7:42</span></div>
+      <div id="typing"><i></i><i></i><i></i></div>
+      <div class="bub" id="bub">다음 계약부터 월세를 <b>90만 원</b>으로<br>올려야 할 것 같습니다.</div>
+    </div>
+    <div id="doc">
+      <div class="t">주택 임대차 계약서</div>
+      <div class="rule"></div>
+      <div class="row"><span>임대 기간</span><span class="v">2년</span></div>
+      <div class="row k"><span>월 차임</span><span class="v" id="rent">80만 원</span></div>
+      <div class="lines"></div>
+    </div>
+    <div id="raise">+10만 원 (+12.5%)</div>
+  </div>
+
+  <!-- S3 the law -->
+  <div class="scene" id="s3">
+    <div class="abs law lbl" id="law">주택임대차보호법</div>
+    <div class="abs nm mask"><span id="nm">계약갱신요구권</span></div>
+    <div id="plane"><div class="spot" id="spot"></div></div>
+    <div class="abs cap" id="cap">임대료 인상 상한</div>
+    <div class="abs pct goldgrad" id="pct">5%</div>
+    <div class="abs note" id="s3n">주택임대차보호법 제6조의3 · 제7조<br><span style="font-size:25px">시·도 조례로 5%보다 낮게 정할 수 있음</span></div>
+  </div>
+
+  <!-- S4 the money -->
+  <div class="scene" id="s4">
+    <div id="eqs">
+      <div class="eq" id="q1">80만 원<span class="op">×</span>1.05<span class="op">=</span><span class="gold">84만 원</span></div>
+      <div class="eq" id="q2"><span class="red">90만 원</span><span class="op">−</span><span class="gold">84만 원</span><span class="op">=</span>6만 원</div>
+      <div class="eq" id="q3">6만 원<span class="op">×</span>24개월<span class="op">=</span><span class="gold">144만 원</span></div>
+    </div>
+    <div id="bars">
+      <div class="bar" id="b1"><div class="k"><span>기존 월세</span><b>80만 원</b></div><div class="tr"><div class="f" id="f1" style="background:var(--slate)"></div></div></div>
+      <div class="bar" id="b2"><div class="k"><span>집주인 요구</span><b class="red">90만 원</b></div><div class="tr"><div class="f" id="f2" style="background:linear-gradient(90deg,#7e3236,var(--red))"></div></div></div>
+      <div class="bar" id="b3"><div class="k"><span>5% 인상 적용</span><b class="gold">84만 원</b></div><div class="tr"><div class="f" id="f3" style="background:linear-gradient(90deg,var(--gold3),var(--gold2))"></div><div id="ghost"></div><div id="gaplb">↑ 매달 6만 원 덜 냄</div></div></div>
+    </div>
+    <div class="abs tot" id="tot"><div class="k">2년 동안 아끼는 금액</div><div class="v goldgrad" id="c144">144만 원</div></div>
+    <div class="abs note" id="s4n">보증금 동일 및 월세 5% 인상 가정 · 가상 사례</div>
+  </div>
+
+  <!-- S5 how to use it -->
+  <div class="scene" id="s5">
+    <div class="abs ttl lbl" id="s5t">이렇게 쓰세요</div>
+    <div id="tl"></div>
+    <div id="pts">
+      <div class="pt" id="p1"><div class="n">01</div><div class="t">원칙적으로 1회<small>행사하면 2년 갱신 · 임차인은 중도 해지 통지 가능</small></div></div>
+      <div class="pt" id="p2"><div class="n">02</div><div class="t">만료 6개월 전 ~ 2개월 전<small>이 기간 안에 문자·내용증명 등 기록이 남게 요구</small></div></div>
+      <div class="pt" id="p3"><div class="n">03</div><div class="t">5%는 의무가 아닌 상한선<small>동결·소폭 인상도 협의 가능</small></div></div>
+    </div>
+    <div class="abs note" id="s5n">임대인 실거주, 2기 이상 차임 연체 등 법정 사유가 있으면<br>갱신이 거절될 수 있습니다.</div>
+  </div>
+
+  <!-- S6 close -->
+  <div class="scene" id="s6">
+    <div class="abs a mask"><span id="z1">같은 집에 살아도</span></div>
+    <div class="abs b mask"><span id="z2" class="goldgrad">아는 만큼<br>아낄 수 있습니다.</span></div>
+    <div class="abs" id="share"><span>월세 사는 친구에게 공유하세요</span></div>
+    <div class="abs" id="mark"><i></i>REALTY VAULT</div>
+    <div class="abs note" id="s6n">※ 가상 사례입니다. 신규 계약에는 5% 상한이 일률적으로 적용되지 않으며,<br>실제 절약 금액은 계약 조건에 따라 달라질 수 있습니다.</div>
+  </div>
+
+  <div class="abs" id="sub"></div>
+  <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+</div>
+
+<script src="timeline.js"></script>
+<script>
+const TL = window.TL, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const spring = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(9 * x);   // gentle, ~4% overshoot
+const mix = (a, b, p) => a + (b - a) * p;
+
+const SC = ['s1','s2','s3','s4','s5','s6'];
+const first = sc => TL.lines.find(l => l.scene === sc).start;
+const IN = {s1: 0}; SC.slice(1).forEach(s => IN[s] = first(s) - .4);
+const OUT = {}; SC.forEach((s, k) => OUT[s] = SC[k + 1] ? IN[SC[k + 1]] + .4 : DURATION + 1);
+
+function reveal(el, t, at, dur = .7) {          // masked rise from below its own line
+  const p = eoE(lin(t, at, at + dur));
+  el.style.transform = `translateY(${(1 - p) * 110}%)`; el.style.opacity = p > 0 ? 1 : 0;
+}
+function fadeUp(el, t, at, dur = .6, dist = 36) {
+  const p = eo(lin(t, at, at + dur));
+  el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dist}px)`;
+}
+const man = v => Math.round(v) + '만 원';
+
+// ---- S5 timeline (12 months before expiry) ----
+(() => {
+  const box = $('tl'), w = 900, n = 12, gap = 8, cw = (w - 40 - gap * (n - 1)) / n;
+  let h = '';
+  for (let k = 0; k < n; k++) {
+    const left = k * (cw + gap), mb = n - k;                  // months before expiry
+    h += `<div class="cell" data-mb="${mb}" style="left:${left}px;width:${cw}px"></div>`;
+    if ([12, 6, 2].includes(mb)) h += `<div class="ml" style="left:${left - 20}px;width:${cw + 40}px">${mb}개월 전</div>`;
+  }
+  const ex = n * (cw + gap) + 6;
+  h += `<div class="end" style="left:${ex}px"></div><div class="endl" style="left:${ex + 2}px">만료</div>`;
+  const x6 = (n - 6) * (cw + gap), x2 = (n - 2) * (cw + gap) + cw;
+  h += `<div id="goldline" style="left:${x6}px;width:${x2 - x6}px"></div><div id="gl" style="left:${(x6 + x2) / 2}px">갱신 요구 가능 기간</div>`;
+  box.innerHTML = h;
+})();
+const CELLS = [...document.querySelectorAll('#tl .cell')];
+
+// ---- canvas light field ----
+const cv = $('bgfx'), g = cv.getContext('2d');
+let seed = 9; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+const DUST = Array.from({length: 150}, () => ({x: rnd() * 1080, y: rnd() * 1920, z: .25 + rnd() * .75, ph: rnd() * 6.28, f: .6 + rnd() * 1.4, dx: (rnd() - .5) * 8}));
+const LOOK = {
+  s1: {kx: 540, ky: 860, kr: 820, ka: .24, cx: 220, cy: 260, ca: .26, dust: 1.0, warm: 0},
+  s2: {kx: 860, ky: 700, kr: 820, ka: .12, cx: 180, cy: 1300, ca: .30, dust: .6, warm: 0},
+  s3: {kx: 540, ky: 980, kr: 760, ka: .20, cx: 540, cy: 360, ca: .42, dust: .45, warm: 0},
+  s4: {kx: 540, ky: 1120, kr: 900, ka: .16, cx: 540, cy: 300, ca: .26, dust: .4, warm: 0},
+  s5: {kx: 280, ky: 520, kr: 900, ka: .10, cx: 800, cy: 1200, ca: .28, dust: .45, warm: 0},
+  s6: {kx: 540, ky: 760, kr: 760, ka: .16, cx: 540, cy: 260, ca: .22, dust: .9, warm: 1},
+};
+function weights(t) {
+  const w = {}; let sum = 0;
+  for (const s of SC) { w[s] = s === 's1' ? 1 - lin(t, OUT.s1 - .3, OUT.s1 + .4) : Math.max(0, Math.min(lin(t, IN[s] - .2, IN[s] + .5), 1 - lin(t, OUT[s] - .3, OUT[s] + .4))); sum += w[s]; }
+  return [w, sum || 1];
+}
+function drawBg(t) {
+  const [w, sum] = weights(t), L = {};
+  for (const k in LOOK.s1) L[k] = SC.reduce((a, s) => a + LOOK[s][k] * w[s], 0) / sum;
+  let gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#0e182e'); gr.addColorStop(.6, '#070b16'); gr.addColorStop(1, '#04060c');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  gr = g.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, 900); gr.addColorStop(0, `rgba(40,70,130,${L.ca})`); gr.addColorStop(1, 'rgba(40,70,130,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  const br = 1 + .04 * Math.sin(t * 1.1);
+  gr = g.createRadialGradient(L.kx, L.ky, 0, L.kx, L.ky, L.kr * br); gr.addColorStop(0, `rgba(216,192,138,${L.ka})`); gr.addColorStop(.55, `rgba(216,192,138,${L.ka * .25})`); gr.addColorStop(1, 'rgba(216,192,138,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  if (L.warm > .01) {   // closing: city-glow from below, rising slowly
+    const r = eo(lin(t, IN.s6, IN.s6 + 4)), cy = 2150 - 200 * r;
+    gr = g.createRadialGradient(540, cy, 0, 540, cy, 1200); gr.addColorStop(0, `rgba(255,205,140,${.30 * L.warm})`); gr.addColorStop(.4, `rgba(200,140,90,${.12 * L.warm})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  }
+  const sw = lin(t, .15, 2.4);                       // light sweep across the hook
+  if (sw > 0 && sw < 1) {
+    const x = -400 + 1900 * eio(sw);
+    gr = g.createLinearGradient(x - 220, 0, x + 220, 0); gr.addColorStop(0, 'rgba(255,240,210,0)'); gr.addColorStop(.5, 'rgba(255,240,210,.07)'); gr.addColorStop(1, 'rgba(255,240,210,0)');
+    g.save(); g.translate(540, 960); g.rotate(-.35); g.translate(-540, -960); g.fillStyle = gr; g.fillRect(-600, -600, 2400, 3200); g.restore();
+  }
+  for (const p of DUST) {
+    const y = ((p.y - t * 24 * p.z) % 1920 + 1920) % 1920, x = p.x + Math.sin(t * .4 + p.ph) * p.dx;
+    const a = L.dust * (.06 + .30 * p.z * p.z) * (.65 + .35 * Math.sin(t * p.f + p.ph));
+    g.fillStyle = `rgba(239,224,184,${a})`; g.beginPath(); g.arc(x, y, .7 + 1.8 * p.z * p.z, 0, 6.283); g.fill();
+  }
+}
+// ---- film grain: 6 pre-baked tiles, chosen per 1/24 s (deterministic) ----
+const gc = $('grain').getContext('2d');
+const GRAIN = Array.from({length: 6}, () => {
+  const img = gc.createImageData(540, 960);
+  for (let i = 0; i < img.data.length; i += 4) { const v = rnd() * 255; img.data[i] = img.data[i+1] = img.data[i+2] = v; img.data[i+3] = 38; }
+  return img;
+});
+let lastGrain = -1;
+function drawGrain(t) { const k = Math.floor(t * 24) % 6; if (k !== lastGrain) { gc.putImageData(GRAIN[k], 0, 0); lastGrain = k; } }
+
+let curSub = null;
+function seek(t) {
+  drawBg(t); drawGrain(t);
+  for (const s of SC) {          // dissolve + slight scale/blur between scenes
+    const a = s === 's1' ? 1 : eo(lin(t, IN[s], IN[s] + .5)), b = 1 - lin(t, OUT[s] - .1, OUT[s] + .35), v = Math.min(a, b);
+    const el = $(s); el.style.opacity = v;
+    el.style.filter = b < 1 ? `blur(${(1 - b) * 10}px)` : 'none';
+  }
+  $('brand').style.opacity = eo(lin(t, .05, .8)) * (1 - lin(t, IN.s6 + 1.5, IN.s6 + 2.2));
+
+  // S1 — slow push-in, three lines, 144 lands with a spring
+  $('s1').style.transform = `scale(${1 + .05 * eo(lin(t, 0, OUT.s1))})`;
+  reveal($('s1a'), t, -0.2, .6);
+  const p144 = spring(lin(t, .35, 1.45));
+  $('s1b').style.opacity = clamp(p144 * 3); $('s1b').style.transform = `translateY(${(1 - eoE(lin(t, .35, 1.0))) * 60}%) scale(${.9 + .1 * p144})`;
+  $('s1b').style.letterSpacing = `${-8 + 16 * (1 - eo(lin(t, .35, 1.6)))}px`;
+  reveal($('s1c'), t, 1.05, .6);
+  fadeUp($('s1n'), t, 1.6, .6, 14);
+
+  // S2 — message arrives, rent ticks 80 -> 90, red delta
+  fadeUp($('doc'), t, IN.s2 + .1, .7, 50);
+  fadeUp($('msg'), t, C('n2a') + .6, .6, 40);
+  const typing = t < C('n2b') - .05;
+  $('typing').style.display = typing ? 'inline-flex' : 'none'; $('bub').style.display = typing ? 'none' : 'inline-block';
+  [...$('typing').children].forEach((d, k) => d.style.opacity = .35 + .65 * Math.max(0, Math.sin((t * 6 - k * .9))));
+  fadeUp($('bub'), t, C('n2b') - .05, .45, 16);
+  const pr = eio(lin(t, C('n2b') + .7, C('n2b') + 1.6));
+  $('rent').textContent = man(mix(80, 90, pr)); $('rent').style.color = pr > 0 ? `rgb(${mix(29,194,pr)},${mix(34,87,pr)},${mix(48,91,pr)})` : '';
+  const rp = spring(lin(t, C('n2b') + 1.5, C('n2b') + 2.3));
+  $('raise').style.opacity = clamp(rp * 2); $('raise').style.transform = `scale(${.8 + .2 * rp})`;
+  $('s2').style.transform = `scale(${1.02 - .02 * eo(lin(t, IN.s2, OUT.s2))})`;
+
+  // S3 — law name, then 5% projected onto the lease plane
+  fadeUp($('law'), t, IN.s3 + .2, .5, 14);
+  reveal($('nm'), t, C('n3a') - .1, .7);
+  const pl = eo(lin(t, C('n3a') + .2, C('n3a') + 1.2));
+  $('plane').style.opacity = pl; $('plane').style.transform = `perspective(1100px) rotateX(${66 - 8 * pl}deg) translateY(${(1 - pl) * 60}px)`;
+  const p5 = spring(lin(t, C('n3b') + .9, C('n3b') + 2.0));
+  $('pct').style.opacity = clamp(p5 * 2.5); $('pct').style.transform = `scale(${.86 + .14 * p5})`;
+  $('spot').style.opacity = eo(lin(t, C('n3b') + .9, C('n3b') + 1.6)) * (.8 + .2 * Math.sin(t * 2));
+  fadeUp($('cap'), t, C('n3b') + .6, .5, 14);
+  fadeUp($('s3n'), t, C('n3b') + 1.6, .6, 14);
+
+  // S4 — bars to true scale (100만 = full width), equations with the voice, 144 counts up
+  const W = 900, sc = v => v / 100;
+  const f1 = eio(lin(t, IN.s4 + .2, IN.s4 + 1.0)), f2 = eio(lin(t, IN.s4 + .5, IN.s4 + 1.3)), f3 = eio(lin(t, C('n4a') + 1.4, C('n4a') + 2.4));
+  $('f1').style.width = W * sc(80) + 'px'; $('f1').style.transform = `scaleX(${f1})`;
+  $('f2').style.width = W * sc(90) + 'px'; $('f2').style.transform = `scaleX(${f2})`;
+  $('f3').style.width = W * sc(84) + 'px'; $('f3').style.transform = `scaleX(${f3})`;
+  ['b1','b2','b3'].forEach((id, k) => fadeUp($(id), t, (k < 2 ? IN.s4 + .1 + k * .3 : C('n4a') + 1.3), .5, 18));
+  // the 6만 원 the tenant keeps: dashed ghost from 84 to 90 on the 5% bar
+  const gp = eo(lin(t, C('n4b') - .05, C('n4b') + .5));
+  Object.assign($('ghost').style, {left: W * sc(84) + 'px', width: W * sc(6) + 'px', opacity: gp});
+  Object.assign($('gaplb').style, {left: (W * sc(84) - 20) + 'px', opacity: gp, transform: `translateY(${(1 - gp) * 10}px)`});
+  const eqs = [['q1', C('n4a') + .1], ['q2', C('n4b') - .05], ['q3', C('n4c') - .05]];
+  eqs.forEach(([id, at], k) => { fadeUp($(id), t, at, .5, 20); const next = eqs[k + 1]; if (next && t > next[1]) $(id).style.opacity = .45; });
+  const c = eo(lin(t, C('n4c') + .35, C('n4c') + 1.6));
+  $('c144').textContent = man(144 * c);
+  fadeUp($('tot'), t, C('n4c') + .2, .5, 24);
+  fadeUp($('s4n'), t, C('n4c') + .8, .6, 14);
+
+  // S5 — calendar strip: months light up, gold line marks the 6~2 month window
+  fadeUp($('s5t'), t, IN.s5 + .2, .5, 14);
+  fadeUp($('tl'), t, IN.s5 + .25, .6, 20);
+  const gw = eio(lin(t, C('n5b') + .2, C('n5b') + 1.4));
+  $('goldline').style.transform = `scaleX(${gw})`; $('gl').style.opacity = eo(lin(t, C('n5b') + .9, C('n5b') + 1.4));
+  CELLS.forEach(cel => { const mb = +cel.dataset.mb, on = mb <= 6 && mb >= 2 && gw > (6 - mb + .5) / 5; cel.classList.toggle('on', on); });
+  fadeUp($('p1'), t, C('n5a') + .1, .55); fadeUp($('p2'), t, C('n5b') + .1, .55); fadeUp($('p3'), t, C('n5c') + .1, .55);
+  fadeUp($('s5n'), t, C('n5c') + 1.0, .6, 14);
+
+  // S6 — slow zoom-out, closing lines, share prompt, wordmark
+  $('s6').style.transform = `scale(${1.08 - .08 * eo(lin(t, IN.s6, DURATION))})`;
+  reveal($('z1'), t, C('n6a') - .2, .7); reveal($('z2'), t, C('n6a') + .5, .9);
+  fadeUp($('share'), t, C('n6b') - .1, .6, 20);
+  fadeUp($('mark'), t, E('n6b') - .2, .8, 14); fadeUp($('s6n'), t, E('n6b') + .1, .8, 14);
+
+  // subtitles — meaning units, plain fade
+  let line = null;
+  for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+window.seek = seek; window.DURATION = DURATION;
+
+if (location.search.includes('render')) seek(0);
+else {
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
