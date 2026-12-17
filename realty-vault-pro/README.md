@@ -86,8 +86,8 @@
 ## 테스트
 ```bash
 node tests/engine.test.js     # 계산 엔진 70개 (정상·예외·0 나누기·해 없음 등)
-node tests/easy.js
-node tests/home.js   # 내 집 계산기: 취득세·복비·전환 손계산 대조 + 화면 흐름 [shotDir]  # Playwright: 쉬운 모드 질문형 입력 → 결과 → 대출 계산기 → 모드 전환
+node tests/easy.js [shotDir]  # Playwright: 쉬운 모드 질문형 입력 → 결과 → 대출 계산기 → 모드 전환
+node tests/home.js [shotDir]  # 내 집 계산기: 취득세·복비·전환 손계산 대조 + 화면 흐름
 node tests/smoke.js [shotDir] # Playwright: 전문가 모드 전 화면 렌더, 실시간 재계산, 엑셀 다운로드, 모바일, 라이트 모드, 새로고침 후 유지
 ```
 
