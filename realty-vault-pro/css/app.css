@@ -557,3 +557,7 @@ details summary { font-size: 14px; }
 .mn-cust > input, .mn-cust select { min-width: 0; padding: 10px; border-radius: 10px; border: 1px solid var(--line2); background: var(--panel2); color: var(--fg); font: inherit; font-size: 14px; }
 .mn-cust .ez-box input { padding: 10px 6px; font-size: 14px; }
 @media (max-width: 640px) { .mn-cust { grid-template-columns: 1fr 1fr; } .mn-cust > input { grid-column: 1 / -1; } }
+/* 앱 설치 안내 */
+.pwa-card { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin: 0 0 16px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
+.pwa-card > span { font-size: 28px; } .pwa-card div { flex: 1; min-width: 0; } .pwa-card b { display: block; font-size: 15.5px; } .pwa-card small { color: var(--fg2); font-size: 13.5px; }
+@media (display-mode: standalone) { #top { padding-top: max(10px, env(safe-area-inset-top)); } }

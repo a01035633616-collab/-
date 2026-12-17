@@ -47,6 +47,14 @@
 - **예시로 채워보기**: 빠른 계산에 가상 예시 숫자 채우기.
 - **휴대폰 하단 탭**: 화면 폭 640px 이하에서 처음·빠른 계산·대출·설정·색상 바로가기.
 
+## 앱으로 설치하기 (PWA)
+웹 주소에 올리면 휴대폰·PC에 앱처럼 설치돼요(홈 화면 아이콘, 주소창 없는 전체 화면, 인터넷 없이도 실행).
+- 들어 있는 것: `manifest.webmanifest`(앱 이름·아이콘), `sw.js`(오프라인용 저장: 인터넷이 되면 항상 최신 파일, 끊기면 저장본), `icons/`, `js/pwa.js`(설치 버튼·아이폰 안내). claude.ai 미리보기나 파일로 열 때는 아무 동작도 하지 않음.
+- 올리는 법(Netlify, 무료): netlify.com 가입 → Sites → "Deploy manually"(드래그 앤 드롭) → `dist/realty-vault-app.zip` 압축을 푼 폴더를 끌어다 놓기 → 주소 생성. 고칠 때는 같은 사이트의 Deploys 탭에 새 폴더를 다시 끌어다 놓으면 됨.
+- 묶음 만들기: `zip -r dist/realty-vault-app.zip index.html manifest.webmanifest sw.js logo.svg css js icons`
+- 새 JS·CSS 파일을 추가하면 `sw.js`의 `CORE` 목록에도 넣고 `CACHE` 이름을 올릴 것. `node tests/pwa.js`가 목록 누락을 잡아냄.
+- 데이터는 주소(사이트)마다 따로 저장돼요. claude.ai 링크에서 쓰던 데이터는 설정·백업 → 백업 파일로 옮기세요.
+
 ## 모듈 (전문가 모드)
 | 메뉴 | 내용 |
 |---|---|
@@ -93,6 +101,7 @@
 ```bash
 node tests/engine.test.js     # 계산 엔진 70개 (정상·예외·0 나누기·해 없음 등)
 node tests/easy.js [shotDir]  # Playwright: 쉬운 모드 질문형 입력 → 결과 → 대출 계산기 → 모드 전환
+node tests/pwa.js             # 앱 설치: 서비스워커·설치 가능 여부·오프라인 실행
 node tests/home.js [shotDir]  # 내 집 계산기·내 돈으로 뭐 할까: 취득세·복비·전환·손익분기·혼합 수익률 손계산 대조 + 화면 흐름
 node tests/smoke.js [shotDir] # Playwright: 전문가 모드 전 화면 렌더, 실시간 재계산, 엑셀 다운로드, 모바일, 라이트 모드, 새로고침 후 유지
 ```
