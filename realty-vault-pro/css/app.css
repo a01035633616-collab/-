@@ -561,3 +561,15 @@ details summary { font-size: 14px; }
 .pwa-card { display: flex; align-items: center; gap: 14px; padding: 14px 18px; margin: 0 0 16px; border-radius: 14px; border: 1px dashed color-mix(in srgb, var(--accent) 55%, transparent); background: color-mix(in srgb, var(--accent) 6%, var(--panel)); }
 .pwa-card > span { font-size: 28px; } .pwa-card div { flex: 1; min-width: 0; } .pwa-card b { display: block; font-size: 15.5px; } .pwa-card small { color: var(--fg2); font-size: 13.5px; }
 @media (display-mode: standalone) { #top { padding-top: max(10px, env(safe-area-inset-top)); } }
+/* 나한테 맞는 방법 찾기 */
+.fd-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+.fd-q { margin-bottom: 14px; } .fd-q .ez-l { display: block; margin-bottom: 6px; font-weight: 650; }
+.fd-prog { height: 8px; border-radius: 99px; background: var(--panel2); overflow: hidden; } .fd-prog i { display: block; height: 100%; background: var(--accent); }
+.fd-tip { padding: 10px 12px; border-radius: 10px; background: var(--panel2); font-size: 14px; margin: 10px 0; }
+.fd-list { display: flex; flex-direction: column; gap: 10px; }
+.fd-c { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; } .fd-c.s2 { border-left: 4px solid var(--pos); } .fd-c.s1 { border-left: 4px solid var(--warn); }
+.fd-h { display: flex; align-items: center; gap: 8px; } .fd-h b { flex: 1; font-size: 16px; }
+.fd-why { margin: 6px 0; font-weight: 600; }
+.fd-cap { padding: 8px 10px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, var(--panel)); margin: 6px 0; font-size: 14px; } .fd-cap b { font-size: 16px; } .fd-cap small { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+.fd-pc { list-style: none; padding: 0; margin: 6px 0; font-size: 13.5px; color: var(--fg2); } .fd-pc li { display: flex; gap: 6px; padding: 2px 0; } .fd-pc span { flex: 0 0 20px; }
+.fd-no { margin-top: 12px; } .fd-no summary { cursor: pointer; font-weight: 650; padding: 6px 0; } .fd-no ul { margin: 6px 0; padding-left: 18px; font-size: 14px; } .fd-no li { padding: 3px 0; }

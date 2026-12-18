@@ -542,7 +542,7 @@
     return `<div class="ez-home">
       <div class="ez-hello"><div class="ez-brandline">${App.logo(52)}<div><b>REALTY VAULT</b><span>누구나 쉽게 하는 부동산 계산</span></div></div><h1>무엇을 계산해 볼까요?</h1><p>질문에 하나씩 답하면 이익과 수익률을 바로 알려드려요. 어려운 용어는 몰라도 됩니다.</p></div>
       <a class="ez-home-hero" href="#/home"><span class="ez-ico">🏠</span><div><b>내 집 구하기 계산기</b><small>전세·월세·매매 중 뭐가 나을지 · 취득세·복비 · 전세↔월세 전환 · 전세 사기 예방 점검</small></div><em>바로 가기 →</em></a>
-      <a class="ez-home-hero money" href="#/money"><span class="ez-ico">💰</span><div><b>내 돈으로 뭐 할까</b><small>가진 돈 ○억으로 예금·리츠·임대 투자·개발사업 중 어디가 나은지 한 번에 비교</small></div><em>바로 가기 →</em></a>
+      <a class="ez-home-hero money" href="#/money"><span class="ez-ico">💰</span><div><b>내 돈으로 뭐 할까</b><small>가진 돈 ○억 + 질문 5개로 나한테 맞는 투자 방법 찾기 · 살 수 있는 최대 가격 · 수익 비교</small></div><em>바로 가기 →</em></a>
       <div class="ez-start">
         <button type="button" class="ez-big" data-act="easy-start" data-kind="개발"><span class="ez-ico">🏗</span><b>땅을 사서 건물을 짓고 팔기</b><small>개발·분양 사업 — 얼마 남는지, 돈이 모자라지 않은지</small></button>
         <button type="button" class="ez-big" data-act="easy-start" data-kind="투자"><span class="ez-ico">🏢</span><b>건물을 사서 임대 놓기</b><small>매입·임대 투자 — 월세로 얼마 남고, 팔면 몇 % 버는지</small></button>

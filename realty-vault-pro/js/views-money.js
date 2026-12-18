@@ -56,7 +56,7 @@
       const offList = Object.keys(M.off).filter((k) => M.off[k]);
       const cust = M.custom.map((c, i) => `<div class="mn-cust"><input data-mc="${i}" data-f="name" type="text" value="${esc(c.name || '')}" placeholder="이름 (예: 공모 리츠 A)"><span class="ez-box"><input data-mc="${i}" data-f="need" type="text" inputmode="decimal" value="${esc(c.need ?? '')}" placeholder="최소 금액"><em>억원</em></span><span class="ez-box"><input data-mc="${i}" data-f="ret" type="text" inputmode="decimal" value="${esc(c.ret ?? '')}" placeholder="연 수익률"><em>%</em></span>
         <select data-mc="${i}" data-f="risk" aria-label="위험">${[1, 2, 3].map((r) => `<option value="${r}"${(+c.risk || 2) === r ? ' selected' : ''}>위험 ${RISK[r][0]}</option>`).join('')}</select><button type="button" class="ic" data-act="mn-del" data-i="${i}" aria-label="삭제">✕</button></div>`).join('');
-      return `<div class="page-h"><h1>💰 내 돈으로 뭐 할까</h1><p class="muted">가진 돈을 넣으면 예금·리츠·임대 투자·개발사업 중 어디에 넣을 때 얼마가 남는지 나란히 비교해요.</p></div>
+      return `<div class="page-h"><h1>💰 내 돈으로 뭐 할까</h1><p class="muted">가진 돈과 질문 5개로 나한테 맞는 방법을 찾고, 후보끼리 얼마가 남는지 비교해요.</p></div>
         <div class="qk-grid"><section class="ez-card"><h3>1. 내 돈</h3><div class="qk-in">${f('cash', '넣을 수 있는 돈', '억원', '예: 5')}${f('years', '생각하는 기간 (선택)', '년', '예: 5')}</div>
           <h3>2. 비교할 곳의 수익률</h3><div class="qk-in">${f('dep', '예금 금리', '%', '은행 금리')}${f('reit', '상장 리츠 예상 배당수익률 (선택)', '%', '증권사 앱에서 확인')}</div>
           <p class="muted xs">수익률은 직접 확인한 숫자를 넣으세요. 이 앱은 시장 수익률을 지어내지 않아요.</p>

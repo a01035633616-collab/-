@@ -68,6 +68,27 @@ const path = require('path');
   // 내 돈으로 뭐 할까
   await pg.setViewportSize({ width: 1440, height: 1000 });
   await pg.click('a[href="#/money"]'); await pg.waitForTimeout(300);
+  // 나한테 맞는 방법 찾기 (기본 탭)
+  const ft = await pg.$eval('.fd-tabs .on b', (e) => e.textContent); if (!/맞는 방법/.test(ft)) errs.push('기본 탭 오류: ' + ft);
+  await pg.fill('[data-fk="cash"]', '3억'); await pg.waitForTimeout(100);
+  const pend = await pg.$eval('#fd-out', (e) => e.textContent); if (!/질문 5개만 더/.test(pend)) errs.push('질문 전 안내 오류');
+  await pg.click('[data-act="fd-example"]'); await pg.waitForTimeout(200);
+  const fv = await pg.$eval('#fd-out .ez-verdict b', (e) => e.textContent); console.log('맞춤 찾기:', fv);
+  if (fv !== '나에게 잘 맞는 방법 3개 · 조건부 1개') errs.push('맞춤 찾기 분류 오류: ' + fv);
+  const good = await pg.$$eval('.fd-c.s2 .fd-h b', (e) => e.map((x) => x.textContent.trim()));
+  if (good.join('|') !== '🏦 예금·적금·파킹통장|📈 상장 리츠·부동산 ETF|🏢 오피스텔·소형 주택 월세 놓기') errs.push('잘 맞는 방법 오류: ' + good);
+  const cap = await pg.$eval('.fd-c.s2:nth-child(3) .fd-cap b', (e) => e.textContent); console.log('오피스텔 최대 가격:', cap);
+  if (cap !== '3.15억원') errs.push('최대 가격 오류: ' + cap); // 3억 ÷ (1 + 0.046 + 0.005 − 0.10)
+  const hm = await pg.evaluate(() => { const F = App.findWays; return Math.round(F.maxHome(3e8, 0, 0)); }); // 무대출 주택: P + 취득세 1% + 지방교육세 0.1% + 복비 0.4% = 3억 → 약 2.9557억
+  if (Math.abs(hm - 3e8 / 1.015) > 2e4) errs.push('주택 최대 가격 오류: ' + hm);
+  await pg.click('[data-act="fd-ans"][data-k="loss"][data-v="high"]'); await pg.waitForTimeout(100);
+  const gapCap = await pg.$$eval('.fd-c .fd-h b', (e) => e.map((x) => x.textContent.trim())); if (!gapCap.some((x) => /갭투자/.test(x))) errs.push('위험 감수 시 갭투자 표시 안 됨');
+  if (out) await pg.screenshot({ path: out + 'h8-find.png', fullPage: true });
+  await pg.click('.fd-c.s2 [data-act="fd-quick"]'); await pg.waitForTimeout(250);
+  const qk = await pg.evaluate(() => [App.S.view, App.S.data.settings.quick.rent.price, App.S.data.settings.quick.rent.deposit]);
+  console.log('오피스텔 → 빠른 계산:', qk.join(' / ')); if (qk[0] !== 'quick' || qk[1] !== '3.15') errs.push('빠른 계산 연결 오류: ' + qk);
+  await pg.click('a[href="#/money"]'); await pg.waitForTimeout(200);
+  await pg.click('[data-act="mn-goto"][data-t="cmp"]'); await pg.waitForTimeout(200);
   await pg.click('[data-act="mn-example"]'); await pg.waitForTimeout(300);
   const mv = await pg.$eval('#mn-out .ez-verdict b', (e) => e.textContent); console.log('내 돈 5억:', mv);
   if (mv !== '수익만 보면 상장리츠·블라인드펀드 (샘플·가상) — 내 돈 전체 기준 연 7.50%') errs.push('내 돈 비교 오류: ' + mv);
