@@ -331,7 +331,7 @@ def chunks(line):
     parts, cur = [], ""
     for ch in line:
         cur += ch
-        if ch in ".?!," and len(cur.strip()) >= 6:
+        if ch in ".?!,~" and len(cur.strip()) >= 6 and not cur.endswith("1번,"):
             parts.append(cur.strip()); cur = ""
     if cur.strip(): parts.append(cur.strip())
     merged = []
@@ -344,7 +344,7 @@ for k, ln in enumerate(LINES):
     cs = chunks(ln); tot = sum(len(c) for c in cs); t0 = S[k][0]
     for c in cs:
         d_ = dur(k) * len(c) / tot
-        SUBS.append((t0, t0 + d_ + (0.25 if c is cs[-1] else 0), c.rstrip(",")))
+        SUBS.append((t0, t0 + d_ + (0.25 if c is cs[-1] else 0), c.rstrip(",~")))
         t0 += d_
 KEYW = ("10억", "현금", "주식", "아파트", "1억", "6억 8천만 원", "8%", "4%", "1번", "2번")
 
@@ -557,14 +557,14 @@ def chart(fr, t, p, frozen=False):
 
 def sc4(fr, t):
     lt = t - S[4][0]; dk = dur(4)
-    p = ease_out(clamp01((lt - 0.2) / (dk * 0.72)))
+    p = ease_out(clamp01((lt - 0.2) / (dk * 0.5)))
     chart(fr, t, p)
     if 0.05 < p < 1:
         x0, y0, x1, y1 = CH; yrs = 10 * p
         tx = x0 + yrs / 10 * (x1 - x0); ty = y1 - (10 * 1.08 ** yrs - 8) / 15 * (y1 - y0)
         coin_rain(fr, t, S[4][0] + 0.2, S[4][0] + dk * 0.8, tx - 60, ty + 10, 40, up=True, a=0.85, dist=100)
     if p >= 1:
-        l2 = t - (S[4][0] + 0.2 + dk * 0.72)
+        l2 = t - (S[4][0] + 0.2 + dk * 0.5)
         rrect(fr, (190, 560, 890, 690), 30, (30, 22, 6, 240), GD + (255,), 5)
         paste(fr, text_img("차이 약 6억 8천만 원", 64, fill="gold", stroke=3, stroke_fill=INK, glow=(255, 160, 30)), W / 2, 625, pop(l2, 0.0), 1)
     badge(fr, "⚠ 가상 시뮬레이션", W / 2, 1450, 40, (110, 60, 180), WHITE, 1)
@@ -758,9 +758,9 @@ def build_audio():
     add(sfx, ching, S[2][0] + 1.0, 0.4)
     add(sfx, ping, S[3][0] + 0.25, 0.45)
     lt0 = S[4][0] + 0.2; i = 0
-    while lt0 + i * 0.22 < S[4][0] + 0.2 + dur(4) * 0.72:
+    while lt0 + i * 0.22 < S[4][0] + 0.2 + dur(4) * 0.5:
         add(sfx, coin, lt0 + i * 0.22, 0.22 + 0.1 * (i % 2)); i += 1
-    add(sfx, ching, S[4][0] + 0.2 + dur(4) * 0.72, 0.5); add(sfx, boom, S[4][0] + 0.2 + dur(4) * 0.72, 0.4)
+    add(sfx, ching, S[4][0] + 0.2 + dur(4) * 0.5, 0.5); add(sfx, boom, S[4][0] + 0.2 + dur(4) * 0.5, 0.4)
     add(sfx, siren, T_WARN, 0.32); add(sfx, boom, T_WARN, 0.6)
     for x in (0.4, 0.8): add(sfx, coin, S[5][0] + dur(5) * SUBSHOT[5][1] + x, 0.3)
     add(sfx, boom, S[6][0], 0.5); add(sfx, bell, S[6][0] + 1.6, 0.3)
