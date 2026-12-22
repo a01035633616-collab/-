@@ -16,24 +16,28 @@ const fs = require('fs'), path = require('path');
 const OUT_FPS = 60, RFPS = Number(process.env.RENDER_FPS || 120);
 const W = 1080, H = 1920;
 const dir = __dirname, out = path.join(dir, 'out');
+const PAGE = process.env.PAGE || 'graphics.html', TAG = process.env.TAG || '';   // e.g. PAGE=premium.html TAG=_premium
+const VONLY = path.join(out, `video_only${TAG}.mp4`), NAME = `REALTY_VAULT_rent_refund_reel${TAG}`;
 const ff = (args) => execFileSync('ffmpeg', ['-y', '-hide_banner', '-loglevel', 'error', ...args], { stdio: 'inherit' });
 
 function mux() {
-  const v = path.join(out, 'video_only.mp4'), vo = path.join(out, 'narration.wav'), bgm = path.join(out, 'bgm.wav');
+  const v = VONLY, vo = path.join(out, 'narration.wav'), bgm = path.join(out, 'bgm.wav');
   const enc = ['-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-shortest'];
   ff(['-i', v, '-i', vo, '-i', bgm, '-filter_complex',
     '[2]volume=0.42[b];[1]asplit[v][k];[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=450[bd];' +
-    '[v][bd]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]', ...enc, path.join(out, 'REALTY_VAULT_rent_refund_reel.mp4')]);
+    '[v][bd]amix=inputs=2:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]', ...enc, path.join(out, NAME + '.mp4')]);
+  ff(['-i', v, '-i', vo, '-filter_complex', '[1]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]', ...enc, path.join(out, NAME + '_no_bgm.mp4')]);
   ff(['-i', v, '-i', bgm, '-filter_complex', '[1]loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]', ...enc,
-    path.join(out, 'REALTY_VAULT_rent_refund_reel_no_narration.mp4')]);
+    path.join(out, NAME + '_no_narration.mp4')]);
 }
 if (process.argv.includes('--remux')) { mux(); process.exit(0); }
 
 (async () => {
   fs.mkdirSync(out, { recursive: true });
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-  await page.goto('file://' + path.join(dir, 'graphics.html') + '?render', { waitUntil: 'load' });
+  await page.goto('file://' + path.join(dir, PAGE) + '?render', { waitUntil: 'load' });
+  await page.waitForFunction(() => typeof window.seek === 'function', null, { timeout: 120000 });
   await page.evaluate(async () => {           // load every glyph subset before the first frame
     document.querySelectorAll('.scene').forEach(s => s.style.opacity = 1);
     await document.fonts.ready; await new Promise(r => setTimeout(r, 800)); await document.fonts.ready;
@@ -60,7 +64,7 @@ if (process.argv.includes('--remux')) { mux(); process.exit(0); }
     '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.2', '-preset', 'slow', '-tune', 'film',
     '-b:v', '20M', '-maxrate', '25M', '-bufsize', '40M', '-g', '120', '-r', String(OUT_FPS),
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv',
-    '-movflags', '+faststart', path.join(out, 'video_only.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
+    '-movflags', '+faststart', VONLY], { stdio: ['pipe', 'inherit', 'inherit'] });
   const done = new Promise((res, rej) => enc.on('close', c => c ? rej(new Error('ffmpeg exit ' + c)) : res()));
   const t0 = Date.now();
   for (let i = 0; i < total; i++) {
