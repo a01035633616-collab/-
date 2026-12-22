@@ -8,13 +8,14 @@
   The twist is the year-by-year table: 5-year-old rent gets that year's rate and limit.
   Everything is a pure function of time: seek(t).
 -->
+<link rel="stylesheet" href="fonts/serif/700.css">
 <style>
   @font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400}
   @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
   @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
   @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
   @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
-  :root{--gold:#d8c08a;--gold2:#efe0b8;--gold3:#b89a5e;--white:#f4f3ef;--slate:#6f7f9c;--muted:#a3abba;--red:#c2575b;--red2:#e08a84}
+  :root{--gold:#d8c08a;--gold2:#efe0b8;--gold3:#b89a5e;--white:#f4f3ef;--slate:#7d7466;--muted:#b3aa98;--red:#c2575b;--red2:#e08a84}
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{background:#000;overflow:hidden}
   body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
@@ -22,7 +23,7 @@
     -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;flex:none;transform-origin:center}
   .abs{position:absolute;left:0;right:0}
   .gold{color:var(--gold)} .muted{color:var(--muted)}
-  .goldgrad{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .goldgrad{font-family:'Noto Serif KR',serif;font-weight:700!important;letter-spacing:-1px!important;background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lbl{font-size:28px;font-weight:600;letter-spacing:8px;color:var(--gold);text-align:center}
   .note{font-size:28px;font-weight:500;color:#aab1be;line-height:1.5;text-align:center;left:90px;right:90px}
   .mask{overflow:hidden;padding:0 10px}
@@ -56,7 +57,7 @@
 
   /* S3 deadline timeline */
   #s3 .h{top:330px;text-align:center;font-size:110px;font-weight:800;letter-spacing:-2px}
-  #s3 .h2{top:470px;text-align:center;font-size:52px;font-weight:700}
+  #s3 .h2{top:500px;text-align:center;font-size:52px;font-weight:700}
   #years{position:absolute;left:90px;right:90px;top:640px;height:420px;display:flex;gap:14px;align-items:flex-end}
   .yr{flex:1;text-align:center;border-radius:18px 18px 6px 6px;padding:22px 0;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);position:relative}
   .yr .y{font-size:40px;font-weight:800}
@@ -72,7 +73,7 @@
   .eq{left:70px;right:70px;text-align:center;font-size:60px;font-weight:700;white-space:nowrap}
   .eq .op{color:var(--muted);font-weight:500;margin:0 12px}
   #q1{top:430px} #q2{top:540px}
-  #s4 .big{top:690px;text-align:center;font-size:190px;font-weight:800;letter-spacing:-6px;white-space:nowrap;line-height:1.1}
+  #s4 .big{top:700px;text-align:center;font-size:150px;font-weight:800;letter-spacing:-6px;white-space:nowrap;line-height:1.1}
   #s4 .bk{top:910px;text-align:center;font-size:40px;font-weight:600;color:var(--muted)}
   #s4 .note{top:1170px}
 
@@ -101,7 +102,7 @@
 
   /* S7 close */
   #s7 .a{top:560px;text-align:center;font-size:90px;font-weight:800;line-height:1.2}
-  #s7 .b{top:690px;text-align:center;font-size:96px;font-weight:800;letter-spacing:-2px}
+  #s7 .b{top:690px;text-align:center;font-size:84px;font-weight:800;letter-spacing:-2px}
   #share{top:900px;text-align:center}
   #share span{display:inline-block;padding:22px 46px;border-radius:60px;border:2px solid var(--gold);font-size:42px;font-weight:700;color:var(--gold2)}
   #mark{top:1050px;text-align:center;font-size:32px;font-weight:600;letter-spacing:14px;color:var(--gold)}
@@ -243,15 +244,15 @@ const LOOK = {
 };
 function drawBg(t) {
   const w = {}; let sum = 0;
-  for (const s of SC) { w[s] = s === 's1' ? 1 - lin(t, OUT.s1 - .3, OUT.s1 + .4) : Math.max(0, Math.min(lin(t, IN[s] - .2, IN[s] + .5), 1 - lin(t, OUT[s] - .3, OUT[s] + .4))); sum += w[s]; }
+  for (const s of SC) { w[s] = s === 's1' ? 1 - lin(t, OUT.s1 - 0.165, OUT.s1 + 0.22) : Math.max(0, Math.min(lin(t, IN[s] - .2, IN[s] + .5), 1 - lin(t, OUT[s] - .3, OUT[s] + .4))); sum += w[s]; }
   const L = {}; for (const k in LOOK.s1) L[k] = SC.reduce((a, s) => a + LOOK[s][k] * w[s], 0) / (sum || 1);
-  let gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#0e182e'); gr.addColorStop(.6, '#070b16'); gr.addColorStop(1, '#04060c');
+  let gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#17130d'); gr.addColorStop(.6, '#0b0907'); gr.addColorStop(1, '#050404');
   g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
-  gr = g.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, 900); gr.addColorStop(0, `rgba(40,70,130,${L.ca})`); gr.addColorStop(1, 'rgba(40,70,130,0)');
+  gr = g.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, 900); gr.addColorStop(0, `rgba(120,90,50,${L.ca * .6})`); gr.addColorStop(1, 'rgba(120,90,50,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
   gr = g.createRadialGradient(L.kx, L.ky, 0, L.kx, L.ky, L.kr * (1 + .04 * Math.sin(t * 1.1))); gr.addColorStop(0, `rgba(216,192,138,${L.ka})`); gr.addColorStop(.55, `rgba(216,192,138,${L.ka * .25})`); gr.addColorStop(1, 'rgba(216,192,138,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
-  if (L.warm > .01) { const r = eo(lin(t, IN.s7, IN.s7 + 4)), cy = 2150 - 200 * r;
+  if (L.warm > .01) { const r = eo(lin(t, IN.s7, IN.s7 + 2.2)), cy = 2150 - 200 * r;
     gr = g.createRadialGradient(540, cy, 0, 540, cy, 1200); gr.addColorStop(0, `rgba(255,205,140,${.3 * L.warm})`); gr.addColorStop(.4, `rgba(200,140,90,${.12 * L.warm})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920); }
   for (const p of DUST) {
@@ -273,59 +274,59 @@ function seek(t) {
     const a = s === 's1' ? 1 : eo(lin(t, IN[s], IN[s] + .5)), b = 1 - lin(t, OUT[s] - .1, OUT[s] + .35);
     $(s).style.opacity = Math.min(a, b); $(s).style.filter = b < 1 ? `blur(${(1 - b) * 10}px)` : 'none';
   }
-  $('brand').style.opacity = (1 - lin(t, IN.s7 + 1.5, IN.s7 + 2.2));
+  $('brand').style.opacity = (1 - lin(t, IN.s7 + 0.825, IN.s7 + 1.21));
 
   // S1 — typographic hook
   fadeUp($('k1'), t, .05, .5, 14);
   reveal($('l1'), t, .15, .6); reveal($('l2'), t, .45, .8); reveal($('l3'), t, .8, .6);
   $('l2').style.transform += ` scale(${1.06 - .06 * eo(lin(t, .45, 3))})`;
   $('ru1').style.transform = `scaleX(${eio(lin(t, 1.1, 1.8))})`;
-  [...$('yr1').children].forEach((el, k) => { const at = C('n1b') + .1 + k * .14; fadeUp(el, t, at, .4, 16); el.style.color = t > at + .3 ? 'var(--gold)' : ''; });
-  fadeUp($('n1x'), t, C('n1b') + 1.2, .6, 12);
+  [...$('yr1').children].forEach((el, k) => { const at = C('n1b') + 0.055 + k * .14; fadeUp(el, t, at, .4, 16); el.style.color = t > at + .3 ? 'var(--gold)' : ''; });
+  fadeUp($('n1x'), t, C('n1b') + 0.66, .6, 12);
 
   // S2 — calendar flips back 2026 -> 2021
-  const years = [2026, 2025, 2024, 2023, 2022, 2021], st = IN.s2 + .5, per = .45;
+  const years = [2026, 2025, 2024, 2023, 2022, 2021], st = IN.s2 + 0.275, per = .3;
   const f = Math.max(0, (t - st) / per), i = Math.min(years.length - 1, Math.floor(f)), fr = i >= years.length - 1 ? 0 : f - Math.floor(f);
   $('y1').textContent = years[i]; $('y2').textContent = years[Math.min(years.length - 1, i + 1)];
   $('yc').style.transform = `rotateX(${-170 * eio(clamp(fr * 1.3))}deg)`; $('yc').style.opacity = fr > .55 ? 0 : 1;
   $('y1').style.color = years[i] === 2026 ? '#9a8f7a' : '';
   fadeUp($('yearCard'), t, IN.s2, .5, 40);
-  fadeUp($('s2t'), t, C('n2a') + .2, .6, 24); fadeUp($('s2n'), t, C('n2a') + 1.6, .6, 12);
+  fadeUp($('s2t'), t, C('n2a') + 0.11, .6, 24); fadeUp($('s2n'), t, C('n2a') + 0.88, .6, 12);
 
   // S3 — 5 years, year columns light up 2021 -> 2025, 2020 crossed out
-  reveal($('s3h'), t, C('n3a') - .15, .7); fadeUp($('s3h2'), t, C('n3a') + .7, .5, 20);
-  YRS.forEach((el, k) => { fadeUp(el, t, IN.s3 + .3 + k * .1, .5, 30); const y = +el.dataset.y; el.classList.toggle('on', y > 2020 && t > C('n3b') + .3 + (y - 2021) * .25); });
-  fadeUp($('s3n'), t, C('n3b') + 1.6, .6, 12);
+  reveal($('s3h'), t, C('n3a') - 0.083, .7); fadeUp($('s3h2'), t, C('n3a') + 0.385, .5, 20);
+  YRS.forEach((el, k) => { fadeUp(el, t, IN.s3 + 0.165 + k * .1, .5, 30); const y = +el.dataset.y; el.classList.toggle('on', y > 2020 && t > C('n3b') + 0.165 + (y - 2021) * .25); });
+  fadeUp($('s3n'), t, C('n3b') + 0.88, .6, 12);
 
   // S4 — 840만 then x17% with a counter
-  fadeUp($('s4t'), t, IN.s4 + .2, .5, 12);
-  fadeUp($('q1'), t, C('n4a') + .1, .55, 24); fadeUp($('q2'), t, C('n4b') + .1, .55, 24);
-  const p4 = eo(lin(t, C('n4b') + 1.2, C('n4b') + 2.6)), v = Math.round(1428000 * p4 / 1000) * 1000;
+  fadeUp($('s4t'), t, IN.s4 + 0.11, .5, 12);
+  fadeUp($('q1'), t, C('n4a') + 0.055, .55, 24); fadeUp($('q2'), t, C('n4b') + 0.055, .55, 24);
+  const p4 = eo(lin(t, C('n4b') + 0.66, C('n4b') + 1.43)), v = Math.round(1428000 * p4 / 1000) * 1000;
   $('c4').textContent = p4 >= 1 ? '142만 8천 원' : (Math.floor(v / 10000) + '만 ' + (Math.floor(v % 10000 / 1000) ? Math.floor(v % 10000 / 1000) + '천 ' : '') + '원');
-  const s4 = spring(lin(t, C('n4b') + 1.1, C('n4b') + 2.0)); $('c4').style.opacity = clamp(s4 * 3); $('c4').style.transform = `scale(${.9 + .1 * s4})`;
-  fadeUp($('s4b'), t, C('n4b') + 1.8, .5, 12); fadeUp($('s4n'), t, C('n4b') + 2.2, .6, 12);
+  const s4 = spring(lin(t, C('n4b') + 0.605, C('n4b') + 1.1)); $('c4').style.opacity = clamp(s4 * 3); $('c4').style.transform = `scale(${.9 + .1 * s4})`;
+  fadeUp($('s4b'), t, C('n4b') + 0.99, .5, 12); fadeUp($('s4n'), t, C('n4b') + 1.21, .6, 12);
 
   // S5 — the twist: bars to true scale (142만 8천 = full)
-  fadeUp($('s5h'), t, IN.s5 + .2, .6, 20);
+  fadeUp($('s5h'), t, IN.s5 + 0.11, .6, 20);
   const vals = [90, 127.5, 142.8];
   vals.forEach((val, k) => {
-    const at = k === 0 ? C('n5b') - .1 : C('n5a') + .4 + k * .35;
+    const at = k === 0 ? C('n5b') - 0.055 : C('n5a') + 0.22 + k * .35;
     fadeUp($('r' + (k + 1)), t, at, .5, 20);
     $('f' + (k + 1)).style.width = (val / 142.8 * 100) + '%'; $('f' + (k + 1)).style.transform = `scaleX(${eio(lin(t, at + .1, at + 1.0))})`;
   });
-  fadeUp($('s5n'), t, C('n5b') + 1.0, .6, 12);
+  fadeUp($('s5n'), t, C('n5b') + 0.55, .6, 12);
 
   // S6 — moved-out OK, documents, where to apply
-  fadeUp($('s6h'), t, C('n6a') - .1, .6, 20);
+  fadeUp($('s6h'), t, C('n6a') - 0.055, .6, 20);
   ['d1','d2','d3'].forEach((id, k) => fadeUp($(id), t, C('n6b') + k * .45, .5, 24));
-  const pw = spring(lin(t, C('n6b') + 2.2, C('n6b') + 3.0)); $('where').style.opacity = clamp(pw * 3); $('where').style.transform = `scale(${.9 + .1 * pw})`;
-  fadeUp($('s6n'), t, C('n6a') + 1.2, .6, 12);
+  const pw = spring(lin(t, C('n6b') + 1.21, C('n6b') + 1.65)); $('where').style.opacity = clamp(pw * 3); $('where').style.transform = `scale(${.9 + .1 * pw})`;
+  fadeUp($('s6n'), t, C('n6a') + 0.66, .6, 12);
 
   // S7 — close
   $('s7').style.transform = `scale(${1.08 - .08 * eo(lin(t, IN.s7, DURATION))})`;
-  reveal($('z1'), t, C('n7a') - .2, .7); reveal($('z2'), t, C('n7a') + .9, .8);
-  fadeUp($('share'), t, C('n7b') - .1, .6, 20);
-  fadeUp($('mark'), t, E('n7b') - .2, .8, 14); fadeUp($('s7n'), t, E('n7b') + .1, .8, 14);
+  reveal($('z1'), t, C('n7a') - 0.11, .7); reveal($('z2'), t, C('n7a') + 0.495, .8);
+  fadeUp($('share'), t, C('n7b') - 0.055, .6, 20);
+  fadeUp($('mark'), t, E('n7b') - 0.11, .8, 14); fadeUp($('s7n'), t, E('n7b') + 0.055, .8, 14);
 
   let line = null;
   for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
