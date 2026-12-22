@@ -1,8 +1,9 @@
 # #10 5년 전에 낸 월세도 세금 돌려받을 수 있다고?
 
-- Hook: the client's key visual (`assets/hero.png`) with a push-in and light sweep. Its "예상 환급액 1,428,000원" card is covered by a corrected card ("2021~2025년 귀속"); the "최대 17%" icon row sits under a dark floor gradient.
-  Reason: 142만 8천 원 only applies to 2024–2025 귀속 at the 17% rate. 5-year-old rent gets that year's rate and limit.
-- 3D: the container has no GPU or rigged character, so the 3D character brief was not attempted. Motion graphics only.
+- Style: rebuilt from the client's reference image (style reference only, the image itself is not used).
+  Code-drawn night room (city window, tower, warm lamp, shelves), red brush headlines, white heavy type (Black Han Sans, OFL) with black outline, gold glowing boxes, tilted glass cards, laurel icon tiles, red stamps and circles, 🚨😱 reactions, slam-in plus camera shake.
+- The reference's "예상 환급액 1,428,000원" is shown only as the 2024–2025 귀속 example, together with the year-by-year table.
+- 3D: the container has no GPU or rigged character, so the 3D character brief was not attempted.
 - 49.2s, 60fps (rendered at 120fps, frame-blended), 1080×1920.
 
 ## Fact check (as of 2026-12)

@@ -2,208 +2,181 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>REALTY VAULT · 5년 전 월세도 세금 돌려받을 수 있다고?</title>
+<title>REALTY VAULT · 5년 전에 낸 월세도 세금 돌려받을 수 있다고?</title>
 <!--
-  Hook = the client's key visual (assets/hero.png) with a slow push-in and light sweep; its two
-  factually loose areas (a "예상 환급액 1,428,000원" card implying 5-year-old rent gets the current rate,
-  and the "최대 17%" icon row) are covered by corrected overlays. The rest is typography + data graphics.
-  Everything is a pure function of time: seek(t).
+  Visual language taken from the client's reference key visual (not the image itself):
+  night-room ambience with city window + warm lamp, red brush highlights, white heavy type with black outline,
+  gold-framed glowing boxes, tilted glass cards, laurel icon tiles, red stamps/circles, 🚨😱 reactions.
+  Everything is drawn in code and is a pure function of time: seek(t).
 -->
+<link rel="stylesheet" href="fonts/bhs/index.css">
 <style>
-  @font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2) format('woff2');font-weight:400}
   @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
-  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
   @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
   @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
-  :root{--gold:#d8c08a;--gold2:#efe0b8;--gold3:#b89a5e;--white:#f4f3ef;--slate:#6f7f9c;--muted:#a3abba;--red:#c2575b;--red2:#e08a84}
+  :root{--gold:#ffd25e;--red:#e3121b;--red2:#ff3b30}
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{background:#000;overflow:hidden}
   body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
-  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:var(--white);
-    -webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1;flex:none;transform-origin:center}
-  .abs{position:absolute;left:0;right:0}
-  .gold{color:var(--gold)} .muted{color:var(--muted)}
-  .goldgrad{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lbl{font-size:28px;font-weight:600;letter-spacing:8px;color:var(--gold);text-align:center}
-  .note{font-size:28px;font-weight:500;color:#aab1be;line-height:1.5;text-align:center;left:90px;right:90px}
-  .mask{overflow:hidden;padding:0 10px}
-  .mask>span{display:inline-block}
-  #bgfx,#grain{position:absolute;inset:0}
-  #grain{mix-blend-mode:overlay;opacity:.5;pointer-events:none}
-  #vign{position:absolute;inset:0;background:radial-gradient(130% 85% at 50% 45%,transparent 55%,rgba(0,0,0,.6) 100%)}
-  #brand{top:200px;text-align:center;font-size:28px;font-weight:600;letter-spacing:12px;color:var(--gold)}
-  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
-  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
-  .scene{position:absolute;inset:0;opacity:0;transform-origin:50% 45%}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:'Black Han Sans',P,sans-serif;color:#fff;flex:none;transform-origin:center}
+  #cam{position:absolute;inset:0}
+  #bg{position:absolute;inset:0}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0}
+  .scene{position:absolute;inset:0;opacity:0}
+  .c{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+  .o{display:inline-block}
 
-  /* S1 hero */
-  #heroWrap{position:absolute;inset:0;overflow:hidden}
-  #heroIn{position:absolute;inset:0;transform-origin:35% 55%}
-  #hero{position:absolute;left:0;top:0;width:1080px;height:1919px}
-  #sweep{position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,240,210,.16) 50%,transparent 58%)}
-  #fix{position:absolute;left:492px;top:846px;width:575px;height:575px;border-radius:30px;padding:44px 40px;
-    background:linear-gradient(180deg,#0e1424,#080c18);border:2px solid rgba(216,192,138,.75);
-    box-shadow:0 0 0 10px rgba(8,12,24,.92),0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(216,192,138,.25)}
-  #fix .h{font-size:40px;font-weight:800;line-height:1.3}
-  #fix .h .ck{display:inline-flex;width:46px;height:46px;border-radius:50%;border:3px solid var(--gold);color:var(--gold);font-size:28px;align-items:center;justify-content:center;vertical-align:4px;margin-left:10px}
-  #fix .r{margin-top:30px;padding-top:26px;border-top:1px solid rgba(255,255,255,.16);font-size:28px;font-weight:600;color:var(--muted)}
-  #fix .v{font-size:50px;white-space:nowrap;font-weight:800;margin-top:8px;letter-spacing:-1px}
-  #fix .s{font-size:26px;color:var(--muted);margin-top:16px;font-weight:500}
-  #floor{position:absolute;left:0;right:0;top:1400px;bottom:0;background:linear-gradient(180deg,rgba(5,8,15,0) 0%,rgba(5,8,15,.92) 22%,#05080f 40%)}
+  .w{color:#fff;text-shadow:-6px -6px 0 #000,6px -6px 0 #000,-6px 6px 0 #000,6px 6px 0 #000,0 8px 0 #000,0 -8px 0 #000,8px 0 0 #000,-8px 0 0 #000,0 18px 30px rgba(0,0,0,.8);letter-spacing:-2px}
+  .y{color:var(--gold);text-shadow:-5px -5px 0 #000,5px -5px 0 #000,-5px 5px 0 #000,5px 5px 0 #000,0 0 30px rgba(255,190,60,.6);letter-spacing:-1px}
+  .gtxt{background:linear-gradient(180deg,#fff8d6 0%,#ffe27a 38%,#ffc02e 62%,#e08e12 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #3a2400) drop-shadow(0 0 22px rgba(255,200,80,.45))}
 
-  /* S2 rewind */
-  #yearCard{position:absolute;left:290px;width:500px;top:520px;height:440px;perspective:1600px}
-  #yc,#yc2{position:absolute;inset:0;border-radius:30px;background:linear-gradient(180deg,#f1ece0,#ddd5c2);color:#1d2230;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 40px 90px rgba(0,0,0,.55);transform-origin:50% 0;backface-visibility:hidden}
-  #yc .k,#yc2 .k{font-size:30px;font-weight:700;letter-spacing:8px;color:#6b6f7a}
-  #yc .y,#yc2 .y{font-size:170px;font-weight:800;letter-spacing:-4px;line-height:1.1}
-  .ring{position:absolute;top:-18px;width:22px;height:46px;border-radius:11px;background:#9aa0ad}
-  #s2 .t1{top:1030px;text-align:center;font-size:58px;font-weight:700;line-height:1.35}
-  #s2 .note{top:1210px}
+  .brush{position:relative;display:inline-block;padding:14px 60px 24px;transform:rotate(-3deg)}
+  .brush svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .brush b{position:relative;font-weight:400;color:#fff;text-shadow:0 5px 0 rgba(90,0,0,.7)}
 
-  /* S3 deadline timeline */
-  #s3 .h{top:330px;text-align:center;font-size:110px;font-weight:800;letter-spacing:-2px}
-  #s3 .h2{top:470px;text-align:center;font-size:52px;font-weight:700}
-  #years{position:absolute;left:90px;right:90px;top:640px;height:420px;display:flex;gap:14px;align-items:flex-end}
-  .yr{flex:1;text-align:center;border-radius:18px 18px 6px 6px;padding:22px 0;border:2px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);position:relative}
-  .yr .y{font-size:40px;font-weight:800}
-  .yr .d{font-size:21px;font-weight:600;color:var(--muted);margin-top:8px;line-height:1.35}
-  .yr.on{border-color:var(--gold);background:linear-gradient(180deg,rgba(216,192,138,.28),rgba(216,192,138,.08))}
-  .yr.on .d{color:var(--gold2)}
-  .yr.off{opacity:.45}
-  .yr.off::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:3px;background:var(--red);transform:rotate(-12deg)}
-  #s3 .note{top:1140px}
+  .gbox{position:relative;display:inline-block;padding:18px 46px 26px;border-radius:26px;transform:rotate(-2deg);
+    background:linear-gradient(180deg,#1a140a,#050403);border:6px solid var(--gold);
+    box-shadow:0 0 0 3px #5a3d00,0 0 50px rgba(255,200,70,.75),0 0 120px rgba(255,170,40,.35),inset 0 0 30px rgba(255,200,80,.25)}
 
-  /* S4 calculation */
-  #s4 .tag{top:330px;text-align:center}
-  .eq{left:70px;right:70px;text-align:center;font-size:60px;font-weight:700;white-space:nowrap}
-  .eq .op{color:var(--muted);font-weight:500;margin:0 12px}
-  #q1{top:430px} #q2{top:540px}
-  #s4 .big{top:690px;text-align:center;font-size:190px;font-weight:800;letter-spacing:-6px;white-space:nowrap;line-height:1.1}
-  #s4 .bk{top:910px;text-align:center;font-size:40px;font-weight:600;color:var(--muted)}
-  #s4 .note{top:1170px}
+  .swoosh{position:absolute;left:50%;width:520px;height:60px;margin-left:-260px}
 
-  /* S5 by year */
-  #s5 .h{top:330px;text-align:center;font-size:58px;font-weight:800;line-height:1.3}
-  #rows{position:absolute;left:90px;right:90px;top:520px}
-  .row{margin-bottom:46px}
-  .row .k{display:flex;justify-content:space-between;align-items:baseline}
-  .row .k .y{font-size:40px;font-weight:800}
-  .row .k .c{font-size:28px;font-weight:600;color:var(--muted);margin-left:16px}
-  .row .k .v{font-size:52px;font-weight:800}
-  .row .tr{height:30px;margin-top:14px;background:rgba(255,255,255,.08);border-radius:15px;overflow:hidden}
-  .row .f{height:100%;border-radius:15px;transform-origin:left}
-  #s5 .note{top:1150px}
+  .card{position:absolute;border-radius:34px;color:#141414;
+    background:linear-gradient(160deg,#ffffff 0%,#f3f0ea 55%,#e2dccf 100%);
+    box-shadow:0 0 0 4px rgba(255,214,110,.9),0 0 60px rgba(255,200,80,.85),0 0 140px rgba(255,170,40,.45),0 40px 80px rgba(0,0,0,.6)}
+  .card .t{font-family:P;font-weight:800}
+  .bar{border-radius:18px;background:linear-gradient(180deg,#ffe58a,#ffc531 60%,#f0a810);box-shadow:inset 0 -6px 0 rgba(150,90,0,.35),0 0 30px rgba(255,200,60,.6)}
 
-  /* S6 how */
-  #s6 .h{top:330px;text-align:center;font-size:60px;font-weight:800;line-height:1.3}
-  #docs{position:absolute;left:90px;right:90px;top:520px}
-  .doc{display:flex;align-items:center;gap:28px;padding:26px 30px;margin-bottom:18px;border-radius:24px;background:rgba(255,255,255,.05);border:1px solid rgba(216,192,138,.35)}
-  .doc .n{font-size:30px;font-weight:700;color:var(--gold);width:48px}
-  .doc .t{font-size:46px;font-weight:700}
-  .doc .t small{display:block;font-size:27px;font-weight:500;color:var(--muted);margin-top:4px}
-  #where{position:absolute;left:90px;right:90px;top:1000px;text-align:center}
-  #where span{display:inline-block;padding:20px 40px;border-radius:60px;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#141820;font-size:42px;font-weight:800}
-  #s6 .note{top:1130px}
+  .stamp{position:absolute;border:9px solid #fff;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
+    line-height:1.05;background:radial-gradient(#ff2a22,#c00a10);box-shadow:0 0 0 6px #c00a10,0 14px 40px rgba(0,0,0,.6);text-shadow:0 3px 0 rgba(80,0,0,.6)}
+  .ring{position:absolute;overflow:visible}
+  .emo{position:absolute;font-family:'Noto Color Emoji';line-height:1}
+  .note{position:absolute;left:60px;right:60px;text-align:center;font-family:P;font-weight:500;font-size:27px;color:#d7d2c4;line-height:1.45;text-shadow:0 2px 6px #000}
 
-  /* S7 close */
-  #s7 .a{top:560px;text-align:center;font-size:90px;font-weight:800;line-height:1.2}
-  #s7 .b{top:690px;text-align:center;font-size:96px;font-weight:800;letter-spacing:-2px}
-  #share{top:900px;text-align:center}
-  #share span{display:inline-block;padding:22px 46px;border-radius:60px;border:2px solid var(--gold);font-size:42px;font-weight:700;color:var(--gold2)}
-  #mark{top:1050px;text-align:center;font-size:32px;font-weight:600;letter-spacing:14px;color:var(--gold)}
-  #mark i{display:block;width:70px;height:1px;background:var(--gold);margin:0 auto 24px}
-  #s7 .note{top:1150px;font-size:26px}
+  .tile{position:absolute;width:300px;height:340px;text-align:center}
+  .tile svg.lau{position:absolute;left:45px;top:-30px;width:210px;height:168px}
+  .tile .ic{position:absolute;left:105px;top:0;width:90px;height:90px}
+  .tile .k{position:absolute;left:0;right:0;top:160px;font-family:P;font-weight:800;font-size:36px;color:#fff;text-shadow:0 3px 6px #000}
+  .tile .v{position:absolute;left:0;right:0;top:210px;font-size:54px}
 
-  #sub{left:80px;right:150px;top:1425px;text-align:center;font-size:46px;font-weight:600;line-height:1.38;
-    text-shadow:0 2px 12px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.9)}
-  #sub b{color:var(--gold);font-weight:700}
+  .yrt{position:absolute;width:146px;height:210px;border-radius:20px;text-align:center;
+    background:linear-gradient(180deg,#1b1610,#080604);border:4px solid #6a5420}
+  .yrt .ic{width:70px;height:70px;margin:18px auto 0;display:block}
+  .yrt .n{font-size:42px;margin-top:6px}
+  .yrt .d{font-family:P;font-weight:700;font-size:21px;color:#cfc6ae;margin-top:4px}
+  .yrt.on{border-color:var(--gold);box-shadow:0 0 0 2px #5a3d00,0 0 40px rgba(255,200,70,.8)}
+  .xmark{position:absolute;left:-14px;top:-14px;width:174px;height:238px;overflow:visible}
+
+  .row{position:absolute;left:70px;right:70px;height:180px;border-radius:28px;display:flex;align-items:center;padding:0 40px;
+    background:linear-gradient(180deg,#1a140a,#060403);border:5px solid #7a6122}
+  .row .yr{font-size:62px;width:310px}
+  .row .r{font-family:P;font-weight:700;font-size:30px;color:#d9cfb4;line-height:1.35;flex:1}
+  .row .v{font-size:88px}
+  .row.hot{border-color:var(--gold);box-shadow:0 0 0 3px #5a3d00,0 0 50px rgba(255,200,70,.7)}
+
+  #sub{position:absolute;left:50px;right:50px;top:1480px;text-align:center;font-size:62px;line-height:1.28;color:#fff;letter-spacing:-1px;
+    text-shadow:-5px -5px 0 #000,5px -5px 0 #000,-5px 5px 0 #000,5px 5px 0 #000,0 6px 0 #000,0 -6px 0 #000,6px 0 0 #000,-6px 0 0 #000,0 10px 24px rgba(0,0,0,.9)}
+  #sub b{font-weight:400;color:var(--gold)}
+  #brand{position:absolute;left:0;right:0;top:150px;text-align:center;font-family:P;font-weight:700;font-size:30px;letter-spacing:14px;color:#f2e6c8;text-shadow:0 2px 8px #000}
+  #brand i{display:inline-block;width:110px;height:3px;background:linear-gradient(90deg,transparent,#e9d7a6);vertical-align:middle;margin:0 24px}
+  #brand i:last-child{background:linear-gradient(90deg,#e9d7a6,transparent)}
+  #preload{position:absolute;left:0;top:0;opacity:0;font-size:20px;white-space:normal;width:1080px}
 </style>
 </head>
 <body>
 <div id="stage">
-  <canvas id="bgfx" width="1080" height="1920"></canvas>
-  <div id="vign"></div>
-  <div class="abs" id="brand"><i></i>REALTY VAULT<i></i></div>
+<div id="cam">
+  <canvas id="bg" width="1080" height="1920"></canvas>
+  <div id="brand"><i></i>REALTY VAULT<i></i></div>
 
-  <!-- S1 hero (client key visual, corrected) -->
+  <!-- S1 HOOK -->
   <div class="scene" id="s1">
-    <div id="heroWrap">
-      <div id="heroIn"><img id="hero" src="assets/hero.png">
-      <div id="sweep"></div>
-      <div id="fix">
-        <div class="h">월세 세액공제<br>경정청구<span class="ck">✓</span></div>
-        <div class="r">지금 신청 가능</div>
-        <div class="v goldgrad">2021~2025년 귀속</div>
-        <div class="s">법정신고기한 후 5년 이내</div>
-      </div></div>
-      <div id="floor"></div>
-    </div>
+    <div class="c" style="top:255px;font-size:118px"><span class="o" id="h1"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>5년 전에 낸</b></span></span></div>
+    <svg class="ring" id="r1" style="left:205px;top:235px;width:290px;height:200px" viewBox="0 0 290 200"><path fill="none" stroke="#ffe24a" stroke-width="11" stroke-linecap="round"/></svg>
+    <div class="c w" style="top:455px;font-size:250px"><span class="o" id="h2">월세도</span></div>
+    <div class="c" style="top:770px;font-size:124px"><span class="o" id="h3"><span class="gbox"><span class="gtxt">세금 돌려받을 수</span></span></span></div>
+    <div class="c w" style="top:985px;font-size:230px"><span class="o" id="h4">있다고?</span></div>
+    <svg class="swoosh" id="sw1" style="top:1255px" viewBox="0 0 520 60"><path d="M10 40 Q 260 -10 510 28" fill="none" stroke="#ff2a22" stroke-width="16" stroke-linecap="round"/></svg>
+    <div class="emo" id="e1" style="left:30px;top:270px;font-size:100px">🚨</div>
+    <div class="emo" id="e2" style="right:30px;top:270px;font-size:100px">🚨</div>
+    <div class="emo" id="e3" style="right:40px;top:1060px;font-size:140px">😱</div>
+    <div class="note" id="n1" style="top:1335px">※ 요건을 충족했는데 공제를 빠뜨린 경우</div>
   </div>
 
-  <!-- S2 rewind -->
+  <!-- S2 card -->
   <div class="scene" id="s2">
-    <div id="yearCard">
-      <div id="yc2"><div class="k">귀속연도</div><div class="y" id="y2">2025</div></div>
-      <div id="yc"><div class="k">귀속연도</div><div class="y" id="y1">2026</div></div>
-      <div class="ring" style="left:120px"></div><div class="ring" style="right:120px"></div>
+    <div class="c" style="top:290px;font-size:96px"><span class="o" id="a1"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>연말정산 때 빠뜨렸다면?</b></span></span></div>
+    <div class="card" id="cd2" style="left:140px;top:540px;width:800px;height:620px;padding:60px 60px">
+      <div class="t" style="font-size:66px;line-height:1.25">월세 세액공제<br>경정청구 <span style="display:inline-flex;width:76px;height:76px;border-radius:50%;border:7px solid #1a1a1a;align-items:center;justify-content:center;vertical-align:-6px"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#1a1a1a" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+      <div style="height:3px;background:#cfc7b6;margin:40px 0 32px"></div>
+      <div class="t" style="font-size:38px;color:#555">놓친 공제, 나중에라도</div>
+      <div class="bar" style="margin-top:18px;padding:14px 30px;font-size:92px;color:#151515;font-family:'Black Han Sans';text-align:center">다시 신청 가능</div>
     </div>
-    <div class="abs t1" id="s2t">이미 지나간 연말정산도<br><span class="gold">다시 신청</span>할 수 있습니다</div>
-    <div class="abs note" id="s2n">연도 흐름은 연출입니다 · 신청 가능 귀속연도는 다음 장면 참고</div>
+    <div class="stamp" id="st2" style="left:760px;top:450px;width:270px;height:270px;font-size:52px"><div>경정청구<br><span style="font-size:36px">5년 이내</span></div></div>
+    <div class="note" id="n2" style="top:1240px">이미 신고한 세금을 바로잡아 돌려달라고 청구하는 제도</div>
   </div>
 
   <!-- S3 deadline -->
   <div class="scene" id="s3">
-    <div class="abs h mask"><span id="s3h" class="goldgrad">경정청구</span></div>
-    <div class="abs h2" id="s3h2">원칙적으로 <span class="gold">5년 이내</span></div>
-    <div id="years"></div>
-    <div class="abs note" id="s3n">법정신고기한(다음 해 5월 31일) 경과 후 5년 기준 · 2026년 12월 현재<br>2026년 귀속분은 내년 연말정산에서 신청</div>
+    <div class="c" style="top:280px;font-size:110px"><span class="o" id="b1"><span class="gbox"><span class="gtxt">기한은 딱 5년</span></span></span></div>
+    <div class="c w" style="top:470px;font-size:58px"><span class="o" id="b2">법정신고기한(다음 해 5/31)부터</span></div>
+    <div id="yrs"></div>
+    <div class="c" style="top:940px;font-size:84px"><span class="o" id="b3"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>지금 2021~2025년분 OK</b></span></span></div>
+    <div class="emo" id="e4" style="right:40px;top:1090px;font-size:120px">🔥</div>
+    <div class="note" id="n3" style="top:1250px">2026년 12월 기준 · 2021년분은 2027년 5월 31일까지<br>2026년분은 내년 연말정산에서 신청</div>
   </div>
 
-  <!-- S4 example -->
+  <!-- S4 calc card -->
   <div class="scene" id="s4">
-    <div class="abs tag lbl" id="s4t">계산 예시 · 2024~2025년 귀속 기준</div>
-    <div class="abs eq" id="q1">월세 70만 원<span class="op">×</span>12개월<span class="op">=</span><span class="gold">840만 원</span></div>
-    <div class="abs eq" id="q2">840만 원<span class="op">×</span>17%<span class="op">=</span></div>
-    <div class="abs big goldgrad" id="c4">142만 8천 원</div>
-    <div class="abs bk" id="s4b">세액공제 가능액 (계산상)</div>
-    <div class="abs note" id="s4n">총급여 5,500만 원 이하 · 소득·주택·공제 요건 충족 가정<br>실제 환급액은 결정세액 등에 따라 달라질 수 있음</div>
+    <div class="c" style="top:270px;font-size:104px"><span class="o" id="c1"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>월세 70만 원이면?</b></span></span></div>
+    <div class="card" id="cd4" style="left:100px;top:470px;width:880px;height:760px;padding:54px 56px">
+      <div class="t" id="q1" style="font-size:54px">70만 원 × 12개월</div>
+      <div class="t" id="q2" style="font-size:64px;margin-top:10px">= <span style="color:#c27a00">840만 원</span></div>
+      <div class="t" id="q3" style="font-size:54px;margin-top:26px">840만 원 × <span style="color:#d01818">17%</span></div>
+      <div style="height:3px;background:#cfc7b6;margin:30px 0 22px"></div>
+      <div class="t" id="q4" style="font-size:36px;color:#555">세액공제 가능액 (계산상)</div>
+      <div class="bar" id="q5" style="margin-top:14px;padding:14px 26px;font-size:116px;color:#151515;font-family:'Black Han Sans';white-space:nowrap;text-align:center"><span id="cnt">1,428,000</span>원</div>
+      <svg id="sw4" style="display:block;margin:8px auto 0;width:600px;height:40px;overflow:visible" viewBox="0 0 600 40"><path d="M10 28 Q 300 -4 590 20" fill="none" stroke="#e3121b" stroke-width="12" stroke-linecap="round"/></svg>
+    </div>
+    <div class="emo" id="e5" style="left:30px;top:1140px;font-size:120px">💰</div>
+    <div class="note" id="n4" style="top:1268px">2024~2025년분 · 총급여 5,500만 원 이하 · 요건 충족 가정<br>세액공제액은 결정세액 한도 내 → 실제 환급액은 다를 수 있음</div>
   </div>
 
-  <!-- S5 by year -->
+  <!-- S5 twist -->
   <div class="scene" id="s5">
-    <div class="abs h" id="s5h">같은 월세 840만 원이라도<br><span class="gold">연도마다 다릅니다</span></div>
-    <div id="rows">
-      <div class="row" id="r1"><div class="k"><span><span class="y">2021~2022</span><span class="c">12% · 한도 750만</span></span><span class="v">90만</span></div><div class="tr"><div class="f" id="f1" style="background:var(--slate)"></div></div></div>
-      <div class="row" id="r2"><div class="k"><span><span class="y">2023</span><span class="c">17% · 한도 750만</span></span><span class="v">127만 5천</span></div><div class="tr"><div class="f" id="f2" style="background:linear-gradient(90deg,#8a7a58,var(--gold))"></div></div></div>
-      <div class="row" id="r3"><div class="k"><span><span class="y">2024~2025</span><span class="c">17% · 한도 1,000만</span></span><span class="v gold">142만 8천</span></div><div class="tr"><div class="f" id="f3" style="background:linear-gradient(90deg,var(--gold3),var(--gold2))"></div></div></div>
-    </div>
-    <div class="abs note" id="s5n">총급여 5,500만 원 이하 기준 · 그 외 구간은 10%(~2022) / 15%(2023~)<br>귀속연도마다 당시 공제율·한도·소득 요건을 적용</div>
+    <div class="c" style="top:270px;font-size:104px"><span class="o" id="d1"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>잠깐! 5년 전은 달라</b></span></span></div>
+    <div class="emo" id="e6" style="left:20px;top:410px;font-size:96px">🚨</div>
+    <div class="c w" style="top:440px;font-size:60px"><span class="o" id="d2">같은 840만 원 내도 연도마다</span></div>
+    <div class="row hot" id="w1" style="top:560px"><div class="yr y">2024~25</div><div class="r">17%<br>한도 1,000만</div><div class="v gtxt">142.8만</div></div>
+    <div class="row" id="w2" style="top:770px"><div class="yr y">2023</div><div class="r">17%<br>한도 750만</div><div class="v gtxt">127.5만</div></div>
+    <div class="row" id="w3" style="top:980px"><div class="yr y">2021~22</div><div class="r">12%<br>한도 750만</div><div class="v w">90만</div></div>
+    <svg class="ring" id="r5" style="left:700px;top:955px;width:320px;height:230px" viewBox="0 0 320 230"><path fill="none" stroke="#ff2a22" stroke-width="11" stroke-linecap="round"/></svg>
+    <div class="note" id="n5" style="top:1220px">총급여 5,500만 원 이하 기준 (초과 구간은 15% / 2022년까지 10%)<br>귀속연도마다 그해 공제율·한도·소득 요건 적용</div>
   </div>
 
   <!-- S6 how -->
   <div class="scene" id="s6">
-    <div class="abs h" id="s6h">이사했어도 <span class="gold">그때 요건</span>을<br>충족했다면 신청 가능</div>
-    <div id="docs">
-      <div class="doc" id="d1"><div class="n">01</div><div class="t">임대차계약서 사본</div></div>
-      <div class="doc" id="d2"><div class="n">02</div><div class="t">주민등록등본<small>당시 주소 확인 (초본 등)</small></div></div>
-      <div class="doc" id="d3"><div class="n">03</div><div class="t">월세 이체 내역<small>계좌이체 확인서 등 납부 증빙</small></div></div>
-    </div>
-    <div id="where"><span>국세청 홈택스 · 근로소득자 경정청구</span></div>
-    <div class="abs note" id="s6n">당시 기준: 무주택 세대주(요건 충족 시 세대원) · 총급여 7천만(~2023) / 8천만(2024~) 이하<br>국민주택규모 또는 기준시가 요건 · 계약서 주소로 전입신고</div>
+    <div class="c" style="top:270px;font-size:110px"><span class="o" id="f1"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>이사했어도 OK</b></span></span></div>
+    <div class="c w" style="top:450px;font-size:64px"><span class="o" id="f2">그때 요건만 충족했다면</span></div>
+    <div class="tile" id="t1" style="left:40px;top:580px"></div>
+    <div class="tile" id="t2" style="left:390px;top:580px"></div>
+    <div class="tile" id="t3" style="left:740px;top:580px"></div>
+    <div class="c" style="top:950px;font-size:100px"><span class="o" id="f3"><span class="gbox"><span class="gtxt">홈택스에서 신청</span></span></span></div>
+    <div class="note" id="n6" style="top:1190px">당시 무주택 세대주(요건 충족 시 세대원) · 총급여 7천만(~2023)/8천만(2024~) 이하<br>국민주택규모 또는 기준시가 요건 · 계약서 주소로 전입신고</div>
   </div>
 
   <!-- S7 close -->
   <div class="scene" id="s7">
-    <div class="abs a mask"><span id="z1">몰라서 놓쳤던 내 돈.</span></div>
-    <div class="abs b mask"><span id="z2" class="goldgrad">지금이라도 확인하세요.</span></div>
-    <div class="abs" id="share"><span>월세 살았던 친구에게 공유하세요</span></div>
-    <div class="abs" id="mark"><i></i>REALTY VAULT</div>
-    <div class="abs note" id="s7n">※ 가상 계산 사례이며 모든 사람이 같은 금액을 환급받는 것은 아닙니다.<br>세액공제액은 결정세액 한도 내에서 적용 · 출처: 국세청, 소득세법, 국세기본법 §45의2</div>
+    <div class="c w" style="top:400px;font-size:150px"><span class="o" id="g1">몰라서 놓친</span></div>
+    <div class="c w" style="top:580px;font-size:150px"><span class="o" id="g2">내 돈</span></div>
+    <div class="c" style="top:810px;font-size:112px"><span class="o" id="g3"><span class="gbox"><span class="gtxt">지금 확인하세요!</span></span></span></div>
+    <div class="c" style="top:1040px;font-size:58px"><span class="o" id="g4"><span class="brush"><svg class="bsh" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><b>월세 살았던 친구 소환</b></span></span></div>
+    <div class="note" id="n7" style="top:1225px;font-size:25px">※ 가상 계산 사례이며 모든 사람이 같은 금액을 환급받는 것은 아닙니다.<br>세액공제액은 결정세액 한도 내 적용 · 출처: 국세청, 소득세법, 국세기본법 §45의2</div>
   </div>
 
-  <div class="abs" id="sub"></div>
-  <canvas id="grain" width="540" height="960" style="width:1080px;height:1920px"></canvas>
+  <div id="sub"></div>
+</div>
+<div id="flash"></div>
+<div id="preload"></div>
 </div>
 
 <script src="timeline.js"></script>
@@ -216,133 +189,190 @@ const clamp = x => Math.min(1, Math.max(0, x));
 const lin = (t, a, b) => clamp((t - a) / (b - a));
 const eo = x => 1 - Math.pow(1 - x, 3);
 const eio = x => x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2;
-const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
-const spring = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6.5 * x) * Math.cos(9 * x);
-const mix = (a, b, p) => a + (b - a) * p;
+const spring = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.exp(-6 * x) * Math.cos(10 * x);
+let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
 
+// keep every subtitle glyph laid out so its Black Han Sans subset is loaded before rendering
+$('preload').textContent = TL.lines.map(l => l.sub.replace(/[*\/]/g, '')).join(' ') + ' 0123456789,~%';
+
+function brushPath() {
+  let top = 'M2 14', bot = '';
+  for (let x = 4; x <= 98; x += 4) top += ` L${x} ${8 + rnd() * 8}`;
+  top += ` L100 ${20 + rnd() * 10} L${97 + rnd() * 3} 50 L100 ${78 + rnd() * 10}`;
+  for (let x = 96; x >= 2; x -= 4) bot += ` L${x} ${88 + rnd() * 9}`;
+  return top + bot + ` L0 ${70 + rnd() * 10} L${rnd() * 3} 40 Z`;
+}
+document.querySelectorAll('.bsh').forEach(s => {
+  s.innerHTML = `<path d="${brushPath()}" fill="#b80c12"/><path d="${brushPath()}" fill="#e3121b" opacity=".9"/>` +
+    [0,1,2].map(() => `<path d="M${rnd()*30} ${20 + rnd()*60} L${70 + rnd()*30} ${20 + rnd()*60}" stroke="#ff6a5a" stroke-width=".8" opacity=".45"/>`).join('');
+});
+function ringPath(w, h) {
+  let d = ''; const cx = w / 2, cy = h / 2, rx = w / 2 - 10, ry = h / 2 - 10;
+  for (let i = 0; i <= 64; i++) { const a = -2.2 + i / 64 * 7.0, k = 1 + .05 * Math.sin(i * .7) + i * .0012;
+    d += (i ? ' L' : 'M') + (cx + Math.cos(a) * rx * k).toFixed(1) + ' ' + (cy + Math.sin(a) * ry * k).toFixed(1); }
+  return d;
+}
+[['r1', 290, 200], ['r5', 320, 230]].forEach(([id, w, h]) => $(id).querySelector('path').setAttribute('d', ringPath(w, h)));
+
+const ICON = {
+  cal: '<rect x="12" y="20" width="76" height="66" rx="10" fill="none" stroke="#ffd25e" stroke-width="7"/><path d="M12 40h76M32 10v18M68 10v18" stroke="#ffd25e" stroke-width="7" stroke-linecap="round"/><g fill="#ffd25e"><rect x="26" y="52" width="10" height="10" rx="2"/><rect x="45" y="52" width="10" height="10" rx="2"/><rect x="64" y="52" width="10" height="10" rx="2"/><rect x="26" y="68" width="10" height="10" rx="2"/><rect x="45" y="68" width="10" height="10" rx="2"/></g>',
+  doc: '<path d="M22 8h40l18 18v66H22z" fill="none" stroke="#ffd25e" stroke-width="7" stroke-linejoin="round"/><path d="M60 8v20h20M34 46h34M34 60h34M34 74h22" stroke="#ffd25e" stroke-width="6" stroke-linecap="round" fill="none"/>',
+  home: '<path d="M10 48L50 14l40 34" fill="none" stroke="#ffd25e" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 42v44h56V42" fill="none" stroke="#ffd25e" stroke-width="7" stroke-linejoin="round"/><rect x="42" y="58" width="16" height="28" fill="#ffd25e"/>',
+  coin: '<g fill="none" stroke="#ffd25e" stroke-width="6"><ellipse cx="50" cy="26" rx="30" ry="10"/><path d="M20 26v14c0 6 13 10 30 10s30-4 30-10V26"/><path d="M20 40v14c0 6 13 10 30 10s30-4 30-10V40"/><path d="M20 54v14c0 6 13 10 30 10s30-4 30-10V54"/></g>',
+};
+function laurel() {
+  let s = '';
+  for (const side of [-1, 1]) for (let i = 0; i < 7; i++) {
+    const a = (22 + i * 16) * Math.PI / 180, cx = 150 + side * Math.sin(a) * 128, cy = 105 + Math.cos(a) * 112;
+    const rot = side * (180 - (22 + i * 16)) + (side < 0 ? 180 : 0) - side * 60;
+    s += `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="9" ry="20" transform="rotate(${rot.toFixed(0)} ${cx.toFixed(1)} ${cy.toFixed(1)})" fill="url(#lg)"/>`;
+  }
+  return `<svg class="lau" viewBox="0 0 300 240"><defs><linearGradient id="lg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff0b0"/><stop offset="1" stop-color="#c98a10"/></linearGradient></defs>${s}</svg>`;
+}
+[['t1', 'doc', '임대차계약서', '사본'], ['t2', 'home', '주민등록', '등·초본'], ['t3', 'coin', '월세', '이체 내역']].forEach(([id, ic, k, v]) => {
+  $(id).innerHTML = laurel() + `<svg class="ic" viewBox="0 0 100 100">${ICON[ic]}</svg><div class="k">${k}</div><div class="v gtxt">${v}</div>`;
+});
+(() => { let h = '';
+  for (let y = 2020; y <= 2025; y++) { const k = y - 2020, off = y === 2020;
+    h += `<div class="yrt" data-y="${y}" style="left:${52 + k * 160}px;top:600px"><svg class="ic" viewBox="0 0 100 100">${ICON.cal}</svg><div class="n ${off ? 'w' : 'y'}">${y}</div><div class="d">${off ? '기한 지남' : '~' + (y + 6) + '.5.31'}</div>` +
+      (off ? '<svg class="xmark" viewBox="0 0 178 238"><path d="M14 14L164 224M164 14L14 224" stroke="#ff2a22" stroke-width="12" stroke-linecap="round" fill="none"/></svg>' : '') + '</div>'; }
+  $('yrs').innerHTML = h; })();
+const YRS = [...document.querySelectorAll('.yrt')];
+
+// stroke-draw helpers: measure real path lengths once
+const DRAWN = new Map();
+function prepDraw(svg) { const ps = [...svg.querySelectorAll('path')]; const L = ps.map(p => p.getTotalLength()); ps.forEach((p, i) => p.style.strokeDasharray = L[i]); DRAWN.set(svg, [ps, L]); }
+['sw1', 'r1', 'sw4', 'r5'].forEach(id => prepDraw($(id))); prepDraw(document.querySelector('.xmark'));
+function draw(svg, t, at, dur = .45) { const [ps, L] = DRAWN.get(svg); const p = eio(lin(t, at, at + dur));
+  ps.forEach((q, i) => { const seg = ps.length > 1 ? clamp(p * ps.length - i) : p; q.style.strokeDashoffset = L[i] * (1 - seg); }); }
+
+// ---- background: night room ----
+const cv = $('bg'), g = cv.getContext('2d');
+const CITY = Array.from({length: 90}, () => ({x: 20 + rnd() * 330, y: 820 + rnd() * 520, r: 3 + rnd() * 14, h: rnd() < .7 ? 40 : 205, ph: rnd() * 6.28}));
+const BLD = Array.from({length: 14}, (_, i) => ({x: i * 28 - 10, w: 24 + rnd() * 30, h: 120 + rnd() * 320}));
+const DUST = Array.from({length: 110}, () => ({x: rnd() * 1080, y: rnd() * 1920, z: .3 + rnd() * .7, ph: rnd() * 6.28}));
+function drawBg(t, camx) {
+  let gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#0a0d18'); gr.addColorStop(.55, '#0b0f1c'); gr.addColorStop(1, '#030407');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  const wx = -20 + camx * .6;
+  g.save(); g.beginPath(); g.rect(wx, 260, 380, 1250); g.clip();
+  gr = g.createLinearGradient(0, 260, 0, 1510); gr.addColorStop(0, '#0c1a3a'); gr.addColorStop(.6, '#132b5c'); gr.addColorStop(1, '#1d1530');
+  g.fillStyle = gr; g.fillRect(wx, 260, 380, 1250);
+  g.fillStyle = '#060a16'; for (const b of BLD) g.fillRect(wx + b.x, 1510 - b.h, b.w, b.h);
+  const tx = wx + 110; g.fillStyle = '#0a1226'; g.fillRect(tx - 6, 900, 12, 610); g.fillRect(tx - 18, 960, 36, 26);
+  g.fillStyle = '#ffffff'; g.fillRect(tx - 3, 860, 6, 60);
+  gr = g.createRadialGradient(tx, 975, 0, tx, 975, 70); gr.addColorStop(0, 'rgba(255,90,200,.7)'); gr.addColorStop(1, 'rgba(255,90,200,0)'); g.fillStyle = gr; g.fillRect(tx - 70, 905, 140, 140);
+  for (const c of CITY) { const a = .35 + .3 * Math.sin(t * 1.3 + c.ph);
+    gr = g.createRadialGradient(wx + c.x, c.y + 120, 0, wx + c.x, c.y + 120, c.r * 2.2); gr.addColorStop(0, `hsla(${c.h},90%,70%,${a})`); gr.addColorStop(1, `hsla(${c.h},90%,60%,0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(wx + c.x, c.y + 120, c.r * 2.2, 0, 6.283); g.fill(); }
+  g.restore();
+  g.fillStyle = '#05070d'; g.fillRect(wx + 370, 240, 40, 1300); g.fillRect(wx - 10, 240, 400, 26); g.fillRect(wx + 175, 260, 14, 1250);
+  const sx = 790 + camx * .35;
+  for (let i = 0; i < 4; i++) { const y = 430 + i * 300;
+    for (let b = 0; b < 7; b++) { g.fillStyle = ['#2a1d14', '#1d1a22', '#3a2a18', '#151821'][b % 4]; g.fillRect(sx + 30 + b * 34, y - 120 + (b % 3) * 14, 26, 120 - (b % 3) * 14); }
+    g.fillStyle = '#120d08'; g.fillRect(sx, y, 320, 16);
+    gr = g.createLinearGradient(0, y + 16, 0, y + 120); gr.addColorStop(0, 'rgba(255,190,110,.35)'); gr.addColorStop(1, 'rgba(255,190,110,0)'); g.fillStyle = gr; g.fillRect(sx, y + 16, 320, 104);
+    g.fillStyle = 'rgba(255,214,150,.9)'; g.fillRect(sx + 10, y + 14, 300, 3); }
+  const lx = 870 + camx * .3, pulse = 1 + .04 * Math.sin(t * 1.7);
+  gr = g.createRadialGradient(lx, 1450, 0, lx, 1450, 900 * pulse); gr.addColorStop(0, 'rgba(255,190,100,.42)'); gr.addColorStop(.4, 'rgba(255,150,60,.14)'); gr.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  gr = g.createLinearGradient(0, 1540, 0, 1920); gr.addColorStop(0, '#1a120b'); gr.addColorStop(1, '#050302'); g.fillStyle = gr; g.fillRect(0, 1540, 1080, 380);
+  g.fillStyle = 'rgba(255,200,130,.25)'; g.fillRect(0, 1540, 1080, 3);
+  gr = g.createRadialGradient(540, 820, 0, 540, 820, 760); gr.addColorStop(0, 'rgba(255,200,90,.16)'); gr.addColorStop(1, 'rgba(255,200,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(0, 0, 1080, 1920);
+  gr = g.createRadialGradient(540, 900, 500, 540, 900, 1300); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.75)'); g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
+  for (const p of DUST) { const y = ((p.y - t * 30 * p.z) % 1920 + 1920) % 1920;
+    g.fillStyle = `rgba(255,225,160,${(.1 + .35 * p.z) * (.6 + .4 * Math.sin(t * 2 + p.ph))})`; g.beginPath(); g.arc(p.x + Math.sin(t * .5 + p.ph) * 10, y, .8 + 2 * p.z * p.z, 0, 6.283); g.fill(); }
+}
+
+// ---- motion ----
 const SC = ['s1','s2','s3','s4','s5','s6','s7'];
 const first = sc => TL.lines.find(l => l.scene === sc).start;
-const IN = {s1: 0}; SC.slice(1).forEach(s => IN[s] = first(s) - .4);
-const OUT = {}; SC.forEach((s, k) => OUT[s] = SC[k + 1] ? IN[SC[k + 1]] + .4 : DURATION + 1);
-
-function reveal(el, t, at, dur = .7) { const p = eoE(lin(t, at, at + dur)); el.style.transform = `translateY(${(1 - p) * 110}%)`; el.style.opacity = p > 0 ? 1 : 0; }
-function fadeUp(el, t, at, dur = .6, dist = 36) { const p = eo(lin(t, at, at + dur)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dist}px)`; }
-
-// S3 year columns: 2020 expired, 2021~2025 open (deadline = filing deadline 5/31 of next year + 5y)
-(() => {
-  let h = '';
-  for (let y = 2020; y <= 2025; y++) {
-    const off = y === 2020, ht = 200 + (y - 2020) * 30;
-    h += `<div class="yr ${off ? 'off' : ''}" data-y="${y}" style="height:${ht}px"><div class="y">${y}</div><div class="d">${off ? '기한<br>지남' : `~${y + 6}.5.31`}</div></div>`;
-  }
-  $('years').innerHTML = h;
-})();
-const YRS = [...document.querySelectorAll('.yr')];
-
-// canvas light field + grain (same look as the series)
-const cv = $('bgfx'), g = cv.getContext('2d');
-let seed = 10; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-const DUST = Array.from({length: 150}, () => ({x: rnd() * 1080, y: rnd() * 1920, z: .25 + rnd() * .75, ph: rnd() * 6.28, f: .6 + rnd() * 1.4, dx: (rnd() - .5) * 8}));
-const LOOK = {
-  s1: {kx: 540, ky: 900, kr: 800, ka: .10, cx: 200, cy: 400, ca: .2, dust: .8, warm: 0},
-  s2: {kx: 540, ky: 740, kr: 820, ka: .20, cx: 160, cy: 1300, ca: .30, dust: .7, warm: 0},
-  s3: {kx: 540, ky: 420, kr: 900, ka: .14, cx: 540, cy: 300, ca: .40, dust: .4, warm: 0},
-  s4: {kx: 540, ky: 800, kr: 820, ka: .22, cx: 540, cy: 300, ca: .24, dust: .5, warm: 0},
-  s5: {kx: 280, ky: 520, kr: 900, ka: .10, cx: 800, cy: 1200, ca: .30, dust: .45, warm: 0},
-  s6: {kx: 800, ky: 600, kr: 900, ka: .12, cx: 200, cy: 1100, ca: .28, dust: .45, warm: 0},
-  s7: {kx: 540, ky: 760, kr: 760, ka: .16, cx: 540, cy: 260, ca: .22, dust: .9, warm: 1},
-};
-function drawBg(t) {
-  const w = {}; let sum = 0;
-  for (const s of SC) { w[s] = s === 's1' ? 1 - lin(t, OUT.s1 - .3, OUT.s1 + .4) : Math.max(0, Math.min(lin(t, IN[s] - .2, IN[s] + .5), 1 - lin(t, OUT[s] - .3, OUT[s] + .4))); sum += w[s]; }
-  const L = {}; for (const k in LOOK.s1) L[k] = SC.reduce((a, s) => a + LOOK[s][k] * w[s], 0) / (sum || 1);
-  let gr = g.createLinearGradient(0, 0, 0, 1920); gr.addColorStop(0, '#0e182e'); gr.addColorStop(.6, '#070b16'); gr.addColorStop(1, '#04060c');
-  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
-  gr = g.createRadialGradient(L.cx, L.cy, 0, L.cx, L.cy, 900); gr.addColorStop(0, `rgba(40,70,130,${L.ca})`); gr.addColorStop(1, 'rgba(40,70,130,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
-  gr = g.createRadialGradient(L.kx, L.ky, 0, L.kx, L.ky, L.kr * (1 + .04 * Math.sin(t * 1.1))); gr.addColorStop(0, `rgba(216,192,138,${L.ka})`); gr.addColorStop(.55, `rgba(216,192,138,${L.ka * .25})`); gr.addColorStop(1, 'rgba(216,192,138,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920);
-  if (L.warm > .01) { const r = eo(lin(t, IN.s7, IN.s7 + 4)), cy = 2150 - 200 * r;
-    gr = g.createRadialGradient(540, cy, 0, 540, cy, 1200); gr.addColorStop(0, `rgba(255,205,140,${.3 * L.warm})`); gr.addColorStop(.4, `rgba(200,140,90,${.12 * L.warm})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 1080, 1920); }
-  for (const p of DUST) {
-    const y = ((p.y - t * 24 * p.z) % 1920 + 1920) % 1920, x = p.x + Math.sin(t * .4 + p.ph) * p.dx;
-    g.fillStyle = `rgba(239,224,184,${L.dust * (.06 + .3 * p.z * p.z) * (.65 + .35 * Math.sin(t * p.f + p.ph))})`;
-    g.beginPath(); g.arc(x, y, .7 + 1.8 * p.z * p.z, 0, 6.283); g.fill();
-  }
+const IN = {s1: 0}; SC.slice(1).forEach(s => IN[s] = first(s) - .25);
+const OUT = {}; SC.forEach((s, k) => OUT[s] = SC[k + 1] ? IN[SC[k + 1]] : DURATION + 1);
+function slam(el, t, at, from = 2.2, rot = 0) {
+  const p = lin(t, at, at + .5), s = p <= 0 ? from : 1 + (from - 1) * (1 - spring(p));
+  el.style.opacity = clamp(lin(t, at, at + .08)); el.style.transform = `scale(${s}) rotate(${rot * (1 - eo(p))}deg)`;
 }
-const gc = $('grain').getContext('2d');
-const GRAIN = Array.from({length: 6}, () => { const img = gc.createImageData(540, 960);
-  for (let i = 0; i < img.data.length; i += 4) { const v = rnd() * 255; img.data[i] = img.data[i+1] = img.data[i+2] = v; img.data[i+3] = 38; } return img; });
-let lastGrain = -1;
-function drawGrain(t) { const k = Math.floor(t * 24) % 6; if (k !== lastGrain) { gc.putImageData(GRAIN[k], 0, 0); lastGrain = k; } }
+function pop(el, t, at, base = '') { const p = spring(lin(t, at, at + .6)); el.style.opacity = clamp(p * 3); el.style.transform = `${base} scale(${Math.max(0, p)})`; }
+function rise(el, t, at, d = 60) { const p = eo(lin(t, at, at + .45)); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * d}px)`; }
+function flip(el, t, at, base) { const p = spring(lin(t, at, at + .9)); el.style.opacity = clamp(lin(t, at, at + .15)); el.style.transform = `perspective(1800px) ${base} rotateY(${(1 - p) * -55}deg) rotateX(${(1 - p) * 18}deg) scale(${.7 + .3 * p})`; }
 
-let curSub = null;
+let curSub = null, HITS = null;
 function seek(t) {
-  drawBg(t); drawGrain(t);
+  HITS = HITS || [.05, .35, .65, .95, IN.s2 + .1, C('n3a'), C('n3b') + 1.4, C('n4b') + 1.0, IN.s5 + .1, C('n5b') + .5, IN.s6 + .1, C('n6b') + 2.6, C('n7a') + .45, C('n7a') + .9];
+  let sh = 0, fl = 0;
+  for (const h of HITS) if (t >= h) { sh += Math.exp(-(t - h) * 9); fl = Math.max(fl, Math.exp(-(t - h) * 14)); }
+  sh = Math.min(sh, 1.2);
+  const camx = Math.sin(t * .23) * 20, zoom = 1.03 + .015 * Math.sin(t * .17);
+  $('cam').style.transform = `translate(${Math.sin(t * 71) * 14 * sh}px,${Math.cos(t * 63) * 12 * sh}px) scale(${zoom + .025 * sh})`;
+  $('flash').style.opacity = fl * .22;
+  drawBg(t, camx);
+
   for (const s of SC) {
-    const a = s === 's1' ? 1 : eo(lin(t, IN[s], IN[s] + .5)), b = 1 - lin(t, OUT[s] - .1, OUT[s] + .35);
-    $(s).style.opacity = Math.min(a, b); $(s).style.filter = b < 1 ? `blur(${(1 - b) * 10}px)` : 'none';
+    const a = s === 's1' ? 1 : lin(t, IN[s], IN[s] + .12), b = 1 - lin(t, OUT[s] - .12, OUT[s]);
+    $(s).style.opacity = Math.min(a, b);
+    $(s).style.transform = `scale(${1 + .06 * lin(t, OUT[s] - .12, OUT[s])})`;
   }
-  // brand only after the hero (the key visual carries its own wordmark)
-  $('brand').style.opacity = lin(t, IN.s2 + .2, IN.s2 + .8) * (1 - lin(t, IN.s7 + 1.5, IN.s7 + 2.2));
+  $('brand').style.opacity = 1 - lin(t, IN.s7 + 1.5, IN.s7 + 2);
 
-  // S1 — slow push-in toward the face, light sweep, corrected card lands on the old one
-  const k1 = eo(lin(t, 0, OUT.s1));
-  $('heroIn').style.transform = `scale(${1.0 + .07 * k1}) translateY(${-14 * k1}px)`;
-  $('sweep').style.transform = `translateX(${mix(-60, 60, eio(lin(t, .2, 2.6)))}%)`;
-  $('sweep').style.opacity = lin(t, .2, .5) * (1 - lin(t, 2.3, 2.6));
-  const fx = spring(lin(t, 0, .9));
-  $('fix').style.transform = `scale(${.94 + .06 * fx})`; $('fix').style.opacity = 1;   // covers the source card from frame 0
+  // S1
+  slam($('h1'), t, .05, 2.6, -8); slam($('h2'), t, .35, 2.4); slam($('h3'), t, .65, 2.2, 6); slam($('h4'), t, .95, 2.4);
+  $('h4').style.transform += ` rotate(${Math.sin(t * 5) * 1.5 * lin(t, 1.5, 2.2)}deg)`;
+  draw($('sw1'), t, 1.2, .35); draw($('r1'), t, C('n1b') + .1, .5);
+  for (const id of ['e1', 'e2']) { pop($(id), t, .05); if (t < 3) $(id).style.opacity = Math.floor(t * 6) % 2 ? 1 : .3; }
+  pop($('e3'), t, C('n1b') + .4, `rotate(${Math.sin(t * 9) * 6}deg)`);
+  rise($('n1'), t, C('n1b') + .8, 20);
 
-  // S2 — calendar flips back 2026 -> 2021
-  const years = [2026, 2025, 2024, 2023, 2022, 2021], st = IN.s2 + .5, per = .45;
-  const f = Math.max(0, (t - st) / per), i = Math.min(years.length - 1, Math.floor(f)), fr = i >= years.length - 1 ? 0 : f - Math.floor(f);
-  $('y1').textContent = years[i]; $('y2').textContent = years[Math.min(years.length - 1, i + 1)];
-  $('yc').style.transform = `rotateX(${-170 * eio(clamp(fr * 1.3))}deg)`; $('yc').style.opacity = fr > .55 ? 0 : 1;
-  $('y1').style.color = years[i] === 2026 ? '#9a8f7a' : '';
-  fadeUp($('yearCard'), t, IN.s2, .5, 40);
-  fadeUp($('s2t'), t, C('n2a') + .2, .6, 24); fadeUp($('s2n'), t, C('n2a') + 1.6, .6, 12);
+  // S2
+  slam($('a1'), t, IN.s2 + .1, 2.0, -6);
+  flip($('cd2'), t, C('n2a') + .2, 'rotateY(-8deg) rotateZ(2deg)');
+  pop($('st2'), t, C('n2a') + 1.9, 'rotate(-14deg)');
+  rise($('n2'), t, C('n2a') + 2.3, 20);
 
-  // S3 — 5 years, year columns light up 2021 -> 2025, 2020 crossed out
-  reveal($('s3h'), t, C('n3a') - .15, .7); fadeUp($('s3h2'), t, C('n3a') + .7, .5, 20);
-  YRS.forEach((el, k) => { fadeUp(el, t, IN.s3 + .3 + k * .1, .5, 30); const y = +el.dataset.y; el.classList.toggle('on', y > 2020 && t > C('n3b') + .3 + (y - 2021) * .25); });
-  fadeUp($('s3n'), t, C('n3b') + 1.6, .6, 12);
+  // S3
+  slam($('b1'), t, C('n3a'), 2.3, 6); rise($('b2'), t, C('n3a') + .6, 40);
+  YRS.forEach((el, k) => { const y = +el.dataset.y, at = IN.s3 + .3 + k * .08, p = spring(lin(t, at, at + .6));
+    const lat = C('n3b') + .3 + (y - 2021) * .18, lit = y > 2020 && t > lat; el.classList.toggle('on', lit);
+    const q = lit ? spring(lin(t, lat, lat + .6)) : 0;
+    el.style.opacity = clamp(p * 3) * (y === 2020 ? .65 : 1); el.style.transform = `translateY(${(1 - p) * 80 - 18 * q}px) scale(${1 + .06 * q})`; });
+  draw(document.querySelector('.xmark'), t, C('n3a') + 1.2, .5);
+  slam($('b3'), t, C('n3b') + 1.4, 2.0, -5); pop($('e4'), t, C('n3b') + 1.8);
+  rise($('n3'), t, C('n3b') + 2.2, 20);
 
-  // S4 — 840만 then x17% with a counter
-  fadeUp($('s4t'), t, IN.s4 + .2, .5, 12);
-  fadeUp($('q1'), t, C('n4a') + .1, .55, 24); fadeUp($('q2'), t, C('n4b') + .1, .55, 24);
-  const p4 = eo(lin(t, C('n4b') + 1.2, C('n4b') + 2.6)), v = Math.round(1428000 * p4 / 1000) * 1000;
-  $('c4').textContent = p4 >= 1 ? '142만 8천 원' : (Math.floor(v / 10000) + '만 ' + (Math.floor(v % 10000 / 1000) ? Math.floor(v % 10000 / 1000) + '천 ' : '') + '원');
-  const s4 = spring(lin(t, C('n4b') + 1.1, C('n4b') + 2.0)); $('c4').style.opacity = clamp(s4 * 3); $('c4').style.transform = `scale(${.9 + .1 * s4})`;
-  fadeUp($('s4b'), t, C('n4b') + 1.8, .5, 12); fadeUp($('s4n'), t, C('n4b') + 2.2, .6, 12);
+  // S4
+  slam($('c1'), t, IN.s4 + .1, 2.0, -6);
+  flip($('cd4'), t, C('n4a') + .1, 'rotateY(7deg) rotateZ(-2deg)');
+  rise($('q1'), t, C('n4a') + .6, 30); rise($('q2'), t, C('n4a') + 1.8, 30); rise($('q3'), t, C('n4b') + .2, 30); rise($('q4'), t, C('n4b') + .8, 20);
+  const p5 = eo(lin(t, C('n4b') + 1.1, C('n4b') + 2.3));
+  $('cnt').textContent = (Math.round(1428 * p5) * 1000).toLocaleString('en-US');
+  slam($('q5'), t, C('n4b') + 1.0, 1.6);
+  draw($('sw4'), t, C('n4b') + 2.3, .35); pop($('e5'), t, C('n4b') + 2.4, `rotate(${Math.sin(t * 6) * 8}deg)`);
+  rise($('n4'), t, C('n4b') + 2.6, 20);
 
-  // S5 — the twist: bars to true scale (142만 8천 = full)
-  fadeUp($('s5h'), t, IN.s5 + .2, .6, 20);
-  const vals = [90, 127.5, 142.8];
-  vals.forEach((val, k) => {
-    const at = k === 0 ? C('n5b') - .1 : C('n5a') + .4 + k * .35;
-    fadeUp($('r' + (k + 1)), t, at, .5, 20);
-    $('f' + (k + 1)).style.width = (val / 142.8 * 100) + '%'; $('f' + (k + 1)).style.transform = `scaleX(${eio(lin(t, at + .1, at + 1.0))})`;
-  });
-  fadeUp($('s5n'), t, C('n5b') + 1.0, .6, 12);
+  // S5
+  slam($('d1'), t, IN.s5 + .1, 2.2, 6); pop($('e6'), t, IN.s5 + .2, `rotate(${Math.sin(t * 14) * 10}deg)`);
+  rise($('d2'), t, C('n5a') + .5, 30);
+  ['w1', 'w2', 'w3'].forEach((id, k) => { const at = C('n5a') + 1.0 + k * .35, p = spring(lin(t, at, at + .6)); $(id).style.opacity = clamp(p * 3); $(id).style.transform = `translateX(${(1 - p) * (k % 2 ? 300 : -300)}px)`; });
+  draw($('r5'), t, C('n5b') + .5, .5);
+  rise($('n5'), t, C('n5b') + 1.2, 20);
 
-  // S6 — moved-out OK, documents, where to apply
-  fadeUp($('s6h'), t, C('n6a') - .1, .6, 20);
-  ['d1','d2','d3'].forEach((id, k) => fadeUp($(id), t, C('n6b') + k * .45, .5, 24));
-  const pw = spring(lin(t, C('n6b') + 2.2, C('n6b') + 3.0)); $('where').style.opacity = clamp(pw * 3); $('where').style.transform = `scale(${.9 + .1 * pw})`;
-  fadeUp($('s6n'), t, C('n6a') + 1.2, .6, 12);
+  // S6
+  slam($('f1'), t, IN.s6 + .1, 2.2, -6); rise($('f2'), t, C('n6a') + 1.2, 30);
+  ['t1', 't2', 't3'].forEach((id, k) => pop($(id), t, C('n6b') + .1 + k * .55));
+  slam($('f3'), t, C('n6b') + 2.6, 2.0, 5);
+  rise($('n6'), t, C('n6a') + 1.8, 20);
 
-  // S7 — close
-  $('s7').style.transform = `scale(${1.08 - .08 * eo(lin(t, IN.s7, DURATION))})`;
-  reveal($('z1'), t, C('n7a') - .2, .7); reveal($('z2'), t, C('n7a') + .9, .8);
-  fadeUp($('share'), t, C('n7b') - .1, .6, 20);
-  fadeUp($('mark'), t, E('n7b') - .2, .8, 14); fadeUp($('s7n'), t, E('n7b') + .1, .8, 14);
+  // S7
+  slam($('g1'), t, IN.s7 + .1, 2.0); slam($('g2'), t, C('n7a') + .45, 2.4); slam($('g3'), t, C('n7a') + .9, 2.0, -6);
+  pop($('g4'), t, C('n7b') + .1); rise($('n7'), t, E('n7b') - .2, 20);
 
   let line = null;
-  for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  for (const l of TL.lines) if (t >= l.start - .05 && t < l.end + .25) line = l;
   if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/ \/ /g, '<br>') : ''; }
-  $('sub').style.opacity = line ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+  const sp = line ? lin(t, line.start - .05, line.start + .1) : 0;
+  $('sub').style.opacity = line ? Math.min(sp, 1 - lin(t, line.end + .1, line.end + .25)) : 0;
+  $('sub').style.transform = `scale(${.9 + .1 * eo(sp)})`;
 }
 window.seek = seek; window.DURATION = DURATION;
 
