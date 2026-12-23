@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#09 대법원장 탄핵소추 · 시사 다큐 릴스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+  :root{--navy:#0a1630;--navy2:#13244a;--line:#2b3d66;--ink:#fff;--dim:#a9b4cc;--red:#d0202f;--red2:#ff4b57}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;color:#fff;word-break:keep-all}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;flex:none;transform-origin:center center;
+    background:radial-gradient(1100px 900px at 50% 35%,#16295a 0%,#0a1630 45%,#03060d 100%)}
+  #grain{position:absolute;inset:0;opacity:.06;background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 3px)}
+  #vig{position:absolute;inset:0;background:radial-gradient(closest-side,transparent 60%,rgba(0,0,0,.55));pointer-events:none}
+  #prog{position:absolute;top:0;left:0;height:8px;width:100%;transform-origin:left;background:var(--red)}
+  #brand{position:absolute;top:150px;left:80px;right:80px;display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:28px;color:var(--dim)}
+  #brand b{color:#fff;font-weight:900}
+  #brand i{font-style:normal;display:inline-flex;align-items:center;gap:10px}
+  #brand i::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--red)}
+  .p{position:absolute;left:0;right:0;top:230px;height:1170px;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:0 80px;text-align:center}
+  .el{will-change:transform,opacity}
+  .h1{font-weight:900;font-size:92px;line-height:1.12;letter-spacing:-2px}
+  .h2{font-weight:900;font-size:64px;line-height:1.2;letter-spacing:-1px}
+  .kick{font-weight:700;font-size:34px;color:var(--dim);letter-spacing:1px}
+  .num{font-weight:900;letter-spacing:-4px;line-height:1.2;display:inline-block;font-variant-numeric:tabular-nums}
+  .red{color:var(--red2)}
+  .note{font-weight:500;font-size:26px;color:var(--dim)}
+  .tagr{position:absolute;right:70px;bottom:30px;font-size:24px;color:var(--dim);font-weight:500;border:2px solid var(--line);padding:4px 14px;border-radius:8px}
+  /* opening */
+  .shot{position:absolute;inset:0;opacity:0}
+  .shot svg{position:absolute;left:-120px;bottom:140px;width:1320px}
+  .big2{display:flex;flex-direction:column;gap:18px;position:relative;z-index:2}
+  .big2 .num{font-size:150px}
+  .big2 .lab{font-weight:900;font-size:56px}
+  .plate{background:rgba(3,6,13,.72);border-top:6px solid var(--red);padding:30px 40px 36px;border-radius:6px}
+  /* hemicycle */
+  #hemi{width:920px;height:480px}
+  .legend{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 30px;font-size:30px;font-weight:700;color:var(--dim)}
+  .legend span{display:inline-flex;align-items:center;gap:10px}
+  .legend span::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c)}
+  /* split */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:22px;width:100%;text-align:left}
+  .col{border-radius:10px;padding:28px 26px;background:rgba(255,255,255,.05);border:2px solid var(--line)}
+  .col h3{font-size:40px;font-weight:900;margin-bottom:6px}
+  .col .who{font-size:26px;color:var(--dim);font-weight:700;margin-bottom:20px}
+  .col ul{list-style:none;display:flex;flex-direction:column;gap:18px}
+  .col li{font-size:33px;font-weight:700;line-height:1.3;padding-left:22px;position:relative}
+  .col li::before{content:"";position:absolute;left:0;top:14px;width:10px;height:10px;background:currentColor;border-radius:2px}
+  .col.l{border-top:8px solid #6f8bd8}.col.r{border-top:8px solid var(--red2)}
+  /* map */
+  #map{width:620px;height:785px}
+  .mapwrap{position:relative}
+  /* vote bar */
+  .bar{width:100%;height:96px;display:flex;border-radius:8px;overflow:hidden;background:#1b2a4d}
+  .bar div{height:100%}
+  .vleg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;font-size:30px;font-weight:700;color:var(--dim)}
+  .vleg b{display:block;font-size:46px;color:#fff;font-weight:900}
+  .grid32{display:grid;grid-template-columns:repeat(8,1fr);gap:14px;width:760px}
+  .grid32 i{display:block;aspect-ratio:1;border-radius:6px;background:#1b2a4d;border:2px solid var(--line)}
+  .grid32 i.on{background:#fff;border-color:#fff}
+  /* timeline */
+  .tl{display:flex;flex-direction:column;gap:0;width:100%;text-align:left;position:relative}
+  .tl::before{content:"";position:absolute;left:31px;top:30px;bottom:30px;width:4px;background:var(--line)}
+  .ti{display:flex;gap:30px;align-items:flex-start;padding:16px 0;position:relative}
+  .ti .dot{flex:none;width:66px;height:66px;border-radius:50%;background:var(--navy2);border:4px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:30px}
+  .ti.done .dot{background:#fff;color:var(--navy);border-color:#fff}
+  .ti.now .dot{background:var(--red);border-color:var(--red2)}
+  .ti .d{font-size:28px;color:var(--dim);font-weight:700}
+  .ti .t{font-size:44px;font-weight:900;line-height:1.25}
+  .ti.open .t{color:var(--red2)}
+  .q{font-size:76px;font-weight:900;line-height:1.25}
+  .src{font-size:24px;color:var(--dim);font-weight:500;line-height:1.55}
+  #sub{position:absolute;left:80px;right:80px;top:1440px;display:flex;justify-content:center;pointer-events:none}
+  #sub span{display:inline-block;max-width:100%;padding:12px 30px;border-radius:8px;background:rgba(2,4,10,.82);font-weight:900;font-size:46px;line-height:1.3;color:#fff;text-align:center}
+  #sub span:empty{display:none}
+  #sub span b{color:#ffd400}
+  #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font:14px sans-serif;color:#777}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grain"></div>
+  <div id="prog"></div>
+  <div id="brand"><i><b>시사 다큐</b>&nbsp;대법원장 탄핵소추</i><span>2026.12.23 기준</span></div>
+
+  <!-- P1 opening: graphic re-creations of 국회 / 대법원 / 집회 -->
+  <div class="p" id="p1" style="justify-content:flex-start;padding-top:120px">
+    <div class="shot" id="sh1"><svg viewBox="0 0 1320 700" id="bA"></svg></div>
+    <div class="shot" id="sh2"><svg viewBox="0 0 1320 700" id="bB"></svg></div>
+    <div class="shot" id="sh3"><svg viewBox="0 0 1320 700" id="bC"></svg></div>
+    <div class="big2 plate el" id="o1">
+      <div class="kick">12월 23일 · 신촌</div>
+      <div class="lab">전국 <span class="num red" id="n24" style="font-size:150px">24</span>개 대학</div>
+      <div class="lab el" id="o2">대학생·시민 약 <span class="num" id="n5000" style="font-size:120px">5,000</span>명</div>
+      <div class="note">참가 규모는 주최 측 추산</div>
+    </div>
+    <div class="tagr">그래픽 재구성</div>
+  </div>
+
+  <!-- P2 National Assembly vote -->
+  <div class="p" id="p2">
+    <div class="kick el" id="p2k">국회 본회의 · 무기명 투표</div>
+    <div class="num el" id="p2d" style="font-size:110px">2026.12.10</div>
+    <svg id="hemi" class="el" viewBox="0 0 920 480"></svg>
+    <div class="el" id="p2c" style="margin-top:-110px"><span class="num" id="n169" style="font-size:150px">0</span><span class="h2"> 표 찬성</span></div>
+    <div class="legend el" id="p2l" style="margin-top:40px"><span style="--c:#fff">찬성 169</span><span style="--c:#ff4b57">반대 4</span><span style="--c:#7d8fb8">기권 3</span><span style="--c:#4b5a7c">무효 4</span><span style="--c:#1b2a4d">불참 120</span></div>
+    <div class="h2 el plate" id="p2h">헌정사상 <span class="red">최초</span><br>대법원장 탄핵소추안 가결</div>
+  </div>
+
+  <!-- P3 split: claims -->
+  <div class="p" id="p3">
+    <div class="kick el" id="p3k">각 당사자의 주장 · 사실 판단은 헌법재판소 몫</div>
+    <div class="split">
+      <div class="col l el" id="cl"><h3>소추 측</h3><div class="who">국회 · 더불어민주당</div>
+        <ul><li class="el" id="l1">12·3 계엄 당시 사법권 수호 조치 미흡</li><li class="el" id="l2">대선 후보 선거법 사건 이례적 절차</li><li class="el" id="l3">대법관 제청권 장기 불행사</li><li class="el" id="l4">내란 사건 처리 지연</li></ul></div>
+      <div class="col r el" id="cr"><h3>조희대 측</h3><div class="who">대법원장 대리인단</div>
+        <ul><li class="el" id="r1">탄핵소추권 남용 → 각하 요구</li><li class="el" id="r2">특정 판결 불복·정치적 목적</li><li class="el" id="r3">사법부·재판 독립 침해</li></ul></div>
+    </div>
+    <div class="note el" id="p3n">소추 사유 요약 · 일부 사유(제청 지연 등)엔 개별 반박 제출</div>
+  </div>
+
+  <!-- P4a map -->
+  <div class="p" id="p4a">
+    <div class="h2 el" id="p4ah">반발은 <span class="red">대학가</span>로</div>
+    <div class="mapwrap el" id="mw"><svg id="map" viewBox="0 0 620 785"></svg></div>
+    <div class="note el" id="p4an">12/23 총궐기 참여 확정 대학 일부 · 서울: 서울대·고려대·연세대·성균관대·한양대·경희대</div>
+  </div>
+
+  <!-- P4b SNU vote -->
+  <div class="p" id="p4b">
+    <div class="kick el" id="p4bk">서울대 전체학생총회 · 탄핵소추 규탄 결의안</div>
+    <div class="el" id="p4bn"><div class="num" id="n2310" style="font-size:200px">0</div><div class="h2" style="margin-top:14px">명 찬성 <span style="color:var(--dim);font-weight:700">/ 참석 2,410명</span></div></div>
+    <div class="bar el" id="vbar"><div id="vb1" style="background:#fff"></div><div id="vb2" style="background:#ff4b57"></div><div id="vb3" style="background:#7d8fb8"></div><div id="vb4" style="background:#4b5a7c"></div></div>
+    <div class="vleg el" id="vleg"><div>찬성<b>2,310</b></div><div>반대<b>31</b></div><div>기권<b>50</b></div><div>무효<b>19</b></div></div>
+    <div class="note el" id="p4bs">지필투표 · 찬성률 약 95.9% · 서강대·이화여대 등도 규탄 결의</div>
+  </div>
+
+  <!-- P4c 32 universities -->
+  <div class="p" id="p4c">
+    <div class="el"><span class="num" id="n32" style="font-size:240px">0</span><span class="h1">개 대학</span></div>
+    <div class="h2 el" id="p4ch">총학생회 공동 시국선언문 동의</div>
+    <div class="grid32 el" id="g32"></div>
+    <div class="note el" id="p4cn">시국선언 동의(32개)와 집회 참여(24개)는 서로 다른 집계</div>
+  </div>
+
+  <!-- P5a rally numbers -->
+  <div class="p" id="p5a">
+    <div class="kick el" id="p5k">12월 23일 · 서울 신촌 연세로 · 전국 대학생 총궐기 대회</div>
+    <div class="plate el" id="p5n1" style="width:100%"><div class="lab h2">참여 확정 대학</div><div><span class="num" id="m24" style="font-size:200px">0</span><span class="h1">개</span></div></div>
+    <div class="plate el" id="p5n2" style="width:100%;border-top-color:#fff"><div class="lab h2">대학생·시민</div><div><span class="h1">약 </span><span class="num" id="m5000" style="font-size:200px">0</span><span class="h1">명</span></div><div class="note" style="margin-top:28px">주최 측 추산(오후 8시 기준) · 일반 시민 포함</div></div>
+  </div>
+
+  <!-- P5b march route (schematic) -->
+  <div class="p" id="p5b">
+    <div class="h2 el" id="p5bh">사법부 독립·헌정질서 수호 요구<br><span class="red">국회로 행진</span></div>
+    <svg id="route" class="el" viewBox="0 0 920 760" style="width:920px;height:760px"></svg>
+    <div class="note el" id="p5bn">개념도(축척 아님) · 약 4km · 신촌 연세로 → 서강대교 → 여의도 국회의사당</div>
+  </div>
+
+  <!-- P6 Constitutional Court timeline -->
+  <div class="p" id="p6">
+    <svg viewBox="0 0 1320 700" style="width:640px;height:270px" class="el" id="bD"></svg>
+    <div class="h2 el" id="p6h">이제 판단은 <span class="red">헌법재판소</span>로</div>
+    <div class="tl">
+      <div class="ti done el" id="t1"><div class="dot">✓</div><div><div class="d">12.10</div><div class="t">국회 탄핵소추안 가결</div></div></div>
+      <div class="ti done el" id="t2"><div class="dot">✓</div><div><div class="d">소추의결서 송달 즉시</div><div class="t">대법원장 직무 정지 · 권한대행 체제</div></div></div>
+      <div class="ti now el" id="t3"><div class="dot"></div><div><div class="d">12.29 (예정)</div><div class="t">첫 변론준비기일</div></div></div>
+      <div class="ti open el" id="t4"><div class="dot">?</div><div><div class="d">접수 후 180일 이내 선고 원칙</div><div class="t">파면 여부 미확정</div></div></div>
+    </div>
+  </div>
+
+  <!-- P7 ending -->
+  <div class="p" id="p7">
+    <div style="position:relative;width:780px;height:470px" class="el" id="trio">
+      <svg viewBox="0 0 1320 700" class="b3" id="bE" style="position:absolute;left:0;top:0;width:780px"></svg>
+      <svg viewBox="0 0 1320 700" class="b3" id="bF" style="position:absolute;left:0;top:0;width:780px;opacity:0"></svg>
+      <svg viewBox="0 0 1320 700" class="b3" id="bG" style="position:absolute;left:0;top:0;width:780px;opacity:0"></svg>
+      <div class="note" id="trioL" style="position:absolute;left:0;right:0;bottom:0;font-size:32px;font-weight:700;color:#fff"></div>
+    </div>
+    <div class="q el" id="qq">탄핵소추권과 사법부 독립,<br><span class="red">어디까지</span> 보장되어야 할까요?</div>
+    <div class="src el" id="srcs">출처: 법률신문·뉴스1·뉴스핌·서울신문·세계일보·파이낸셜뉴스 등 보도(12/23 기준)<br>건물·군중 이미지는 그래픽 재구성이며 실제 촬영 영상이 아님</div>
+  </div>
+
+  <div id="vig"></div>
+  <div id="sub"><span id="subt"></span></div>
+</div>
+<audio id="vo" src="out/narration.wav" preload="auto"></audio>
+<div id="hint">클릭하면 소리와 함께 처음부터 재생 · 스페이스: 일시정지</div>
+
+<script src="timeline.js"></script>
+<script src="map.js"></script>
+<script>
+const TL = window.TL, DURATION = TL.duration;
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => L[id].start, E = id => L[id].end;
+const $ = id => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const anims = [];
+const add = (el, kf, at, dur, easing='cubic-bezier(.25,.8,.25,1)', fill='both') => {
+  const a = el.animate(kf, {delay: Math.max(0, at)*1000, duration: dur*1000, easing, fill});
+  a.pause(); anims.push(a); return a;
+};
+const FX = {
+  up:    [{opacity:0, transform:'translateY(50px)'}, {opacity:1, transform:'translateY(0)'}],
+  fade:  [{opacity:0}, {opacity:1}],
+  left:  [{opacity:0, transform:'translateX(-80px)'}, {opacity:1, transform:'translateX(0)'}],
+  right: [{opacity:0, transform:'translateX(80px)'}, {opacity:1, transform:'translateX(0)'}],
+  rise:  [{opacity:0, transform:'translateY(30px) scale(.96)'}, {opacity:1, transform:'translateY(0) scale(1)'}],
+};
+const fx = (id, type, at, dur=.5) => add($(id), FX[type], at, dur);
+
+// ---------- line-art buildings (graphic re-creations) ----------
+const W = 'stroke="#e8edf8" fill="none" stroke-width="5" stroke-linejoin="round"';
+const ground = '<rect x="0" y="600" width="1320" height="100" fill="#050a16"/><line x1="0" y1="600" x2="1320" y2="600" stroke="#2b3d66" stroke-width="4"/>';
+const ART = {
+  assembly: () => { let c=''; for(let i=0;i<24;i++) c+=`<line x1="${250+i*35}" y1="440" x2="${250+i*35}" y2="590"/>`;
+    return `${ground}<g ${W}><rect x="200" y="420" width="920" height="180"/><rect x="180" y="400" width="960" height="24"/>${c}<rect x="380" y="330" width="560" height="70"/><path d="M420 330 Q660 120 900 330"/><path d="M500 330 Q660 190 820 330"/><line x1="660" y1="190" x2="660" y2="150"/></g><g fill="#ffd27a" opacity=".55">${Array.from({length:10},(_,i)=>`<rect x="${270+i*85}" y="520" width="26" height="40"/>`).join('')}</g>`; },
+  court: () => { let w=''; for(let r=0;r<4;r++) for(let i=0;i<9;i++) w+=`<rect x="${250+i*92}" y="${300+r*70}" width="40" height="40"/>`;
+    return `${ground}<g ${W}><rect x="220" y="270" width="880" height="330"/><rect x="560" y="120" width="200" height="150"/><path d="M540 120 L660 60 L780 120Z"/><rect x="600" y="480" width="120" height="120"/></g><g fill="#ffd27a" opacity=".45">${w}</g>`; },
+  constitution: () => { let c=''; for(let i=0;i<10;i++) c+=`<rect x="${320+i*72}" y="360" width="26" height="230"/>`;
+    return `${ground}<g ${W}><rect x="260" y="340" width="800" height="20"/><rect x="240" y="320" width="840" height="20"/><rect x="290" y="250" width="740" height="70"/>${c}<rect x="250" y="590" width="820" height="10"/></g>`; },
+  crowd: () => { let s=''; const R=[[34,520,'#2a3d6b'],[30,560,'#3a5291'],[26,610,'#5a73b6']];
+    R.forEach(([n,y,col],r)=>{ for(let i=0;i<n;i++){ const x=i*1320/n+(r%2)*20+((i*37)%11), h=1+((i*13)%5)/10;
+      s+=`<g fill="${col}"><circle cx="${x}" cy="${y-62*h}" r="${15+r*2}"/><path d="M${x-26} ${y+80} Q${x-26} ${y-40*h} ${x} ${y-40*h} Q${x+26} ${y-40*h} ${x+26} ${y+80}Z"/></g>`;
+      if((i*7+r)%6===0) s+=`<g><line x1="${x+18}" y1="${y-30}" x2="${x+18}" y2="${y-150}" stroke="#e8edf8" stroke-width="4"/><rect x="${x-30}" y="${y-200}" width="96" height="58" rx="4" fill="#e8edf8"/><rect x="${x-18}" y="${y-180}" width="70" height="8" fill="#d0202f"/></g>`; } });
+    return `<rect width="1320" height="700" fill="url(#lg)"/><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1630" stop-opacity="0"/><stop offset="1" stop-color="#0a1630"/></linearGradient></defs>${s}`; },
+};
+$('bA').innerHTML = ART.assembly(); $('bB').innerHTML = ART.court(); $('bC').innerHTML = ART.crowd();
+$('bD').innerHTML = ART.constitution(); $('bE').innerHTML = ART.assembly(); $('bF').innerHTML = ART.court(); $('bG').innerHTML = ART.constitution();
+
+// ---------- hemicycle: 300 seats ----------
+const seats = []; { const rows = 9, R0 = 170, R1 = 440; let tot = 0; const per = [];
+  for (let r = 0; r < rows; r++) { const rad = R0 + (R1-R0)*r/(rows-1); per.push(rad); tot += rad; }
+  let left = 300; per.forEach((rad, r) => { const n = r === rows-1 ? left : Math.round(300*rad/tot); left -= n;
+    for (let i = 0; i < n; i++) { const a = Math.PI*(1 - (i+.5)/n); seats.push({a, x: 460 + rad*Math.cos(a), y: 460 - rad*Math.sin(a)}); } });
+  seats.sort((p, q) => q.a - p.a);
+  $('hemi').innerHTML = seats.map((s, i) => `<circle cx="${s.x.toFixed(1)}" cy="${s.y.toFixed(1)}" r="11" fill="#1b2a4d" id="seat${i}"/>`).join('');
+}
+const seatEls = seats.map((_, i) => $('seat'+i));
+const seatColor = i => i < 169 ? '#ffffff' : i < 173 ? '#ff4b57' : i < 176 ? '#7d8fb8' : i < 180 ? '#4b5a7c' : '#1b2a4d';
+
+// ---------- map ----------
+{ const M = window.MAP; let s = `<path d="${M.d}" fill="#13244a" stroke="#4a6098" stroke-width="1.2"/>`;
+  M.uni.forEach((u, i) => { const big = u.n === '서울';
+    s += `<g id="u${i}" opacity="0"><circle cx="${u.x}" cy="${u.y}" r="${big?40:22}" fill="#d0202f" opacity=".3"/><circle cx="${u.x}" cy="${u.y}" r="${big?16:11}" fill="#ff4b57"/>
+      <text x="${u.x + (big?-56:28)}" y="${u.y + (big?-40:12)}" fill="#fff" font-size="${big?36:30}" font-weight="900" font-family="Noto Sans KR" text-anchor="${big?'end':'start'}">${u.n}${big?' 6곳':''}</text></g>`; });
+  $('map').innerHTML = s; }
+
+// ---------- 32 grid ----------
+$('g32').innerHTML = Array.from({length:32}, (_, i) => `<i id="g${i}"></i>`).join('');
+const gEls = Array.from({length:32}, (_, i) => $('g'+i));
+
+// ---------- route (schematic) ----------
+$('route').innerHTML = `
+  <path d="M0 400 C220 360 380 380 520 430 S800 470 920 430 L920 520 C800 560 620 540 500 520 S200 470 0 490Z" fill="#1d3a73" opacity=".9"/>
+  <text x="760" y="505" fill="#7f9ad6" font-size="30" font-weight="700" font-family="Noto Sans KR">한강</text>
+  <path d="M330 330 L330 0" stroke="#2b3d66" stroke-width="3" opacity=".6"/>
+  <path id="rpath" d="M700 120 C640 190 560 250 480 320 L440 560 C400 600 330 630 250 650" stroke="#ff4b57" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="1400" stroke-dashoffset="1400"/>
+  <line x1="470" y1="330" x2="440" y2="560" stroke="#e8edf8" stroke-width="22" opacity=".25"/>
+  <g font-family="Noto Sans KR" font-weight="900" fill="#fff">
+    <circle cx="700" cy="120" r="18" fill="#fff"/><text x="730" y="110" font-size="40">신촌 연세로</text><text x="730" y="152" font-size="26" fill="#a9b4cc" font-weight="700">오후 8시 출발</text>
+    <text x="500" y="455" font-size="34" id="rbr" opacity="0">서강대교</text>
+    <circle cx="250" cy="650" r="22" fill="#d0202f" id="rend" opacity="0"/><text x="120" y="720" font-size="40" id="rendt" opacity="0">국회의사당</text>
+  </g>
+  <circle id="rdot" r="16" fill="#ffd400" cx="700" cy="120"/>`;
+const rpath = $('rpath'), rlen = rpath.getTotalLength(), rdot = $('rdot');
+
+// ---------- panels ----------
+const PN = ['p1','p2','p3','p4a','p4b','p4c','p5a','p5b','p6','p7'];
+const PS = [0, C('s2a')-.2, C('s3a')-.2, C('s4a')-.2, C('s4b')-.2, C('s4c')-.2, C('s5a')-.2, C('s5c')-.2, C('s6a')-.2, C('s7a')-.2, DURATION+1];
+PN.forEach((id, k) => {
+  const i = PS[k], o = PS[k+1];
+  add($(id), [{opacity:0, transform:'translateX(60px)'},{opacity:1, transform:'translateX(0)'}], k ? i : 0, k ? .45 : .01);
+  if (o < DURATION) add($(id), [{opacity:1, transform:'translateX(0)'},{opacity:0, transform:'translateX(-60px)'}], o-.35, .35, 'ease-in', 'forwards');
+});
+add($('prog'), [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], 0, DURATION, 'linear');
+
+// P1: cross-cut shots with slow lateral drift (not zoom)
+[['sh1',0,1.9],['sh2',1.7,3.6],['sh3',3.4,PS[1]+.1]].forEach(([id,a,b]) => {
+  add($(id), [{opacity:0},{opacity:1}], a, .25, 'linear');
+  add($(id), [{opacity:1},{opacity:0}], b-.2, .2, 'linear', 'forwards');
+  add($(id).firstElementChild, [{transform:'translateX(0)'},{transform:'translateX(120px)'}], a, b-a, 'linear');
+});
+fx('o1','up',.1,.5); fx('o2','up',.8,.5);
+// P2
+fx('p2k','fade',PS[1]+.1); fx('p2d','up',PS[1]+.2); fx('hemi','fade',PS[1]+.3); fx('p2c','up',C('s2a')+.8); fx('p2l','up',C('s2a')+2.2); fx('p2h','rise',C('s2b')+.3,.6);
+// P3
+fx('p3k','fade',PS[2]+.1); fx('cl','left',C('s3a')); ['l1','l2','l3','l4'].forEach((id,k)=>fx(id,'left',C('s3a')+.6+k*.45,.4));
+fx('cr','right',C('s3b')); ['r1','r2','r3'].forEach((id,k)=>fx(id,'right',C('s3b')+.9+k*.7,.4)); fx('p3n','fade',E('s3b')-.8);
+// P4a map
+fx('p4ah','up',PS[3]+.1); fx('mw','fade',PS[3]+.2); MAP.uni.forEach((u,i)=>add($('u'+i), [{opacity:0},{opacity:1}], C('s4a')+.3+i*.22, .3, 'linear')); fx('p4an','fade',C('s4a')+.9);
+// P4b
+fx('p4bk','fade',PS[4]+.1); fx('p4bn','up',PS[4]+.2); fx('vbar','fade',C('s4b')+.6); fx('vleg','up',C('s4b')+2.2); fx('p4bs','fade',C('s4b')+2.8);
+// P4c
+fx('p4ch','up',C('s4c')+.6); fx('g32','fade',PS[5]+.2); fx('p4cn','fade',C('s4c')+2.2);
+// P5a
+fx('p5k','fade',PS[6]+.1); fx('p5n1','left',C('s5b')-.1); fx('p5n2','right',C('s5b')+1.6);
+// P5b
+fx('p5bh','up',PS[7]+.1); fx('route','fade',PS[7]+.2); fx('p5bn','fade',C('s5c')+1.2);
+add($('rbr'), [{opacity:0},{opacity:1}], C('s5c')+1.6, .3, 'linear'); add($('rend'), [{opacity:0},{opacity:1}], C('s5c')+3.2, .3, 'linear'); add($('rendt'), [{opacity:0},{opacity:1}], C('s5c')+3.2, .3, 'linear');
+// P6
+fx('bD','fade',PS[8]+.1); fx('p6h','up',PS[8]+.2); ['t1','t2','t3','t4'].forEach((id,k)=>fx(id,'left',C('s6b')-.6+k*1.15,.45));
+// P7
+const T7 = PS[9];
+[['bE',0,'국회'],['bF',1,'대법원'],['bG',2,'헌법재판소']].forEach(([id,k]) => {
+  add($(id), [{opacity:0},{opacity:1}], T7+k*.8, .3, 'linear');
+  if (k < 2) add($(id), [{opacity:1},{opacity:0}], T7+(k+1)*.8, .3, 'linear', 'forwards');
+});
+fx('trio','fade',T7); fx('qq','up',C('s7b')-.2,.6); fx('srcs','fade',C('s7b')+.6);
+
+// ---------- counters + per-frame state ----------
+const ease = p => 1 - Math.pow(1 - p, 3);
+const prog = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const fmt = n => Math.round(n).toLocaleString('ko-KR');
+const CNT = [['n24',24,.2,1.0],['n5000',5000,.9,1.9],['n169',169,C('s2a')+.8,C('s2a')+2.4],['n2310',2310,PS[4]+.3,C('s4b')+1.6],
+  ['n32',32,PS[5]+.2,C('s4c')+1.4],['m24',24,C('s5b')-.1,C('s5b')+.9],['m5000',5000,C('s5b')+1.6,C('s5b')+2.8]].map(([id,v,a,b])=>[$(id),v,a,b]);
+const subt = $('subt'), trioL = $('trioL'); let curSub = null, lastSeat = -1, lastG = -1;
+function seek(t){
+  for (const a of anims) a.currentTime = t*1000;
+  for (const [el,v,a,b] of CNT) el.textContent = fmt(v*ease(prog(t,a,b)));
+  const ns = Math.round(180*ease(prog(t, C('s2a')+.8, C('s2a')+2.4)));
+  if (ns !== lastSeat) { seatEls.forEach((e,i) => e.setAttribute('fill', i < ns ? seatColor(i) : '#1b2a4d')); lastSeat = ns; }
+  const vb = ease(prog(t, C('s4b')+.6, C('s4b')+1.9));
+  [2310,31,50,19].forEach((v,i) => $('vb'+(i+1)).style.width = (v/2410*100*vb) + '%');
+  const ng = Math.round(32*ease(prog(t, PS[5]+.2, C('s4c')+1.4)));
+  if (ng !== lastG) { gEls.forEach((e,i) => e.classList.toggle('on', i < ng)); lastG = ng; }
+  const rp = ease(prog(t, C('s5c')+.3, C('s5c')+3.2)), pt = rpath.getPointAtLength(rlen*rp);
+  rpath.style.strokeDashoffset = 1400 - rlen*rp; rdot.setAttribute('cx', pt.x); rdot.setAttribute('cy', pt.y);
+  trioL.textContent = t < PS[9] ? '' : ['국회','대법원','헌법재판소'][Math.min(2, Math.floor((t-PS[9])/.8))];
+  let line = null;
+  for (const l of TL.lines) if (t >= l.start - .05 && t < l.end + .35) line = l;
+  if (line !== curSub) { curSub = line; subt.innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>') : ''; }
+  if (line) subt.style.opacity = Math.min(1, (t - line.start + .05)/.15);
+}
+window.seek = seek; window.DURATION = DURATION;
+
+function fit(){ const s = Math.min(innerWidth/1080, innerHeight/1920); $('stage').style.transform = `scale(${s})`; }
+if (location.search.includes('render')) {
+  $('hint').remove(); seek(0);
+} else {
+  fit(); addEventListener('resize', fit);
+  const vo = $('vo'); let t0 = performance.now(), useAudio = false;
+  const loop = now => { const t = useAudio ? vo.currentTime : ((now - t0)/1000) % DURATION; seek(Math.min(t, DURATION)); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+  addEventListener('click', () => { vo.currentTime = 0; vo.play().then(() => useAudio = true).catch(() => { t0 = performance.now(); }); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && useAudio) vo.paused ? vo.play() : vo.pause(); });
+}
+</script>
+</body>
+</html>
