@@ -6,9 +6,9 @@ Each LINE = (cue id, text spoken, subtitle shown). Scenes start at their first l
 import asyncio, json, os, subprocess, sys
 import edge_tts
 
-VOICE = os.environ.get("VOICE", "ko-KR-InJoonNeural")
-RATE = os.environ.get("RATE", "+26%")
-PITCH = os.environ.get("PITCH", "-4Hz")
+VOICE = os.environ.get("VOICE", "ko-KR-SunHiNeural")
+RATE = os.environ.get("RATE", "+28%")
+PITCH = os.environ.get("PITCH", "+0Hz")
 HERE = os.path.dirname(os.path.abspath(__file__))
 TMP = os.path.join(HERE, "out", "audio")
 
