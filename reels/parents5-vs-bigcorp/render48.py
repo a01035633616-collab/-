@@ -13,9 +13,9 @@ def wav_read(p):
 
 LINES = [l.strip() for l in open(f"{D}/lines{TAG}.txt", encoding="utf-8") if l.strip()]
 NL = len(LINES)
-PRE = {1: 0.7, 2: 0.7, 3: 0.7, 4: 0.7, 5: 0.35}     # round card / blackout before narration
-POST = {0: 0.3, 1: 0.4, 2: 0.4, 3: 0.5, 4: 1.0, 5: 0.35, 6: 0.0}
-END = 3.9                                       # final screen after last line
+PRE = {1: 0.55, 2: 0.55, 3: 0.55, 4: 0.55, 5: 0.3}     # round card / blackout before narration
+POST = {0: 0.3, 1: 0.35, 2: 0.35, 3: 0.4, 4: 0.8, 5: 0.3, 6: 0.0}
+END = 3.3                                       # final screen after last line
 clips = []; t = 0.2; BND = []
 for i in range(NL):
     BND.append(t)
