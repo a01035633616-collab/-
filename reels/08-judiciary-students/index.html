@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#08 대법원장 탄핵 · 대학생 시국선언 릴스</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+  :root{--red:#e3262f;--red2:#ff4a52;--paper:#f4efe6;--ink:#07070a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#000;overflow:hidden}
+  body{display:flex;align-items:center;justify-content:center;font-family:'Noto Sans KR',sans-serif;color:#fff}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;flex:none;background:#08080b;transform-origin:center center}
+  #bg{position:absolute;inset:-60px;transform:scale(var(--z,1));
+    background:radial-gradient(900px 900px at 50% 38%,rgba(227,38,47,.30),transparent 62%),
+      radial-gradient(1200px 700px at 50% 110%,rgba(227,38,47,.22),transparent 60%),
+      linear-gradient(180deg,#121016,#050507)}
+  #bg::after{content:"";position:absolute;inset:0;opacity:.09;
+    background:repeating-linear-gradient(0deg,#fff 0 1px,transparent 1px 4px)}
+  #bar{position:absolute;top:0;left:0;height:10px;width:100%;transform-origin:left;background:var(--red)}
+  #brand{position:absolute;top:225px;left:0;right:0;text-align:center;font-weight:700;font-size:32px;letter-spacing:6px;color:#d9d2c6}
+  #brand b{display:inline-block;margin-left:12px;padding:6px 18px;border-radius:8px;background:var(--red);color:#fff;letter-spacing:1px;font-size:30px}
+  .hd{font-family:'Black Han Sans','Noto Sans KR',sans-serif;font-weight:400;letter-spacing:-1px;line-height:1.08}
+  .sh{text-shadow:0 8px 0 rgba(0,0,0,.6),0 0 40px rgba(0,0,0,.7)}
+  .scene{position:absolute;left:0;right:0;top:310px;bottom:560px;opacity:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 70px;gap:30px}
+  .el{will-change:transform,opacity}
+  .date{font-size:172px;letter-spacing:-6px;white-space:nowrap}
+  .stamp{display:inline-block;padding:16px 44px;border:9px solid var(--red2);border-radius:18px;color:#fff;font-size:92px;background:rgba(227,38,47,.2);transform:rotate(-5deg);box-shadow:0 0 50px rgba(227,38,47,.5)}
+  .line{font-size:76px;font-weight:900;line-height:1.2}
+  .line em{font-style:normal;color:#ffd400}
+  .gavel{width:300px;height:300px}
+  .steps{display:flex;flex-direction:column;gap:0;width:100%}
+  .st{display:flex;gap:28px;align-items:center;text-align:left;padding:26px 30px;border-radius:24px;background:rgba(255,255,255,.06);border:3px solid rgba(255,255,255,.18)}
+  .st .n{flex:none;width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Black Han Sans';font-size:48px;background:#fff;color:#111}
+  .st .t{font-size:58px;font-weight:900;line-height:1.2}
+  .st .t small{display:block;font-size:34px;font-weight:700;color:#cbc4b8}
+  .st.hot{border-color:var(--red2);background:rgba(227,38,47,.2)}.st.hot .n{background:var(--red);color:#fff}
+  .ar{font-size:56px;color:var(--red2);line-height:1.2}
+  .crowd{position:relative;width:100%;height:330px}
+  .crowd svg{position:absolute;bottom:0}
+  .count{font-size:200px;color:#ffd400;white-space:nowrap}
+  .q{font-family:'Black Han Sans';font-size:240px;line-height:.6;color:var(--red2);height:120px}
+  .quote{font-size:104px}
+  .quote em{font-style:normal;color:#fff;background:var(--red);padding:0 18px;border-radius:10px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .card{width:100%;padding:30px 30px;border-radius:26px;background:var(--paper);color:#111;font-weight:900;font-size:54px;word-break:keep-all;line-height:1.25}
+  .card small{display:block;font-size:34px;color:#6a6258;font-weight:700}
+  .dem{display:flex;flex-direction:column;gap:26px;width:100%}
+  .dm{display:flex;align-items:center;gap:30px;padding:30px 36px;border-radius:28px;background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.2);text-align:left}
+  .dm .who{flex:none;width:200px;font-family:'Black Han Sans';font-size:64px;color:#ffd400}
+  .dm .t{font-size:66px;font-weight:900}
+  .brush{display:inline-block;padding:18px 54px;font-size:110px;color:#fff;background:linear-gradient(100deg,transparent 0 2%,var(--red) 4% 96%,transparent 98%);transform:rotate(-3deg)}
+  .src{font-size:28px;color:#a59e93;font-weight:700;line-height:1.5}
+  #sub{position:absolute;left:60px;right:60px;top:1395px;display:flex;justify-content:center;pointer-events:none}
+  #sub span{display:inline-block;max-width:100%;padding:14px 34px;border-radius:18px;background:rgba(0,0,0,.78);border:3px solid rgba(255,255,255,.35);font-weight:900;font-size:54px;line-height:1.25;color:#fff;text-align:center}
+  #sub span:empty{display:none}
+  #sub span b{color:#ffd400}
+  #hint{position:fixed;bottom:10px;left:0;right:0;text-align:center;font:14px sans-serif;color:#777}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="bar"></div>
+  <div id="brand">2026 시국 <b>대법원장 탄핵</b></div>
+
+  <div class="scene" id="s1">
+    <svg class="el gavel" id="gv" viewBox="0 0 200 200"><g transform="rotate(-35 100 100)"><rect x="55" y="40" width="90" height="46" rx="10" fill="#e9e2d6"/><rect x="48" y="44" width="12" height="38" rx="4" fill="#bfb6a8"/><rect x="140" y="44" width="12" height="38" rx="4" fill="#bfb6a8"/><rect x="93" y="84" width="14" height="100" rx="6" fill="#cfc6b8"/></g><rect x="40" y="170" width="120" height="18" rx="6" fill="#e3262f"/></svg>
+    <div class="el hd date sh" id="s1a">2026.12.10</div>
+    <div class="el line" id="s1b">대법원장 <em>탄핵소추</em> 가결</div>
+    <div class="el hd stamp" id="s1c">헌정사 최초</div>
+  </div>
+
+  <div class="scene" id="s2">
+    <div class="steps">
+      <div class="el st" id="st1"><div class="n">1</div><div class="t">국회 탄핵소추 가결<small>12월 10일 · 찬성 169표</small></div></div>
+      <div class="el ar" id="ar1">▼</div>
+      <div class="el st hot" id="st2"><div class="n">2</div><div class="t">대법원장 직무 정지<small>대법관 권한대행 체제</small></div></div>
+      <div class="el ar" id="ar2">▼</div>
+      <div class="el st" id="st3"><div class="n">3</div><div class="t">헌법재판소 심판<small>접수 후 180일 이내 선고가 원칙</small></div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s3">
+    <div class="el hd sh" id="s3a" style="font-size:150px">12.23 신촌</div>
+    <div class="el hd count" id="counter">30여 개</div>
+    <div class="el line" id="s3c">대학 총학생회가 <em>일어섰다</em></div>
+    <div class="crowd" id="crowd"></div>
+  </div>
+
+  <div class="scene" id="s4">
+    <div class="el q" id="q1">“</div>
+    <div class="el hd quote" id="s4a">사법부에 대한<br><em>정치 보복</em></div>
+    <div class="el card" id="s4b"><small>대학생 공동 시국선언</small>“조희대 개인을 옹호하는 게 아니다”</div>
+  </div>
+
+  <div class="scene" id="s5">
+    <div class="el hd sh" id="s5h" style="font-size:96px">그들의 요구</div>
+    <div class="dem">
+      <div class="el dm" id="d1"><div class="who">국회</div><div class="t">사법부 압박 중단</div></div>
+      <div class="el dm" id="d2" style="border-color:#ff4a52;background:rgba(227,38,47,.18)"><div class="who">헌재</div><div class="t">신속·공정한 심판</div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s6">
+    <div class="el hd sh" id="s6a" style="font-size:120px">판사가 흔들리면<br><span style="color:#ffd400">내 재판</span>도 흔들린다</div>
+    <div class="el hd brush" id="s6b">침묵하지 말자</div>
+    <div class="el src" id="s6s">출처: 언론 보도 종합(12/23 기준) · 참여 대학 수는 보도마다 차이<br>탄핵 심판은 헌법재판소 심리 중</div>
+  </div>
+  <div id="sub"><span id="subt"></span></div>
+</div>
+<audio id="vo" src="out/narration.wav" preload="auto"></audio>
+<div id="hint">클릭하면 소리와 함께 처음부터 재생 · 스페이스: 일시정지</div>
+
+<script src="timeline.js"></script>
+<script>
+const TL = window.TL, DURATION = TL.duration;
+const L = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => L[id].start, E = id => L[id].end;
+const $ = id => document.getElementById(id);
+const anims = [];
+const add = (el, kf, at, dur, easing='cubic-bezier(.2,.9,.25,1.2)', fill='both') => {
+  const a = el.animate(kf, {delay: Math.max(0, at)*1000, duration: dur*1000, easing, fill});
+  a.pause(); anims.push(a); return a;
+};
+const FX = {
+  up:    [{opacity:0, transform:'translateY(80px)'}, {opacity:1, transform:'translateY(0)'}],
+  pop:   [{opacity:0, transform:'scale(.3)'}, {opacity:1, transform:'scale(1.06)', offset:.7}, {opacity:1, transform:'scale(1)'}],
+  slam:  [{opacity:0, transform:'scale(2.6)'}, {opacity:1, transform:'scale(.96)', offset:.75}, {opacity:1, transform:'scale(1)'}],
+  stamp: [{opacity:0, transform:'scale(3) rotate(-20deg)'}, {opacity:1, transform:'scale(.95) rotate(-5deg)', offset:.7}, {opacity:1, transform:'scale(1) rotate(-5deg)'}],
+  left:  [{opacity:0, transform:'translateX(-140px)'}, {opacity:1, transform:'translateX(0)'}],
+  right: [{opacity:0, transform:'translateX(140px)'}, {opacity:1, transform:'translateX(0)'}],
+  brush: [{opacity:0, transform:'rotate(-3deg) scaleX(0)'}, {opacity:1, transform:'rotate(-3deg) scaleX(1)'}],
+  drop:  [{opacity:0, transform:'translateY(-300px) rotate(-30deg)'}, {opacity:1, transform:'translateY(0) rotate(0)'}],
+};
+const fx = (id, type, at, dur=.4) => add($(id), FX[type], at, dur);
+const shake = (id, at) => add($(id), [0,1,2,3,4,5,6].map(k=>({translate: k===6?'0 0':`${(k%2?1:-1)*16}px ${(k%3-1)*10}px`})), at, .35, 'linear', 'none');
+const pulse = (id, at, base='') => add($(id), [{transform:base+' scale(1)'},{transform:base+' scale(1.07)'},{transform:base+' scale(1)'}], at, .5, 'ease-in-out', 'none');
+
+// crowd: rows of silhouettes rising up
+const crowd = $('crowd'); let html = '';
+for (let r = 0; r < 3; r++) for (let i = 0; i < 9 + r; i++) {
+  const w = 120 - r*14, x = (i + (r%2)*.5) * (1080-140)/(9+r) - 10, sh = 1 - r*.25;
+  html += `<svg class="p" data-r="${r}" width="${w}" height="${w*1.5}" viewBox="0 0 40 60" style="left:${x}px;bottom:${r*40}px;opacity:0;z-index:${3-r}"><circle cx="20" cy="12" r="9" fill="rgba(${255*sh|0},${80*sh|0},${80*sh|0},1)"/><path d="M4 60 Q4 24 20 24 Q36 24 36 60Z" fill="rgba(${255*sh|0},${70*sh|0},${70*sh|0},1)"/></svg>`;
+}
+crowd.innerHTML = html;
+const COUNT_FROM = C('s3a') + .9, COUNT_TO = C('s3b') + .6;
+
+// scenes
+const order = [...new Set(TL.lines.map(l => l.scene))];
+const sceneIn = order.map(sc => Math.max(0, TL.lines.find(l => l.scene === sc).start - .12));
+order.forEach((sc, k) => {
+  const i = k ? sceneIn[k] : 0, o = order[k+1] ? sceneIn[k+1] : DURATION + 1;
+  add($(sc), [{opacity:0},{opacity:1}], i, .2, 'linear', 'both');
+  add($(sc), [{opacity:1, filter:'blur(0)'},{opacity:0, filter:'blur(14px)'}], o-.2, .2, 'linear', 'forwards');
+});
+add($('bar'), [{transform:'scaleX(0)'},{transform:'scaleX(1)'}], 0, DURATION, 'linear');
+
+// S1 hook
+add($('s1'), [{transform:'scale(1.35)'},{transform:'scale(1)'}], 0, .35, 'cubic-bezier(.2,.9,.25,1)', 'none');
+fx('s1a','slam',0,.3); shake('s1a',.25); fx('s1b','up',C('s1b')); fx('gv','drop',C('s1b')+1.1,.25); shake('gv',C('s1b')+1.3);
+fx('s1c','stamp',E('s1b')-.05,.3); shake('s1',E('s1b'));
+// S2 steps
+fx('st1','left',C('s2a')); fx('ar1','up',C('s2a')+.5,.25); fx('st2','slam',C('s2a')+.7,.3); shake('st2',C('s2a')+.95);
+fx('ar2','up',C('s2a')+1.5,.25); fx('st3','left',C('s2a')+1.7); pulse('st3',E('s2a')-.4);
+// S3 students
+fx('s3a','slam',C('s3a'),.3); fx('counter','pop',C('s3a')+.8); fx('s3c','up',C('s3b')+.3);
+document.querySelectorAll('#crowd .p').forEach((p, k) => {
+  const r = +p.dataset.r, at = C('s3b') + .1 + (2-r)*.35 + (k%5)*.05;
+  add(p, [{opacity:0, transform:'translateY(160px)'},{opacity:1, transform:'translateY(0)'}], at, .5);
+});
+pulse('counter', COUNT_TO);
+// S4 quote
+fx('q1','pop',C('s4a')); fx('s4a','slam',C('s4a')+.2,.3); shake('s4a',C('s4a')+1.4); fx('s4b','up',C('s4b'));
+// S5 demands
+fx('s5h','pop',C('s5a')-.1); fx('d1','left',C('s5a')+.1); fx('d2','right',C('s5b')); pulse('d2',E('s5b')-.1);
+// S6 CTA
+fx('s6a','slam',C('s6a'),.35); shake('s6a',C('s6a')+.3); fx('s6b','brush',C('s6b'),.35); pulse('s6b',C('s6b')+1.5,'rotate(-3deg)'); fx('s6s','up',C('s6b')+.6);
+
+const counter = $('counter'), subt = $('subt');
+let curSub = null;
+function seek(t){
+  for (const a of anims) a.currentTime = t*1000;
+  const p = Math.min(1, Math.max(0, (t-COUNT_FROM)/(COUNT_TO-COUNT_FROM)));
+  counter.textContent = p>=1 ? '30여 개' : Math.round(30*(1-Math.pow(1-p,3))) + '개';
+  $('stage').style.setProperty('--z', 1 + .04*((t%8)/8));
+  // subtitle: current line (held through short pauses)
+  let line = null;
+  for (const l of TL.lines) if (t >= l.start - .05 && t < l.end + .35) line = l;
+  if (line !== curSub) { curSub = line; subt.innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>') : ''; }
+  if (line) { const q = Math.min(1, (t - line.start + .05)/.12); subt.style.transform = `scale(${.85 + .15*q})`; subt.style.opacity = q; }
+}
+window.seek = seek; window.DURATION = DURATION;
+
+function fit(){ const s = Math.min(innerWidth/1080, innerHeight/1920); $('stage').style.transform = `scale(${s})`; }
+if (location.search.includes('render')) {
+  $('hint').remove(); seek(0);
+} else {
+  // preview: the narration audio is the clock (click to start with sound)
+  fit(); addEventListener('resize', fit);
+  const vo = $('vo'); let t0 = performance.now(), useAudio = false;
+  const loop = now => {
+    const t = useAudio ? vo.currentTime : ((now - t0)/1000) % DURATION;
+    seek(Math.min(t, DURATION)); requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+  vo.addEventListener('ended', () => { vo.currentTime = 0; vo.play(); });
+  addEventListener('click', () => { vo.currentTime = 0; vo.play().then(() => useAudio = true).catch(() => { t0 = performance.now(); }); });
+  addEventListener('keydown', e => { if (e.code === 'Space' && useAudio) vo.paused ? vo.play() : vo.pause(); });
+}
+</script>
+</body>
+</html>
