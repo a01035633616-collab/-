@@ -14,7 +14,7 @@ def wav_read(p):
 LINES = [l.strip() for l in open(f"{D}/lines{TAG}.txt", encoding="utf-8") if l.strip()]
 NL = len(LINES)
 PRE = {1: 0.55, 2: 0.55, 3: 0.55, 4: 0.3}     # round card / blackout before narration
-POST = {0: 0.25, 1: 0.3, 2: 0.3, 3: 0.6, 4: 0.25, 5: 0.0}
+POST = {0: 0.25, 1: 0.3, 2: 0.3, 3: 0.5, 4: 0.2, 5: 0.5, 6: 0.0}
 END = 3.0                                       # final screen after last line
 clips = []; t = 0.2; BND = []
 for i in range(NL):
@@ -38,7 +38,8 @@ T_SUPER = -99
 T_GROW0, T_GROW1 = S[3][0] + 0.05, S[3][0] + dur(3) * 0.9
 T_DARK = BND[4] + 0.02
 T_CROSS = S[4][0] + dur(4) * 0.35
-T_CLASH = S[5][0] + 0.5
+T_CLASH = S[6][0] + 0.5
+T_MORE = [S[5][0] + dur(5) * f for f in (0.0, 0.3, 0.62)]
 SCORE_T = [(R1_HITS[-1] + 0.4, "1 : 0"), (R2_HITS[-1] + 0.4, "1 : 1"), (T_GROW1 + 0.3, "2 : 1")]
 CUTS = sorted(BND[1:NL] + [S[k][0] for k in PRE] + [T_VS, S[1][0] + dur(1) * 0.5, S[2][0] + dur(2) * 0.55, T_CROSS, T_END])
 
@@ -469,8 +470,8 @@ def sc4(fr, t):
         badge(fr, "연봉·저축이 30년 내내 그대로일 때", W / 2, 1410, 40, (110, 60, 180), WHITE, clamp01((l2 - 0.5) / 0.2))
         sparks(fr, t, T_CROSS, cx, cy, 30)
 
-def sc5(fr, t):
-    lt = t - S[5][0]
+def sc6(fr, t):
+    lt = t - S[6][0]
     q = clamp01(lt / 0.5)
     slowp = ease_out(q) * 0.75 if t < T_CLASH else 0.75
     sx = 80 * ease_out(q); ax = -80 * ease_out(q)
@@ -514,7 +515,29 @@ def sc_end(fr, t):
     paste(fr, text_img("Merry Christmas", 44, fill="gold", shadow=False), W / 2, 1520, 1, clamp01((lt - 0.5) / 0.3))
     note(fr, "※ 연봉·저축 고정 · 매년 말 저축 복리 · 수익률 5% 가정 · 세금·수수료 제외", 1, y=1600, sz=28)
 
-SCENES = [sc0, sc1, sc2, sc3, sc4, sc5]
+def sc5(fr, t):
+    lt = t - S[5][0]
+    fr.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, 150)))
+    a = clamp01(lt / 0.2)
+    rrect(fr, (60, 330, 1020, 1420), 30, (6, 10, 24, int(235 * a)), GD + (int(255 * a),), 3)
+    paste(fr, text_img("모은 돈이 더 많다면?", 66, fill=WHITE, stroke=4, stroke_fill=INK), W / 2, 420, 1, a)
+    paste(fr, text_img("연봉 1억(0원 + 연 5,600만) 이 따라잡는 데", 34, fill=(190, 200, 225), shadow=False), W / 2, 500, 1, a)
+    rows = (("3억", "9년", "39세쯤 역전", (255, 215, 90)), ("5억", "19년", "49세쯤 역전", (255, 170, 60)), ("10억", "불가", "평생 못 뒤집음", (255, 80, 80)))
+    for i, (amt, yrs, sub, col) in enumerate(rows):
+        t0 = T_MORE[i]
+        if t < t0: continue
+        y = 640 + i * 230; q = clamp01((t - t0) / 0.2)
+        rrect(fr, (110, y - 90, 970, y + 90), 24, darken(APT, 0.35) + (int(230 * q),), col + (int(255 * q),), 4)
+        paste(fr, text_img(amt, 80, fill=(200, 225, 255), stroke=3, stroke_fill=INK, glow=APT), 250, y, pop(t, t0, 0.25), 1)
+        paste(fr, text_img("→", 60, fill=WHITE, shadow=False), 400, y, 1, q)
+        paste(fr, text_img(yrs, 90, fill=col, stroke=4, stroke_fill=INK), 560, y, pop(t, t0 + 0.08, 0.25), 1)
+        paste(fr, text_img(sub, 44, fill=WHITE, shadow=False), 810, y, 1, q)
+        if i == 2: sparks(fr, t, t0, 560, y, 30)
+    if t > T_MORE[2] + 0.4:
+        badge(fr, "10억의 이자 연 5,000만 > 저축 차이 연 4,100만", W / 2, 1330, 34, (150, 25, 35), WHITE, clamp01((t - T_MORE[2] - 0.4) / 0.2))
+    note(fr, "※ 약 8.2억 이상이면 이자가 저축 차이보다 커서 역전 불가 · 연 5% 가정", 1, y=1820, sz=27)
+
+SCENES = [sc0, sc1, sc2, sc3, sc4, sc5, sc6]
 ROUNDS = {1: (1, "연봉 대결"), 2: (2, "현재 자산 대결"), 3: (3, "미래 자산 대결")}
 
 def render(fi):
@@ -525,7 +548,7 @@ def render(fi):
     dark = k == 4 and t >= T_DARK
     spot_sweep(fr, t, 0.3 if dark else 1.0)
     xmas_lights(fr, t, 0.5 if dark else 1.0)
-    crowd_flash(fr, t, 0.2 if dark else (1.6 if k in (0, 5) or t >= T_END else 1.0))
+    crowd_flash(fr, t, 0.2 if dark else (1.6 if k in (0, 6) or t >= T_END else 1.0))
     if t >= T_END:
         sc5(fr, T_END - 0.01) if False else duel(fr, T_CLASH, "angry", "angry", sp=0.75, ap=0.75, sx=80, ax=-80, items=False)
         sc_end(fr, t)
@@ -549,7 +572,7 @@ def render(fi):
     if fl > 0: fr.alpha_composite(Image.new("RGBA", (W, H), (255, 236, 200, int(140 * fl))))
     seg0 = max([c for c in CUTS if c <= t] + [0])
     z = 1.0 + pz + 0.035 * clamp01((t - seg0) / 3.0)
-    if k == 5 and T_CLASH > t: z += 0.08 * ease_out(clamp01((t - S[5][0]) / 0.5))   # slow push-in
+    if k == 6 and T_CLASH > t: z += 0.08 * ease_out(clamp01((t - S[6][0]) / 0.5))   # slow push-in
     if z > 1.001:
         cw, ch = int(W / z), int(H / z)
         shake = pz > 0.03
@@ -640,6 +663,8 @@ def build_audio():
     add(sfx, boom, T_GROW1, 0.5); add(sfx, crowd, T_GROW1 + 0.3, 0.4)
     add(sfx, boom, T_DARK, 0.6); add(sfx, alarm, T_DARK + 0.05, 0.3)
     add(sfx, riser, T_CROSS - 0.8, 0.3); add(sfx, boom, T_CROSS, 0.7); add(sfx, crowd, T_CROSS + 0.1, 0.5)
+    for j, te in enumerate(T_MORE): add(sfx, boom, te + 0.05, 0.45 + 0.2 * (j == 2)); add(sfx, punch, te + 0.05, 0.6)
+    add(sfx, alarm, T_MORE[2] + 0.1, 0.25); add(sfx, crowd, T_MORE[2] + 0.2, 0.45)
     add(sfx, riser, T_CLASH - 1.1, 0.3); add(sfx, boom, T_CLASH, 0.9)
     add(sfx, crowd, T_END, 0.55); add(sfx, bell, T_END + 0.1, 0.55); add(sfx, bell, T_END + 0.45, 0.5); add(sfx, crowd, T_END + 2.0, 0.5)
     # jingle bells over the end screen
