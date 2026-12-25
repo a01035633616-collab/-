@@ -442,7 +442,8 @@ def draw_chart(fr, yrs, mark=None):
 def sc3(fr, t):
     p = ease_out(clamp01((t - T_GROW0) / (T_GROW1 - T_GROW0)))
     draw_chart(fr, 30 * p)
-    if t > T_GROW1 + 0.3: result_banner(fr, t, T_GROW1 + 0.3, "미래 자산 — 연봉 1억 승리", STK, y0=1410)
+    badge(fr, "3억도 연 5%로 굴림 → 60세 약 13억", W / 2, 1395, 36, (25, 55, 140), WHITE, clamp01((t - S[3][0] - 0.6) / 0.2))
+    if t > T_GROW1 + 0.3: result_banner(fr, t, T_GROW1 + 0.3, "미래 자산 — 연봉 1억 승리", STK, y0=1450)
     note(fr, "※ 가상 조건 · 연봉·저축 고정 · 매년 말 저축 · 연 5% 복리 · 세금·수수료 제외", 1, y=1820, sz=27)
 
 def sc4(fr, t):
