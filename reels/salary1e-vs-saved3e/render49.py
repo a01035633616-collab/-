@@ -14,8 +14,8 @@ def wav_read(p):
 LINES = [l.strip() for l in open(f"{D}/lines{TAG}.txt", encoding="utf-8") if l.strip()]
 NL = len(LINES)
 PRE = {1: 0.55, 2: 0.55, 3: 0.55, 4: 0.3}     # round card / blackout before narration
-POST = {0: 0.3, 1: 0.35, 2: 0.35, 3: 0.8, 4: 0.3, 5: 0.0}
-END = 3.3                                       # final screen after last line
+POST = {0: 0.25, 1: 0.3, 2: 0.3, 3: 0.6, 4: 0.25, 5: 0.0}
+END = 3.0                                       # final screen after last line
 clips = []; t = 0.2; BND = []
 for i in range(NL):
     BND.append(t)
@@ -236,8 +236,9 @@ def hud(fr, t):
 
 def chunks(line):
     parts, cur = [], ""
-    for ch in line:
+    for i, ch in enumerate(line):
         cur += ch
+        if ch == "." and i + 1 < len(line) and line[i + 1].isdigit(): continue
         if ch in ".?!," and len(cur.strip()) >= 6:
             parts.append(cur.strip()); cur = ""
     if cur.strip(): parts.append(cur.strip())
@@ -346,14 +347,16 @@ def sc0(fr, t):
     badge(fr, "🎄 크리스마스 특집", W / 2, 300, 44, (30, 120, 60), WHITE, clamp01((lt - 0.1) / 0.2)) if False else None
     rrect(fr, (W / 2 - 330, 262, W / 2 + 330, 340), 39, (25, 110, 55, int(240 * clamp01(lt / 0.2))), WHITE + (int(255 * clamp01(lt / 0.2)),), 3)
     paste(fr, emoji("🎄", 46), W / 2 - 280, 301, 1, clamp01(lt / 0.2)); paste(fr, emoji("🎅", 46), W / 2 + 280, 301, 1, clamp01(lt / 0.2))
-    paste(fr, text_img("크리스마스 특집 · 30세", 44, fill=WHITE, shadow=False), W / 2, 301, 1, clamp01(lt / 0.2))
+    paste(fr, text_img("30세 · 부채 없음 · 연 5% 가정", 40, fill=WHITE, shadow=False), W / 2, 301, 1, clamp01(lt / 0.2))
     if t >= T_VS:
         l2 = t - T_VS
         star_burst(fr, W / 2, 880, 210 * ease_back(l2 / 0.3), (255, 190, 40), 1, n=14, rot=l2, outline=WHITE)
         paste(fr, text_img("VS", 230, fill="gold", stroke=10, stroke_fill=INK, glow=(255, 160, 30)), W / 2, 870, pop(t, T_VS, 0.3), 1)
         sparks(fr, t, T_VS, W / 2, 880, 40)
-        paste(fr, text_img("연봉 1억 · 통장 0원", 44, fill=WHITE, glow=STK), 270, 470, 1, clamp01((l2 - 0.2) / 0.2))
-        paste(fr, text_img("연봉 4천 · 통장 3억", 44, fill=WHITE, glow=APT), 810, 470, 1, clamp01((l2 - 0.35) / 0.2))
+        paste(fr, text_img("저축 연 4,000만", 38, fill="gold", shadow=False), 270, 510, 1, clamp01((l2 - 0.3) / 0.2))
+        paste(fr, text_img("저축 연 1,500만", 38, fill=(200, 225, 255), shadow=False), 810, 510, 1, clamp01((l2 - 0.45) / 0.2))
+        paste(fr, text_img("연봉 1억 · 통장 0원", 44, fill=WHITE, glow=STK), 270, 450, 1, clamp01((l2 - 0.2) / 0.2))
+        paste(fr, text_img("연봉 4천 · 통장 3억", 44, fill=WHITE, glow=APT), 810, 450, 1, clamp01((l2 - 0.35) / 0.2))
 
 def gold_stack(fr, cx, base_y, n, a=1.0):
     for i in range(n):
@@ -381,7 +384,7 @@ def sc1(fr, t):
             ph = ((lt - 0.1) * 0.9 + i / 10) % 1
             paste(fr, bill_img(), JX - 200 + (i * 41) % 400, 560 + ph * 700, 1, 0.9 * (1 - ph), rot=int(ph * 360 + i * 30) % 360)
     duel(fr, t, "happy" if 0.5 < sh < 3 else "angry", "hurt" if sh < 0.8 else "angry", sp=sp, arot=(-7 if sh < 0.25 else 0), ax=(30 if sh < 0.25 else 0))
-    money_panel(fr, lt, "1억", "4천", sub=("연봉", "연봉"))
+    money_panel(fr, lt, "연봉 1억", "연봉 4천", sub=("매년 4,000만 저축", "매년 1,500만 저축"))
     for x in R1_HITS:
         impact(fr, t, x, WX - 140, CY - 20, (255, 225, 60))
         shockwave(fr, t, x, WX - 140, CY, (255, 215, 90), 500)
@@ -394,7 +397,7 @@ def sc2(fr, t):
     ap = punch_val(t, R2_HITS); sh = since(t, R2_HITS)
     gold_stack(fr, W - 110, 1320, int(clamp01(lt / 0.8) * 7), 1)
     duel(fr, t, "hurt" if sh < 0.8 else "angry", "happy" if 0.6 < sh < 9 else "angry", ap=ap, srot=(7 if sh < 0.25 else 0), sx=(-30 if sh < 0.25 else 0))
-    money_panel(fr, lt, "0원", "3억", sub=("모은 돈", "모은 돈"))
+    money_panel(fr, lt, "0원", "3억", sub=("지금 모은 돈", "지금 모은 돈"))
     for x in R2_HITS:
         impact(fr, t, x, JX + 140, CY - 20, (150, 200, 255))
         shockwave(fr, t, x, JX + 140, CY, (150, 200, 255), 600)
@@ -428,8 +431,8 @@ def draw_chart(fr, yrs, mark=None):
         xx = X(n) - (60 if n == 30 else 0)
         badge(fr, a_, xx, Y(ra) - 45 * up, 32, (150, 25, 35), WHITE, 1)
         badge(fr, b_, xx, Y(rb) + 45 * up, 32, (25, 55, 140), WHITE, 1)
-    paste(fr, text_img("연봉 1억", 34, fill=WHITE, glow=STK, shadow=False), 300, y0 - 125, 1, 1)
-    paste(fr, text_img("연봉 4천 · 3억", 34, fill=WHITE, glow=APT, shadow=False), 790, y0 - 125, 1, 1)
+    paste(fr, text_img("0원 + 연 4,000만 저축", 32, fill=WHITE, glow=STK, shadow=False), 300, y0 - 125, 1, 1)
+    paste(fr, text_img("3억 + 연 1,500만 저축", 32, fill=WHITE, glow=APT, shadow=False), 790, y0 - 125, 1, 1)
     paste(fr, text_img(f"{fv(yrs, 0, 0.4):.2f}억", 62, fill="gold", stroke=3, stroke_fill=INK), 300, y0 - 60, 1, 1)
     paste(fr, text_img(f"{fv(yrs, 3, 0.15):.2f}억", 62, fill=(200, 225, 255), stroke=3, stroke_fill=INK), 790, y0 - 60, 1, 1)
     paste(fr, text_img(f"{30 + int(yrs)}세", 40, fill=GOLD[0], shadow=False), W / 2, y0 - 60, 1, 1)
@@ -458,9 +461,9 @@ def sc4(fr, t):
         d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=GOLD[0] + (255,), width=8)
         fr.alpha_composite(lay)
         star_burst(fr, cx, cy, 34, (255, 210, 60), 1, n=8, rot=t * 2, outline=WHITE)
-        rrect(fr, (150, 640, 930, 850), 30, (8, 10, 24, int(225 * clamp01(l2 / 0.15))), GD + (255,), 3)
+        rrect(fr, (90, 640, 990, 850), 30, (8, 10, 24, int(225 * clamp01(l2 / 0.15))), GD + (255,), 3)
         paste(fr, text_img("약 19년 만에 역전!", 78, fill="gold", stroke=4, stroke_fill=INK, glow=(255, 160, 30)), W / 2, 700, pop(l2, 0.0), 1)
-        paste(fr, text_img("49세쯤 크로스!", 60, fill=WHITE, stroke=4, stroke_fill=INK), W / 2, 800, pop(l2, 0.25), 1)
+        paste(fr, text_img("매년 2,500만 원 더 저축 → 49세쯤 역전", 44, fill=WHITE, stroke=3, stroke_fill=INK), W / 2, 800, pop(l2, 0.25), 1)
         badge(fr, "연봉·저축이 30년 내내 그대로일 때", W / 2, 1410, 40, (110, 60, 180), WHITE, clamp01((l2 - 0.5) / 0.2))
         sparks(fr, t, T_CROSS, cx, cy, 30)
 
