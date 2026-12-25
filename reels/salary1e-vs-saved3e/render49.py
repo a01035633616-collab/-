@@ -353,7 +353,7 @@ def sc0(fr, t):
         star_burst(fr, W / 2, 880, 210 * ease_back(l2 / 0.3), (255, 190, 40), 1, n=14, rot=l2, outline=WHITE)
         paste(fr, text_img("VS", 230, fill="gold", stroke=10, stroke_fill=INK, glow=(255, 160, 30)), W / 2, 870, pop(t, T_VS, 0.3), 1)
         sparks(fr, t, T_VS, W / 2, 880, 40)
-        paste(fr, text_img("저축 연 4,000만", 38, fill="gold", shadow=False), 270, 510, 1, clamp01((l2 - 0.3) / 0.2))
+        paste(fr, text_img("저축 연 5,600만", 38, fill="gold", shadow=False), 270, 510, 1, clamp01((l2 - 0.3) / 0.2))
         paste(fr, text_img("저축 연 1,500만", 38, fill=(200, 225, 255), shadow=False), 810, 510, 1, clamp01((l2 - 0.45) / 0.2))
         paste(fr, text_img("연봉 1억 · 통장 0원", 44, fill=WHITE, glow=STK), 270, 450, 1, clamp01((l2 - 0.2) / 0.2))
         paste(fr, text_img("연봉 4천 · 통장 3억", 44, fill=WHITE, glow=APT), 810, 450, 1, clamp01((l2 - 0.35) / 0.2))
@@ -384,7 +384,8 @@ def sc1(fr, t):
             ph = ((lt - 0.1) * 0.9 + i / 10) % 1
             paste(fr, bill_img(), JX - 200 + (i * 41) % 400, 560 + ph * 700, 1, 0.9 * (1 - ph), rot=int(ph * 360 + i * 30) % 360)
     duel(fr, t, "happy" if 0.5 < sh < 3 else "angry", "hurt" if sh < 0.8 else "angry", sp=sp, arot=(-7 if sh < 0.25 else 0), ax=(30 if sh < 0.25 else 0))
-    money_panel(fr, lt, "연봉 1억", "연봉 4천", sub=("매년 4,000만 저축", "매년 1,500만 저축"))
+    money_panel(fr, lt, "연봉 1억", "연봉 4천", sub=("매년 5,600만 저축", "매년 1,500만 저축"))
+    note(fr, "※ 세후 약 7,700만 − 1인 가구 평균 소비 약 2,100만(월 176만) ≈ 5,600만", 1, y=1820, sz=27)
     for x in R1_HITS:
         impact(fr, t, x, WX - 140, CY - 20, (255, 225, 60))
         shockwave(fr, t, x, WX - 140, CY, (255, 215, 90), 500)
@@ -411,29 +412,29 @@ def draw_chart(fr, yrs, mark=None):
     x0, y0, x1, y1 = CH
     rrect(fr, (x0 - 90, y0 - 170, x1 + 50, y1 + 100), 30, (6, 10, 24, 235), GD + (255,), 3)
     def X(n): return x0 + n / 30 * (x1 - x0)
-    def Y(v): return y1 - v / 28 * (y1 - y0)
+    def Y(v): return y1 - v / 40 * (y1 - y0)
     lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
-    for v in (10, 20): d.line((x0, Y(v), x1, Y(v)), fill=(80, 90, 120, 120), width=2)
+    for v in (10, 20, 30): d.line((x0, Y(v), x1, Y(v)), fill=(80, 90, 120, 120), width=2)
     for n in (10, 20, 30): d.line((X(n), y0, X(n), y1), fill=(120, 110, 80, 90), width=2)
     fr.alpha_composite(lay)
-    for v in (10, 20): paste(fr, text_img(f"{v}억", 28, fill=(150, 160, 190), shadow=False), x0 - 40, Y(v), 1, 1)
+    for v in (10, 20, 30): paste(fr, text_img(f"{v}억", 28, fill=(150, 160, 190), shadow=False), x0 - 40, Y(v), 1, 1)
     for n, lab in ((0, "30세"), (10, "40세"), (20, "50세"), (30, "60세")): paste(fr, text_img(lab, 30, fill=(170, 180, 205), shadow=False), X(n), y1 + 40, 1, 1)
-    for p0, sv, col in ((0, 0.4, STK), (3, 0.15, APT)):
+    for p0, sv, col in ((0, 0.56, STK), (3, 0.15, APT)):
         n = max(2, int(yrs * 4) + 1)
         pts = [(X(i / 4), Y(fv(i / 4, p0, sv))) for i in range(n)]
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
         d.line(pts, fill=col + (255,), width=12, joint="curve")
         fr.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10))); fr.alpha_composite(lay)
-    for n, (a_, b_) in ((10, ("5.03억", "6.77억")), (20, ("13.23억", "12.92억")), (30, ("26.58억", "22.93억"))):
+    for n, (a_, b_) in ((10, ("7.04억", "6.77억")), (20, ("18.52억", "12.92억")), (30, ("37.21억", "22.93억"))):
         if yrs + 0.01 < n: continue
-        ra, rb = fv(n, 0, 0.4), fv(n, 3, 0.15)
+        ra, rb = fv(n, 0, 0.56), fv(n, 3, 0.15)
         up = 1 if ra > rb else -1
         xx = X(n) - (60 if n == 30 else 0)
         badge(fr, a_, xx, Y(ra) - 45 * up, 32, (150, 25, 35), WHITE, 1)
         badge(fr, b_, xx, Y(rb) + 45 * up, 32, (25, 55, 140), WHITE, 1)
-    paste(fr, text_img("0원 + 연 4,000만 저축", 32, fill=WHITE, glow=STK, shadow=False), 300, y0 - 125, 1, 1)
+    paste(fr, text_img("0원 + 연 5,600만 저축", 32, fill=WHITE, glow=STK, shadow=False), 300, y0 - 125, 1, 1)
     paste(fr, text_img("3억 + 연 1,500만 저축", 32, fill=WHITE, glow=APT, shadow=False), 790, y0 - 125, 1, 1)
-    paste(fr, text_img(f"{fv(yrs, 0, 0.4):.2f}억", 62, fill="gold", stroke=3, stroke_fill=INK), 300, y0 - 60, 1, 1)
+    paste(fr, text_img(f"{fv(yrs, 0, 0.56):.2f}억", 62, fill="gold", stroke=3, stroke_fill=INK), 300, y0 - 60, 1, 1)
     paste(fr, text_img(f"{fv(yrs, 3, 0.15):.2f}억", 62, fill=(200, 225, 255), stroke=3, stroke_fill=INK), 790, y0 - 60, 1, 1)
     paste(fr, text_img(f"{30 + int(yrs)}세", 40, fill=GOLD[0], shadow=False), W / 2, y0 - 60, 1, 1)
     return X, Y
@@ -455,15 +456,15 @@ def sc4(fr, t):
         paste(fr, text_img("⚠ 잠깐!", 150, fill=(255, 70, 70), stroke=7, stroke_fill=INK, glow=(255, 0, 0)), W / 2, 820, pop(t, T_DARK + 0.05, 0.2), 1)
     else:
         l2 = t - T_CROSS
-        n = 18.78; cx, cy = X(n), Y(fv(n, 0, 0.4))
+        n = 9.33; cx, cy = X(n), Y(fv(n, 0, 0.56))
         r = 40 + 30 * math.sin(t * 8)
         lay = Image.new("RGBA", (W, H), (0, 0, 0, 0)); d = ImageDraw.Draw(lay)
         d.ellipse((cx - r, cy - r, cx + r, cy + r), outline=GOLD[0] + (255,), width=8)
         fr.alpha_composite(lay)
         star_burst(fr, cx, cy, 34, (255, 210, 60), 1, n=8, rot=t * 2, outline=WHITE)
         rrect(fr, (90, 640, 990, 850), 30, (8, 10, 24, int(225 * clamp01(l2 / 0.15))), GD + (255,), 3)
-        paste(fr, text_img("약 19년 만에 역전!", 78, fill="gold", stroke=4, stroke_fill=INK, glow=(255, 160, 30)), W / 2, 700, pop(l2, 0.0), 1)
-        paste(fr, text_img("매년 2,500만 원 더 저축 → 49세쯤 역전", 44, fill=WHITE, stroke=3, stroke_fill=INK), W / 2, 800, pop(l2, 0.25), 1)
+        paste(fr, text_img("단 9년 만에 역전!", 78, fill="gold", stroke=4, stroke_fill=INK, glow=(255, 160, 30)), W / 2, 700, pop(l2, 0.0), 1)
+        paste(fr, text_img("매년 4,100만 원 더 저축 → 39세쯤 역전", 44, fill=WHITE, stroke=3, stroke_fill=INK), W / 2, 800, pop(l2, 0.25), 1)
         badge(fr, "연봉·저축이 30년 내내 그대로일 때", W / 2, 1410, 40, (110, 60, 180), WHITE, clamp01((l2 - 0.5) / 0.2))
         sparks(fr, t, T_CROSS, cx, cy, 30)
 
