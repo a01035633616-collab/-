@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 3D — 집주인이 보증금을 늦게 돌려주면 이자도 받을 수 있다고?</title>
+<!--
+  3D cinematic reel (no character): a Korean apartment on moving day, built in three.js.
+  Moving boxes, wrapped sofa, front door + shoe cabinet + keys, phone, desk with lease contract and laptop,
+  wall calendar, window onto a Seoul skyline with a day/night time-lapse, a floating 3D day-calendar for the
+  delay-interest calculation, glass condition panels, and documents for the how-to section.
+  PBR materials, ACES tone mapping, soft shadows, fog, motes. CPU (SwiftShader) rendering; pure function of t: seek(t).
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--gold:#e3c88f;--gold2:#f6ead0;--gold3:#b9975a;--red:#d05a55;--muted:#b7bdc9;--navy:#0a1226}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:#f6f3ec;flex:none;transform-origin:center;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+  #gl{position:absolute;inset:0;width:1080px;height:1920px}
+  #topfade{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(180deg,rgba(4,7,15,.9) 0%,rgba(4,7,15,.62) 52%,rgba(4,7,15,0) 100%)}
+  #botfade{position:absolute;left:0;right:0;bottom:0;height:620px;background:linear-gradient(0deg,rgba(4,7,15,.92) 0%,rgba(4,7,15,.55) 50%,rgba(4,7,15,0) 100%)}
+  #dip{position:absolute;inset:0;background:#04070f;opacity:0}
+  #navy{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#13204a 0%,#0a1226 55%,#050914 100%);opacity:0}
+  #brand{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+  .mask{overflow:hidden;padding:0 10px}.mask>span{display:inline-block}
+  .t1{font-size:64px;font-weight:700;letter-spacing:-1.5px;line-height:1.25;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+  .t2{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1.12;white-space:nowrap}
+  .gold{color:var(--gold)} .red{color:var(--red)}
+  .gg{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}
+  .note{font-size:26px;font-weight:500;color:#c3c8d2;line-height:1.5;text-shadow:0 2px 8px #000}
+  .lbl{font-size:26px;font-weight:600;letter-spacing:7px;color:var(--gold)}
+  .eq{font-size:44px;font-weight:700;letter-spacing:-1px;white-space:nowrap;line-height:1.5}
+  .eq .op{color:#9aa1b0;font-weight:500;margin:0 10px}
+  .chk{display:inline-block;text-align:left;font-size:38px;font-weight:700;line-height:1.75}
+  .chk div{opacity:0}
+  .chk i{display:inline-block;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);margin-right:18px;vertical-align:-6px;position:relative}
+  .chk i::after{content:"";position:absolute;left:11px;top:5px;width:10px;height:19px;border:solid var(--gold);border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .pill{display:inline-block;padding:16px 34px;border-radius:50px;border:2px solid var(--red);color:#f3d6d3;background:rgba(80,20,22,.55);font-size:36px;font-weight:700}
+  #sub{position:absolute;left:80px;right:80px;top:1500px;text-align:center;font-size:48px;font-weight:600;line-height:1.38;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 2px #000}
+  #sub b{color:var(--gold);font-weight:700} #sub em{font-style:normal;color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="topfade"></div><div id="botfade"></div><div id="navy"></div>
+  <div id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <!-- S1 -->
+  <div class="ov" id="o1" style="top:270px">
+    <div class="t1 mask"><span>집주인이 보증금을</span></div>
+    <div class="t1 mask"><span>늦게 돌려준다면?</span></div>
+    <div class="t2 mask" style="margin-top:14px"><span class="gg">이자도 받을 수 있다고?</span></div>
+  </div>
+  <!-- S2 -->
+  <div class="ov" id="o2" style="top:300px"><div class="lbl">임대차계약서 · 보증금</div><div class="t1 mask" style="margin-top:12px"><span>돌려받을 돈 <b class="gold">2억 원</b></span></div></div>
+  <div class="ov" id="o2b" style="top:330px"><div class="t2" style="font-size:84px"><span id="tl1">하루,</span> <span id="tl2">일주일,</span> <span id="tl3" class="gold">한 달…</span></div>
+    <div class="note" style="margin-top:20px">보증금 2억 원 · 반환이 30일 지연됐다고 가정</div></div>
+  <!-- S3 -->
+  <div class="ov" id="o3a" style="top:300px"><div class="t1">임대차 종료 후 반환을 미루면</div><div class="t2 mask" style="margin-top:8px"><span>이행지체</span></div></div>
+  <div class="ov" id="o3b" style="top:280px">
+    <div class="t2 mask"><span class="gg">지연손해금</span></div>
+    <div class="t1" style="font-size:44px;font-weight:600;margin-top:10px">보증금 반환이 늦어진 데 따른 손해배상</div>
+    <div id="o3c" style="margin-top:44px;opacity:0"><div class="lbl">민사 법정이율</div><div class="t2" style="font-size:120px;margin-top:6px"><span class="gg">연 5%</span></div>
+      <div class="note" style="margin-top:8px">별도 약정 등이 없는 일반적인 민사채무 사례 기준 · 민법 제379조 · 제397조</div></div>
+  </div>
+  <!-- S4 -->
+  <div class="ov" id="o4" style="top:260px">
+    <div class="eq" id="e1">200,000,000원<span class="op">×</span>5%<span class="op">=</span><span class="gold">연 10,000,000원</span></div>
+    <div class="eq" id="e2">10,000,000원<span class="op">÷</span>365일<span class="op">=</span><span class="gold">하루 약 27,397원</span></div>
+    <div class="eq" id="e3">27,397원<span class="op">×</span>30일<span class="op">=</span><span class="gold">약 821,918원</span></div>
+    <div id="e4" style="margin-top:18px;opacity:0"><div class="lbl" id="dcount">30일 지연 시</div><div class="t2" style="font-size:150px;margin-top:4px"><span class="gg" id="cnt">약 82만 원</span></div></div>
+  </div>
+  <div class="ov note" id="o4n" style="top:1385px;font-size:25px">연 5% 및 30일간 이행지체를 가정한 계산 사례입니다 · 실제 금액은 사안에 따라 다릅니다</div>
+  <!-- S5 -->
+  <div class="ov" id="o5" style="top:280px">
+    <div class="t1">보증금이 늦었다고</div>
+    <div class="t2 mask" style="font-size:88px;margin-top:6px"><span><span class="red">무조건</span> 받는 건 아닙니다</span></div>
+    <div class="note" id="o5n" style="margin-top:22px">보증금 반환 ↔ 집 인도는 원칙적으로 <b class="gold">동시이행</b><br>보증금을 받기 전에 무작정 열쇠를 넘기라는 뜻이 아닙니다</div>
+  </div>
+  <!-- S6 -->
+  <div class="ov" id="o6" style="top:255px">
+    <div class="lbl">보증금을 지키는 현실적인 방법</div>
+    <div class="chk" style="margin-top:18px">
+      <div id="c1"><i></i>계약 종료 · 반환 요청 기록 남기기</div>
+      <div id="c2"><i></i>문자 · 계약서 등 증빙 보관</div>
+      <div id="c3"><i></i>필요하면 내용증명 발송 검토</div>
+      <div id="c4"><i></i>이사가 필요하면 임차권등기명령</div>
+    </div>
+    <div id="warn" style="margin-top:20px;opacity:0"><span class="pill">임차권등기 완료 전 함부로 이사·전출 금지</span></div>
+  </div>
+  <div class="ov note" id="o6n" style="top:1385px;font-size:25px">구체적인 사안은 대한법률구조공단(☎132) 등 전문기관 상담을 권합니다</div>
+  <!-- S7 -->
+  <div class="ov" id="o7" style="top:640px">
+    <div class="t1 mask" style="font-size:76px"><span>내 돈을 지키는 것도</span></div>
+    <div class="t2 mask" style="font-size:104px;margin-top:8px"><span class="gg">부동산 지식입니다.</span></div>
+    <div class="t1" id="o7b" style="font-size:44px;font-weight:600;margin-top:60px;opacity:0">전세 사는 친구에게 꼭 알려주세요.</div>
+    <div class="lbl" id="o7c" style="margin-top:80px;letter-spacing:14px;font-size:32px;opacity:0">REALTY VAULT</div>
+    <div class="note" id="o7d" style="margin-top:34px;font-size:23px;opacity:0">일반 정보이며 법률 자문이 아닙니다 · 약정 이율, 소송 단계 등에 따라 적용 이율과 요건이 달라질 수 있습니다<br>출처: 민법 제379조·제397조·제536조, 주택임대차보호법 제3조의3, 대한법률구조공단</div>
+  </div>
+  <div id="sub"></div>
+  <div id="dip"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+const TL = window.TL, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const mix = (a, b, p) => a + (b - a) * p;
+let seed = 31; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px P`);
+
+const SC = ['s1', 's2', 's3', 's4', 's5', 's6', 's7'];
+const first = sc => TL.lines.find(l => l.scene === sc).start;
+const IN = { s1: 0 }; SC.slice(1).forEach(s => IN[s] = first(s) - .35);
+const MSG = 1.55;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+const fogCol = new THREE.Color(); scene.fog = new THREE.Fog(0x0a1226, 7, 16); scene.background = new THREE.Color(0x0a1226);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, .01, 40);
+
+// ---------- textures ----------
+function ctex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, g, w, h }; return t; }
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+function wrapText(g, text, x, y, maxW, lh) { let line = '', yy = y; for (const ch of text) { if (g.measureText(line + ch).width > maxW) { g.fillText(line, x, yy); line = ch; yy += lh; } else line += ch; } g.fillText(line, x, yy); return yy; }
+
+const wood = ctex(1024, 1024, (g, w, h) => {
+  for (let i = 0; i < 8; i++) { const x = i * w / 8, b = 120 + rnd() * 26;
+    g.fillStyle = `rgb(${b + 52},${b + 22},${b - 22})`; g.fillRect(x, 0, w / 8, h);
+    for (let k = 0; k < 70; k++) { g.strokeStyle = `rgba(${70 + rnd() * 30},${40 + rnd() * 15},10,${.06 + rnd() * .1})`; g.lineWidth = 1 + rnd() * 2.5;
+      const xx = x + rnd() * w / 8; g.beginPath(); g.moveTo(xx, 0); g.bezierCurveTo(xx + rnd() * 8 - 4, h * .3, xx + rnd() * 8 - 4, h * .6, xx + rnd() * 6 - 3, h); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, h); g.fillRect(x, rnd() * h, w / 8, 2); } });
+wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
+const plaster = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe9df'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 255 : 120},${rnd() < .5 ? 250 : 110},${rnd() < .5 ? 240 : 100},.03)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+plaster.wrapS = plaster.wrapT = THREE.RepeatWrapping; plaster.repeat.set(3, 2);
+function skyline(day) { return ctex(1024, 1024, (g, w, h) => {
+  let gr = g.createLinearGradient(0, 0, 0, h);
+  if (day) { gr.addColorStop(0, '#6f9ccc'); gr.addColorStop(.55, '#b9d0e6'); gr.addColorStop(.85, '#f0dcc2'); gr.addColorStop(1, '#e9cfb0'); }
+  else { gr.addColorStop(0, '#060c22'); gr.addColorStop(.55, '#12285a'); gr.addColorStop(.85, '#2a2450'); gr.addColorStop(1, '#3a2a44'); }
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r2 = (() => { let s = 77; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+  g.fillStyle = day ? '#7b8fa6' : '#0a1226'; g.beginPath(); g.ellipse(640, h * .82, 320, 110, 0, Math.PI, 0); g.fill();
+  g.fillRect(633, 400, 14, 330); g.fillRect(618, 470, 44, 28); g.fillStyle = day ? '#e8edf2' : '#fff'; g.fillRect(637, 350, 6, 60);
+  if (!day) { gr = g.createRadialGradient(640, 484, 0, 640, 484, 70); gr.addColorStop(0, 'rgba(120,200,255,.8)'); gr.addColorStop(1, 'rgba(120,200,255,0)'); g.fillStyle = gr; g.fillRect(560, 404, 160, 160); }
+  for (let i = 0; i < 30; i++) { const bw = 30 + r2() * 80, bh = 120 + r2() * 360, x = r2() * w, y = h - bh;
+    g.fillStyle = day ? `rgb(${120 + r2() * 40},${130 + r2() * 40},${145 + r2() * 40})` : `rgb(${6 + r2() * 8},${10 + r2() * 8},${22 + r2() * 14})`; g.fillRect(x, y, bw, bh);
+    for (let yy = y + 10; yy < h - 6; yy += 14) for (let xx = x + 5; xx < x + bw - 6; xx += 11) { const lit = r2() < .33, c = r2() < .75;
+      if (day) { g.fillStyle = 'rgba(210,225,240,.5)'; if (r2() < .5) g.fillRect(xx, yy, 5, 7); }
+      else if (lit) { g.fillStyle = c ? `rgba(255,${190 + r2() * 50},${110 + r2() * 60},.9)` : 'rgba(170,210,255,.85)'; g.fillRect(xx, yy, 5, 7); } } }
+}); }
+const SKY_D = skyline(true), SKY_N = skyline(false);
+const cardboard = ctex(512, 512, (g, w, h) => { g.fillStyle = '#b48a5a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 90 : 220},${rnd() < .5 ? 60 : 180},${30},.05)`; g.fillRect(rnd() * w, rnd() * h, 3, 1); }
+  g.fillStyle = 'rgba(220,200,160,.75)'; g.fillRect(w / 2 - 40, 0, 80, h);
+  g.fillStyle = 'rgba(40,30,20,.75)'; g.font = '800 54px P'; g.textAlign = 'center'; g.fillText('이사', 120, 140); g.font = '700 30px P'; g.fillText('↑ 취급주의', 390, 420); });
+function contractTex(highlight) { return ctex(700, 990, (g, w, h) => {
+  g.fillStyle = '#f6f2ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1f2a'; g.textAlign = 'center'; g.font = '800 44px P'; g.fillText('부동산 임대차계약서', w / 2, 100);
+  g.font = '600 26px P'; g.fillStyle = '#5a6070'; g.fillText('( 전 세 )', w / 2, 142); g.fillStyle = '#c9b27c'; g.fillRect(60, 170, w - 120, 3);
+  g.textAlign = 'left'; const rows = [['소재지', '○○시 ○○구 ○○로 ○○, ○○○호'], ['임대할 부분', '전부'], ['계약기간', '20○○. ○. ○ ~ 20○○. ○. ○']];
+  rows.forEach(([k, v], i) => { g.font = '700 26px P'; g.fillStyle = '#2b3040'; g.fillText(k, 70, 230 + i * 56); g.font = '500 26px P'; g.fillStyle = '#4a4f5c'; g.fillText(v, 230, 230 + i * 56); });
+  g.strokeStyle = highlight ? '#c9a24f' : '#d8d1c2'; g.lineWidth = highlight ? 5 : 2; rr(g, 60, 410, w - 120, 130, 14); g.stroke();
+  if (highlight) { g.fillStyle = 'rgba(227,200,143,.18)'; g.fill(); }
+  g.font = '700 28px P'; g.fillStyle = '#2b3040'; g.fillText('보증금', 90, 465); g.font = '800 34px P'; g.fillStyle = '#1b1f2a'; g.fillText('금 이억원정 (₩200,000,000)', 90, 515);
+  g.fillStyle = '#d9d3c6'; for (let i = 0; i < 9; i++) g.fillRect(70, 600 + i * 38, w - 140 - (i % 3) * 60, 10);
+  g.font = '600 24px P'; g.fillStyle = '#5a6070'; g.fillText('임대인 (인)          임차인 (인)', 150, 960); }); }
+const CONTRACT = contractTex(false), CONTRACT_HI = contractTex(true);
+function docTex(title, lines, tag) { return ctex(600, 820, (g, w, h) => {
+  g.fillStyle = '#f5f2ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1f2a'; g.textAlign = 'center'; g.font = '800 40px P'; g.fillText(title, w / 2, 96);
+  g.fillStyle = '#c9b27c'; g.fillRect(60, 126, w - 120, 3); g.textAlign = 'left'; g.font = '500 25px P';
+  lines.forEach((l, i) => { g.fillStyle = '#3e4352'; g.fillText(l, 64, 190 + i * 46); });
+  g.fillStyle = '#dcd6ca'; for (let i = 0; i < 7; i++) g.fillRect(64, 200 + lines.length * 46 + i * 38, w - 128 - (i % 3) * 70, 10);
+  if (tag) { g.fillStyle = 'rgba(208,90,85,.12)'; rr(g, 60, h - 150, w - 120, 90, 14); g.fill(); g.fillStyle = '#b44a45'; g.font = '700 26px P'; g.textAlign = 'center'; g.fillText(tag, w / 2, h - 96); }
+}); }
+const DOC_LETTER = docTex('내 용 증 명', ['수신: 임대인 ○○○', '제목: 임대차보증금 반환 요청', '계약 종료일: 20○○. ○. ○', '보증금 금 이억원 반환을 요청합니다.'], null);
+const DOC_ORDER = docTex('임차권등기명령 신청서', ['신청인(임차인) ○○○', '피신청인(임대인) ○○○', '임차보증금 금 200,000,000원', '관할: 임차주택 소재지 법원'], '등기 완료 확인 후 이사·전출');
+function panelTex(lines, accent) { return ctex(900, 360, (g, w, h) => {
+  g.clearRect(0, 0, w, h); rr(g, 6, 6, w - 12, h - 12, 34); g.fillStyle = 'rgba(14,22,44,.82)'; g.fill(); g.lineWidth = 3; g.strokeStyle = accent; g.stroke();
+  g.textAlign = 'left'; lines.forEach(([txt, font, col], i) => { g.font = font; g.fillStyle = col; g.fillText(txt, 60, 110 + i * 90); }); }); }
+const PANEL_379 = panelTex([['민법 제379조', '700 40px P', '#e3c88f'], ['법정이율 — 연 5%', '800 58px P', '#f6f3ec'], ['다른 법률이나 약정이 없을 때', '500 32px P', '#b7bdc9']], 'rgba(227,200,143,.75)');
+const PANEL_397 = panelTex([['민법 제397조', '700 40px P', '#e3c88f'], ['금전채무 불이행 특칙', '800 58px P', '#f6f3ec'], ['손해배상액은 법정이율 (약정이율 있으면 그 이율)', '500 30px P', '#b7bdc9']], 'rgba(227,200,143,.75)');
+const COND = [['01', '임대차계약이 적법하게 종료됐는지'], ['02', '보증금 반환이 이행지체 상태인지'], ['03', '주택 인도 또는 적법한 이행제공']].map(([n, txt]) =>
+  panelTex([[n, '800 46px P', '#e3c88f'], [txt, '800 50px P', '#f6f3ec'], ['확인', '600 32px P', '#b7bdc9']], 'rgba(227,200,143,.7)'));
+
+// ---------- materials & helpers ----------
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map: wood, roughness: .5 }),
+  wall: new THREE.MeshStandardMaterial({ map: plaster, roughness: .95, color: 0xdcd4c8 }),
+  desk: new THREE.MeshStandardMaterial({ map: wood, roughness: .4, color: 0xd6ad80 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0xa8aeb8, roughness: .3, metalness: .9 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd2b072, roughness: .28, metalness: 1, envMapIntensity: 1.6 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: .5, metalness: .3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: .32, metalness: .3 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xeeebe4, roughness: .4 }),
+  door: new THREE.MeshStandardMaterial({ color: 0x5d4636, roughness: .45 }),
+  box: new THREE.MeshStandardMaterial({ map: cardboard, roughness: .9 }),
+  wrap: new THREE.MeshPhysicalMaterial({ color: 0xe9eef2, roughness: .18, metalness: 0, clearcoat: 1, clearcoatRoughness: .25, transparent: true, opacity: .92 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x3a6a3f, roughness: .6 }),
+  pot: new THREE.MeshStandardMaterial({ color: 0xcfc6b8, roughness: .7 }),
+};
+const add = (o, x, y, z, cast = true) => { o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; scene.add(o); return o; };
+const box = (w, h, d, m, x, y, z, cast = true) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, cast);
+const plane = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+
+// ---------- room ----------
+const fG = new THREE.PlaneGeometry(6, 9); const uv = fG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 3, uv.getY(i) * 4.5);
+const floor = add(new THREE.Mesh(fG, M.floor), 0, 0, 1, false); floor.rotation.x = -Math.PI / 2;
+const back = add(plane(6, 2.8, M.wall), 0, 1.4, -2.5, false);
+const ceil = add(plane(6, 9, M.white), 0, 2.8, 1, false); ceil.rotation.x = Math.PI / 2;
+// right wall with door opening (z 0.6..1.5)
+const RW = (w, h, y, z) => { const o = add(plane(w, h, M.wall), 2.2, y, z, false); o.rotation.y = -Math.PI / 2; };
+RW(3.1, 2.8, 1.4, -.95); RW(4.0, 2.8, 1.4, 3.5); RW(.9, .75, 2.425, 1.05);
+const doorG = new THREE.Group(); doorG.position.set(2.19, 0, .6); scene.add(doorG);   // hinge at z=.6
+const doorSlab = new THREE.Mesh(new THREE.BoxGeometry(.05, 2.04, .9), M.door); doorSlab.position.set(0, 1.02, .45); doorSlab.castShadow = doorSlab.receiveShadow = true; doorG.add(doorSlab);
+const lever = new THREE.Mesh(new THREE.BoxGeometry(.05, .025, .14), M.brass); lever.position.set(-.05, 1.0, .78); doorG.add(lever);
+const lockPad = new THREE.Mesh(new THREE.BoxGeometry(.03, .16, .08), M.black); lockPad.position.set(-.035, 1.2, .8); doorG.add(lockPad);
+box(.07, 2.1, .06, M.white, 2.17, 1.05, .57); box(.07, 2.1, .06, M.white, 2.17, 1.05, 1.53); box(.07, .06, 1.0, M.white, 2.17, 2.07, 1.05);
+// left wall with window
+const LW = (w, h, y, z) => { const o = add(plane(w, h, M.wall), -2.2, y, z, false); o.rotation.y = Math.PI / 2; };
+LW(9, .85, .425, 1); LW(9, .4, 2.6, 1); LW(.6, 1.55, 1.625, -2.2); LW(6.7, 1.55, 1.625, 2.35);
+const skyMatN = new THREE.MeshBasicMaterial({ map: SKY_N, toneMapped: false, color: 0xbfc8e0 });
+const skyMatD = new THREE.MeshBasicMaterial({ map: SKY_D, toneMapped: false, transparent: true, color: 0xffffff });
+const skyN = plane(2.1, 1.55, skyMatN); skyN.rotation.y = Math.PI / 2; skyN.position.set(-2.36, 1.625, -.85); scene.add(skyN);
+const skyD = plane(2.1, 1.55, skyMatD); skyD.rotation.y = Math.PI / 2; skyD.position.set(-2.355, 1.625, -.85); scene.add(skyD);
+box(.06, 1.6, .06, M.white, -2.2, 1.625, -1.9); box(.06, 1.6, .06, M.white, -2.2, 1.625, .2); box(.06, 1.6, .04, M.white, -2.2, 1.625, -.85);
+box(.06, .06, 2.16, M.white, -2.2, .85, -.85); box(.06, .06, 2.16, M.white, -2.2, 2.4, -.85); box(.2, .04, 2.2, M.white, -2.12, .83, -.85);
+box(6, .08, .02, M.white, 0, .04, -2.49, false);
+
+// desk & things
+const DY = .76;
+box(1.8, .045, .75, M.desk, .1, DY, -2.05); [[-.75, -2.38], [.95, -2.38], [-.75, -1.72], [.95, -1.72]].forEach(([x, z]) => box(.04, DY, .04, M.metal, x, DY / 2, z));
+const lap = new THREE.Group(); lap.position.set(.55, DY + .0225, -2.08); scene.add(lap);
+const lb = new THREE.Mesh(new THREE.BoxGeometry(.34, .014, .24), M.metal); lb.position.y = .007; lb.castShadow = lb.receiveShadow = true; lap.add(lb);
+const kb = plane(.3, .11, M.dark); kb.rotation.x = -Math.PI / 2; kb.position.set(0, .0145, -.02); lap.add(kb);
+const hinge = new THREE.Group(); hinge.position.set(0, .014, -.12); lap.add(hinge); hinge.rotation.x = -.3;
+const lid = new THREE.Mesh(new THREE.BoxGeometry(.34, .22, .008), M.metal); lid.position.set(0, .11, -.004); lid.castShadow = true; hinge.add(lid);
+const LAPTEX = ctex(1024, 640); const lapScr = plane(.318, .199, new THREE.MeshBasicMaterial({ map: LAPTEX, toneMapped: false })); lapScr.position.set(0, .112, .0005); hinge.add(lapScr);
+const lampBase = add(new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .02, 32), M.black), .92, DY + .03, -2.3);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .46, 12), M.black), .92, DY + .25, -2.3, false);
+const shade = add(new THREE.Mesh(new THREE.ConeGeometry(.09, .13, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x14161b, roughness: .4, metalness: .6, side: THREE.DoubleSide })), .85, DY + .47, -2.25, false); shade.rotation.z = .5;
+const bulbM = new THREE.MeshBasicMaterial({ color: 0xffe3b0 }); add(new THREE.Mesh(new THREE.SphereGeometry(.03, 16, 12), bulbM), .83, DY + .43, -2.24, false);
+const contract = add(plane(.21, .297, new THREE.MeshStandardMaterial({ map: CONTRACT, roughness: .85 })), -.2, DY + .024, -1.88); contract.rotation.set(-Math.PI / 2, 0, .06);
+const mug = add(new THREE.Mesh(new THREE.CylinderGeometry(.04, .036, .095, 32), M.white), -.68, DY + .07, -2.3);
+const letter = add(plane(.2, .273, new THREE.MeshStandardMaterial({ map: DOC_LETTER, roughness: .85, side: THREE.DoubleSide })), .14, DY + .024, -1.86);
+const order = add(plane(.2, .273, new THREE.MeshStandardMaterial({ map: DOC_ORDER, roughness: .85, side: THREE.DoubleSide })), .45, DY + .025, -1.84);
+// chair
+const chairM = new THREE.MeshStandardMaterial({ color: 0x2a2d35, roughness: .7 });
+box(.46, .05, .44, chairM, .5, .47, -1.45); box(.46, .52, .05, chairM, .5, .76, -1.22); box(.04, .45, .04, M.metal, .5, .23, -1.45);
+// wall calendar
+const CAL = ctex(512, 640); const calX = -.95, calY = 1.7;
+box(.42, .54, .012, M.dark, calX, calY - .02, -2.49, false);
+const calUnder = add(plane(.4, .5, new THREE.MeshStandardMaterial({ map: CAL, roughness: .85 })), calX, calY - .02, -2.48, false);
+const CALF = ctex(512, 640); const calFlipG = new THREE.Group(); calFlipG.position.set(calX, calY + .23, -2.477); scene.add(calFlipG);
+const calFlip = plane(.4, .5, new THREE.MeshStandardMaterial({ map: CALF, roughness: .85, side: THREE.DoubleSide })); calFlip.position.y = -.25; calFlipG.add(calFlip);
+function drawCal(tex, day) { const { g, w, h } = tex.userData; g.fillStyle = '#f5f2eb'; g.fillRect(0, 0, w, h); g.fillStyle = day > 0 ? '#9a3b3a' : '#3b4a6a'; g.fillRect(0, 0, w, 120);
+  g.fillStyle = '#fff'; g.font = '700 34px P'; g.textAlign = 'center'; g.fillText(day > 0 ? '보증금 미반환' : '계약 종료일', w / 2, 76);
+  g.fillStyle = '#1b1f2a'; g.font = '800 170px P'; g.fillText(day > 0 ? `D+${day}` : 'D-DAY', w / 2, 330);
+  g.fillStyle = '#d6d0c3'; for (let r = 0; r < 4; r++) for (let c = 0; c < 7; c++) g.fillRect(50 + c * 60, 410 + r * 50, 40, 30); tex.needsUpdate = true; }
+// moving boxes (depth foreground), wrapped sofa, plant, cabinet + keys near door
+const BOXES = [[1.25, .2, .55, .5, .4, .42, .05], [1.25, .6, .55, .46, .4, .4, -.08], [.75, .22, .95, .55, .44, .45, .2], [-.4, .2, .7, .5, .4, .42, -.15], [-.35, .58, .72, .44, .36, .4, .1],
+  [-1.2, .22, -.1, .6, .44, .5, .3], [1.6, .2, -.9, .5, .4, .42, 0], [1.6, .58, -.92, .42, .36, .38, .2], [.2, .17, 1.6, .5, .34, .42, .4]];
+BOXES.forEach(([x, y, z, w, h, d, r]) => { const b = box(w, h, d, M.box, x, y, z); b.rotation.y = r; });
+const sofa = new THREE.Group(); sofa.position.set(-1.6, 0, 1.1); sofa.rotation.y = Math.PI / 2 - .1; scene.add(sofa);
+[[0, .25, 0, 1.7, .4, .8], [0, .62, -.32, 1.7, .5, .18], [-.8, .4, 0, .16, .45, .8], [.8, .4, 0, .16, .45, .8]].forEach(([x, y, z, w, h, d]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.wrap); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; sofa.add(m); });
+const tapeM = new THREE.MeshStandardMaterial({ color: 0xc8a86a, roughness: .6 }); [-.5, .5].forEach(x => { const s = new THREE.Mesh(new THREE.BoxGeometry(.05, .82, .84), tapeM); s.position.set(x, .43, -.02); sofa.add(s); });
+const pot = add(new THREE.Mesh(new THREE.CylinderGeometry(.16, .12, .34, 32), M.pot), 1.55, .17, -2.25);
+for (let i = 0; i < 26; i++) { const lf = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), M.leaf); lf.scale.set(1, .35, 2.2);
+  const a = rnd() * 6.28, r = .05 + rnd() * .2; lf.position.set(1.55 + Math.cos(a) * r, .45 + rnd() * .6, -2.25 + Math.sin(a) * r); lf.rotation.set(rnd() * 1.4 - .7, a, rnd() - .5); lf.castShadow = true; scene.add(lf); }
+const cab = box(.38, .9, .8, M.white, 2.0, .45, .05); const cabTop = box(.4, .03, .82, M.desk, 2.0, .915, .05);
+// keys: ring + two keys + fob
+const keys = new THREE.Group(); keys.position.set(1.93, .937, .2); keys.rotation.y = .5; scene.add(keys);
+const ring = new THREE.Mesh(new THREE.TorusGeometry(.016, .002, 8, 32), M.metal); ring.rotation.x = Math.PI / 2; keys.add(ring);
+[[.035, .3], [.03, -.5]].forEach(([l, a]) => { const k = new THREE.Group(); k.rotation.y = a; const bow = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .003, 24), M.brass); bow.position.set(.028, .001, 0); k.add(bow);
+  const blade = new THREE.Mesh(new THREE.BoxGeometry(.045, .002, .007), M.brass); blade.position.set(.06, .001, 0); k.add(blade); keys.add(k); k.children.forEach(c => c.castShadow = true); });
+const fob = new THREE.Mesh(new THREE.BoxGeometry(.03, .008, .02), M.black); fob.position.set(-.03, 0, 0); keys.add(fob);
+// phone
+const phone = new THREE.Group(); scene.add(phone);
+const phBody = new THREE.Mesh(new THREE.BoxGeometry(.076, .008, .158), M.black); phBody.castShadow = true; phBody.receiveShadow = true; phone.add(phBody);
+const PHTEX = ctex(540, 1120); const phScr = plane(.07, .152, new THREE.MeshBasicMaterial({ map: PHTEX, toneMapped: false })); phScr.rotation.x = -Math.PI / 2; phScr.position.y = .0042; phone.add(phScr);
+// gold 3D deposit number (S2)
+const NUMTEX = ctex(1400, 260, (g, w, h) => { const gr = g.createLinearGradient(0, 40, 0, 220); gr.addColorStop(0, '#fbf1d8'); gr.addColorStop(.55, '#e3c88f'); gr.addColorStop(1, '#a98a4e');
+  g.font = '800 190px P'; g.textAlign = 'center'; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillText('200,000,000원', w / 2 + 6, 200); g.fillStyle = gr; g.fillText('200,000,000원', w / 2, 194); });
+const numPlane = plane(.2, .037, new THREE.MeshBasicMaterial({ map: NUMTEX, transparent: true, toneMapped: false, depthWrite: false })); scene.add(numPlane);
+// legal panels (S3)
+const pMat = tx => new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide });
+const p379 = plane(.3, .12, pMat(PANEL_379)); scene.add(p379); const p397 = plane(.3, .12, pMat(PANEL_397)); scene.add(p397);
+// condition panels (S5)
+const condP = COND.map(tx => { const p = plane(.32, .128, pMat(tx)); scene.add(p); return p; });
+// S4 day-calendar board
+const board = new THREE.Group(); board.position.set(0, 1.25, .3); scene.add(board);
+const boardBack = new THREE.Mesh(new THREE.BoxGeometry(1.28, 1.12, .03), new THREE.MeshStandardMaterial({ color: 0x0f1830, roughness: .35, metalness: .4 })); boardBack.position.z = -.03; board.add(boardBack);
+const TILES = []; for (let d = 1; d <= 30; d++) {
+  const c = (d - 1) % 6, r = Math.floor((d - 1) / 6), g = new THREE.Group(); g.position.set(-.5 + c * .2, .36 - r * .19, 0); board.add(g);
+  const tx = ctex(256, 256, (gg, w, h) => { gg.fillStyle = 'rgba(0,0,0,0)'; gg.clearRect(0, 0, w, h); gg.font = '800 120px P'; gg.textAlign = 'center'; gg.fillStyle = '#f6f3ec'; gg.fillText(String(d), w / 2, 170); });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x1b2746, roughness: .35, metalness: .5, emissive: 0x000000 });
+  const tile = new THREE.Mesh(new THREE.BoxGeometry(.18, .17, .025), mat); tile.castShadow = true; g.add(tile);
+  const lab = plane(.12, .12, new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false })); lab.position.z = .0135; g.add(lab);
+  TILES.push({ g, mat, lab }); }
+// lights
+const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x3a2a1c, .6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xffe0b8, 2.4); sun.position.set(-5, 3.2, -.4); sun.target.position.set(.6, .4, .2); sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5 }); sun.shadow.bias = -.0008; sun.shadow.radius = 4; scene.add(sun, sun.target);
+const lamp = new THREE.SpotLight(0xffc98a, 0, 4, .95, .6, 1.6); lamp.position.set(.82, DY + .42, -2.23); lamp.target.position.set(.1, DY, -1.85);
+lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0006; lamp.shadow.radius = 6; scene.add(lamp, lamp.target);
+const room = new THREE.PointLight(0xffd2a0, 0, 7, 1.6); room.position.set(.3, 2.55, .2); scene.add(room);
+const glow = new THREE.PointLight(0x9fb8ff, 0, 1.4, 2); glow.position.set(.55, DY + .2, -1.9); scene.add(glow);
+const goldL = new THREE.PointLight(0xffcf7a, 0, 2.5, 2); goldL.position.set(0, 1.3, .9); scene.add(goldL);
+const hall = new THREE.PointLight(0xffd9a8, 0, 3, 1.8); hall.position.set(1.7, 2.4, 1.0); scene.add(hall);
+// motes
+const DN = 500, dp = new Float32Array(DN * 3), dseed = []; for (let i = 0; i < DN; i++) dseed.push([-2 + rnd() * 4, .2 + rnd() * 2.4, -2.4 + rnd() * 4, rnd() * 6.28]);
+const dustG = new THREE.BufferGeometry(); dustG.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+const dustM = new THREE.PointsMaterial({ color: 0xffe9c0, size: .005, transparent: true, opacity: .6, depthWrite: false }); scene.add(new THREE.Points(dustG, dustM));
+
+// ---------- screens ----------
+function drawPhone(state, t) {
+  const { g, w, h } = PHTEX.userData;
+  g.fillStyle = state.mode === 'sent' ? '#0f1420' : '#10141d'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#f2f2f2'; g.font = '600 26px P'; g.textAlign = 'left'; g.fillText('2:41', 40, 50); g.textAlign = 'right'; g.fillText('●●●  ▮', w - 40, 50);
+  g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, 80, w, 110); g.fillStyle = '#ddd'; g.textAlign = 'center'; g.font = '700 34px P'; g.fillText(state.mode === 'sent' ? '집주인' : '집주인', w / 2, 148);
+  g.textAlign = 'left';
+  const bubble = (x, y, bw, lines, mine, p = 1) => { g.globalAlpha = p; const bh = 40 + lines.length * 44; rr(g, x, y + (1 - p) * 30, bw, bh, 28); g.fillStyle = mine ? '#e3c88f' : '#2a3142'; g.fill();
+    g.fillStyle = mine ? '#1b1f2a' : '#f2f2f2'; g.font = '600 30px P'; lines.forEach((l, i) => g.fillText(l, x + 26, y + (1 - p) * 30 + 52 + i * 44)); g.globalAlpha = 1; return y + bh + 26; };
+  let y = 240;
+  if (state.mode === 'msg') {
+    y = bubble(30, y, 380, ['네, 오늘 이사 날이에요.', '보증금 확인 부탁드려요.'], false, 1);
+    y = bubble(30, y, 440, ['죄송한데 보증금은', '다음 달에 드릴게요.'], false, eo(clamp((t - MSG) / .35)));
+    if (t > MSG - .4 && t < MSG + .9) { const p = eo(clamp((t - MSG + .4) / .3)) * (1 - clamp((t - MSG - .6) / .3)); g.globalAlpha = p;
+      rr(g, 24, 200 - 40 * (1 - p), w - 48, 120, 26); g.fillStyle = 'rgba(240,240,240,.95)'; g.fill(); g.fillStyle = '#111'; g.font = '700 28px P'; g.fillText('집주인', 50, 250 - 40 * (1 - p)); g.font = '500 26px P'; g.fillText('죄송한데 보증금은 다음 달에…', 50, 292 - 40 * (1 - p)); g.globalAlpha = 1; }
+  } else {
+    y = bubble(30, y, 440, ['죄송한데 보증금은', '다음 달에 드릴게요.'], false);
+    y = bubble(90, y, 420, ['계약 종료일에 보증금', '반환을 요청드립니다.', '(○월 ○일 이사 예정)'], true);
+    g.fillStyle = '#8a92a3'; g.font = '500 22px P'; g.textAlign = 'right'; g.fillText('보낸 날짜·시간 기록 보관', w - 40, y + 10);
+  }
+  PHTEX.needsUpdate = true;
+}
+const SEARCH = '보증금 반환 지연 이자';
+function drawLaptop(t) {
+  const { g, w, h } = LAPTEX.userData; g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#e6e8ec'; g.fillRect(0, 0, w, 50); g.fillStyle = '#9aa1ad'; g.beginPath(); [24, 48, 72].forEach(x => { g.moveTo(x + 7, 25); g.arc(x, 25, 7, 0, 7); }); g.fill();
+  const typed = SEARCH.slice(0, Math.floor(clamp((t - IN.s3 - .2) / 1.6) * SEARCH.length));
+  rr(g, 120, 90, w - 240, 70, 35); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#c9cdd5'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#1b1f2a'; g.font = '600 32px P'; g.textAlign = 'left'; g.fillText(typed + (Math.floor(t * 3) % 2 ? '|' : ''), 160, 136);
+  if (t > IN.s3 + 2.0) { const p = eo(clamp((t - IN.s3 - 2.0) / .5)); g.globalAlpha = p;
+    rr(g, 120, 200, w - 240, 170, 18); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#9a7a3c'; g.font = '700 24px P'; g.fillText('법률 정보', 150, 245);
+    g.fillStyle = '#1b1f2a'; g.font = '800 40px P'; g.fillText('지연손해금이란?', 150, 300); g.fillStyle = '#5a6070'; g.font = '500 26px P'; g.fillText('금전 지급이 늦어진 데 따른 손해배상 · 민법 제397조', 150, 345);
+    [0, 1].forEach(i => { g.fillStyle = '#e3e6eb'; rr(g, 120, 400 + i * 100, w - 240, 80, 14); g.fill(); }); g.globalAlpha = 1; }
+  LAPTEX.needsUpdate = true;
+}
+
+// ---------- camera keys: [time, pos, look, fov, cut] ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const KEYS = [
+  [0, V(.25, 1.42, 2.1), V(1.22, .82, .55), 42],
+  [1.25, V(1.1, .99, .79), V(1.22, .81, .55), 34],
+  [IN.s2 - .05, V(1.14, .96, .74), V(1.22, .81, .56), 34],
+  [IN.s2, V(-.12, 1.16, -1.32), V(-.18, .84, -1.88), 40, 1],
+  [C('n2b') - .1, V(-.08, 1.1, -1.4), V(-.18, .86, -1.88), 40],
+  [C('n2b') + .7, V(.7, 1.5, 1.0), V(-1.3, 1.55, -2.0), 50],
+  [IN.s3, V(.62, 1.5, .9), V(-1.3, 1.55, -2.0), 50],
+  [IN.s3 + .01, V(.32, 1.32, -1.02), V(.56, .93, -2.12), 40, 1],
+  [C('n3b') - .4, V(.42, 1.16, -1.45), V(.56, .95, -2.15), 38],
+  [C('n3b') + .7, V(-.15, 1.35, -.35), V(.25, 1.2, -2.1), 44],
+  [IN.s4, V(-.2, 1.38, -.25), V(.25, 1.2, -2.1), 44],
+  [IN.s4 + .01, V(.4, 1.45, 3.9), V(0, 1.34, .3), 44, 1],
+  [IN.s5, V(-.05, 1.33, 3.5), V(0, 1.32, .3), 44],
+  [IN.s5 + .01, V(1.68, 1.1, .5), V(1.95, .92, .18), 40, 1],
+  [C('n5b') - .5, V(1.72, 1.08, .44), V(1.95, .92, .18), 40],
+  [C('n5b') + .4, V(.1, 1.35, 2.4), V(2.2, .95, .6), 50],
+  [IN.s6, V(.0, 1.37, 2.5), V(2.2, .97, .6), 50],
+  [IN.s6 + .01, V(-.5, 1.62, -1.6), V(-.48, .78, -1.92), 50, 1],
+  [C('n6b') + 1.5, V(-.05, 1.6, -1.6), V(-.05, .78, -1.92), 50],
+  [C('n6c') + .5, V(.4, 1.55, -1.58), V(.42, .78, -1.9), 48],
+  [IN.s7, V(.48, 1.5, -1.52), V(.45, .78, -1.9), 46],
+  [IN.s7 + .01, V(.9, 1.45, 1.4), V(-2.2, 1.45, -.85), 46, 1],
+  [DURATION, V(-.35, 1.58, .25), V(-2.2, 1.6, -.85), 42],
+];
+const cp = new THREE.Vector3(), cl = new THREE.Vector3();
+function cam(t) {
+  let k = 0; while (k < KEYS.length - 1 && t >= KEYS[k + 1][0]) k++;
+  const a = KEYS[k], b = KEYS[Math.min(k + 1, KEYS.length - 1)];
+  const p = b === a ? 0 : (b[4] ? 0 : eio(lin(t, a[0], b[0])));
+  cp.lerpVectors(a[1], b[1], p); cl.lerpVectors(a[2], b[2], p);
+  cp.x += Math.sin(t * .63) * .004; cp.y += Math.sin(t * .81 + 1) * .004;
+  camera.position.copy(cp); camera.fov = mix(a[3], b[3], p); camera.updateProjectionMatrix(); camera.lookAt(cl);
+  // brief dip after every cut
+  let dip = 0; for (const q of KEYS) if (q[4] && t >= q[0]) dip = Math.max(dip, 1 - lin(t, q[0], q[0] + .35));
+  return dip;
+}
+
+// ---------- seek ----------
+let curSub = null, lastPhone = '', lastCal = -9;
+function seek(t) {
+  const dip = cam(t);
+  // time of day: S1 day, S2 time-lapse cycles to night, S3-S6 night, S7 morning
+  const tl0 = C('n2b') + .5, tl1 = IN.s3 - .1;
+  let day;
+  if (t < tl0) day = 1; else if (t < tl1) { const u = (t - tl0) / (tl1 - tl0); day = .5 + .5 * Math.cos(u * Math.PI * 5); } else if (t < IN.s7) day = 0; else day = eo(lin(t, IN.s7, IN.s7 + 1.5));
+  const legal = Math.max(lin(t, C('n3b') - .1, C('n3b') + .8) * (1 - lin(t, IN.s5, IN.s5 + .01)), 0);
+  const warm = t >= IN.s7 ? 1 : 0;
+  skyMatD.opacity = day;
+  sun.intensity = (.25 + 2.6 * day) * (1 - .85 * legal); sun.color.setHSL(.09 - .03 * (1 - day), .55 * day + .2, .72);
+  hemi.intensity = (.18 + .5 * day) * (1 - .6 * legal); hemi.color.setHSL(.6 - .05 * day, .5, .7);
+  const night = 1 - day;
+  lamp.intensity = 6.5 * night * (t > tl0 ? 1 : 0) * (1 - .5 * legal); room.intensity = (1.4 * night * (t > tl0 ? 1 : 0) + .6 * warm * day) * (1 - .9 * legal);
+  glow.intensity = t > IN.s3 - .5 && t < IN.s4 ? .35 : 0; bulbM.color.setRGB(1, .89 * (lamp.intensity > 0 ? 1 : .2), .69 * (lamp.intensity > 0 ? 1 : .2));
+  renderer.toneMappingExposure = 1.05 + .15 * day - .2 * legal;
+  fogCol.setRGB(.04, .07, .15); scene.fog.color.copy(fogCol); scene.background.copy(fogCol);
+  scene.fog.near = mix(7, 1.6, legal); scene.fog.far = mix(16, 6.5, legal);
+  scene.environmentIntensity = .35 * (1 - .6 * legal) + .25 * day;
+
+  // phone: S1 on the box, S6 on the desk
+  if (t < IN.s6) { phone.position.set(1.22, .805, .55); phone.rotation.set(0, .35, 0); } else { phone.position.set(-.5, DY + .027, -1.9); phone.rotation.set(0, -.15, 0); }
+  if (t < IN.s2) { const buzz = t > MSG - .05 && t < MSG + .45 ? Math.sin(t * 160) * .0015 : 0; phone.position.x += buzz; }
+  const pst = t < IN.s6 ? 'msg' + (t < MSG + 1.2 ? Math.round(t * 30) : 'x') : 'sent'; if (pst !== lastPhone) { drawPhone({ mode: t < IN.s6 ? 'msg' : 'sent' }, t); lastPhone = pst; }
+  // contract highlight + gold number
+  const hi = t > C('n2a') + .2 && t < C('n2b') + .3; contract.material.map = hi ? CONTRACT_HI : CONTRACT;
+  const pn = eo(lin(t, C('n2a') + .5, C('n2a') + 1.4)) * (1 - lin(t, C('n2b') + .1, C('n2b') + .5));
+  numPlane.visible = pn > 0; numPlane.material.opacity = pn; numPlane.position.set(-.19, DY + .03 + .06 * pn, -2.12); numPlane.lookAt(camera.position);
+  // calendar: D-DAY -> D+30 during the time-lapse, holds D+30 after
+  const dd = t < tl0 ? 0 : Math.min(30, Math.floor(lin(t, tl0, tl1) * 30) + 1);
+  if (dd !== lastCal) { drawCal(CAL, dd); drawCal(CALF, Math.max(0, dd - 1)); lastCal = dd; }
+  const fr = t < tl0 || dd >= 30 ? 1 : (lin(t, tl0, tl1) * 30) % 1; calFlipG.rotation.x = -eio(clamp(fr * 1.6)) * 2.9; calFlipG.visible = fr < .62 && t > tl0;
+  // laptop
+  if (t > IN.s3 - .5 && t < IN.s4) drawLaptop(t);
+  // legal panels float in the dimmed room
+  [[p379, -.04, 1.27, -1.3, .1], [p397, .14, 1.09, -1.4, -.06]].forEach(([p, x, y, z, ry], i) => {
+    const at = C('n3c') + .3 + i * .5, q = eo(lin(t, at, at + .8)) * (1 - lin(t, IN.s4 - .2, IN.s4));
+    p.visible = q > 0; p.material.opacity = q; p.position.set(x, y + (1 - q) * .08 + Math.sin(t * 1.3 + i) * .006, z); p.rotation.set(0, ry, 0); });
+  // S4 board: days flip to gold one by one
+  board.visible = t > IN.s4 - .1 && t < IN.s5 + .1;
+  const d0 = C('n4b') - .2, d1 = E('n4c') + .2;
+  TILES.forEach((T, i) => { const at = mix(d0, d1, i / 30), q = clamp((t - at) / .35);
+    T.g.rotation.x = (1 - eo(q)) * (q > 0 ? Math.PI : 0) * 0 + Math.sin(Math.min(q, 1) * Math.PI) * -.6;
+    T.g.position.z = .06 * Math.sin(Math.min(q, 1) * Math.PI);
+    if (q > 0) { T.mat.color.setRGB(mix(.105, .86, q), mix(.153, .7, q), mix(.275, .42, q)); T.mat.metalness = mix(.5, 1, q); T.mat.roughness = mix(.35, .22, q); T.mat.emissive.setRGB(.25 * q * (1 - lin(t, at + .3, at + 1)), .18 * q * (1 - lin(t, at + .3, at + 1)), .05 * q); }
+    else { T.mat.color.setRGB(.105, .153, .275); T.mat.metalness = .5; T.mat.roughness = .35; T.mat.emissive.setRGB(0, 0, 0); } });
+  const imp = C('n4c') + 1.0; goldL.intensity = board.visible ? 1.2 + 4 * Math.exp(-Math.max(0, t - imp) * 2) * (t > imp ? 1 : 0) : 0;
+  board.rotation.y = Math.sin(t * .4) * .06; board.position.y = 1.25 + Math.sin(t * .8) * .01;
+  // S5: door, keys glint, condition panels
+  condP.forEach((p, i) => { const at = C('n5b') + .1 + i * .9, q = eo(lin(t, at, at + .7)) * (1 - lin(t, IN.s6 - .2, IN.s6));
+    p.visible = q > 0; p.material.opacity = q; p.position.set(1.0 + i * .02, 1.33 - i * .16, 1.47 + i * .02 + (1 - q) * .1); p.lookAt(camera.position); });
+  hall.intensity = t > IN.s5 - .1 && t < IN.s6 ? 2.2 : 0;
+  keys.rotation.y = .5 + (t > IN.s5 && t < IN.s6 ? Math.sin(t * 1.5) * .05 : 0);
+  // S6 documents slide in
+  [[letter, C('n6b') + 1.2, .14, -1.86], [order, C('n6c') + .2, .45, -1.84]].forEach(([d, at, x, z], i) => { const q = eoE(lin(t, at, at + .8));
+    d.visible = t > IN.s6 - .1 && q > 0 || (t >= IN.s7 && false); d.position.set(x + (1 - q) * .35, DY + .024 + i * .001 + (1 - q) * .05, z - (1 - q) * .05); d.rotation.set(-Math.PI / 2, 0, (i ? -.05 : .04) + (1 - q) * .5); });
+  // motes
+  for (let k = 0; k < DN; k++) { const d = dseed[k]; dp[k * 3] = d[0] + Math.sin(t * .3 + d[3]) * .05; dp[k * 3 + 1] = ((d[1] + t * .02 * (1 + d[3] % 1)) % 2.5) + .1; dp[k * 3 + 2] = d[2] + Math.cos(t * .25 + d[3]) * .05; }
+  dustG.attributes.position.needsUpdate = true; dustM.opacity = .25 + .5 * day;
+
+  renderer.render(scene, camera);
+
+  // ---------- overlay ----------
+  const show = (id, a, b, fi = .35, fo = .3) => { const el = $(id); const o = Math.min(lin(t, a, a + fi), 1 - lin(t, b - fo, b)); el.style.opacity = o; return el; };
+  const rv = (el, at, dur = .7) => el.querySelectorAll('.mask>span').forEach((sp, j) => { const p = eoE(lin(t, at + j * .18, at + j * .18 + dur)); sp.style.transform = `translateY(${(1 - p) * 110}%)`; });
+  rv(show('o1', MSG + .75, IN.s2), MSG + .75);
+  rv(show('o2', C('n2a') + .4, C('n2b') - .05), C('n2a') + .4);
+  show('o2b', C('n2b') + .1, IN.s3); ['tl1', 'tl2', 'tl3'].forEach((id, i) => $(id).style.opacity = lin(t, C('n2b') + .2 + i * .7, C('n2b') + .5 + i * .7));
+  rv(show('o3a', C('n3a') + .2, C('n3b') - .05), C('n3a') + .2);
+  rv(show('o3b', C('n3b') + .1, IN.s4), C('n3b') + .1); $('o3c').style.opacity = lin(t, C('n3c') + .9, C('n3c') + 1.4);
+  show('o4', IN.s4 + .2, IN.s5); show('o4n', C('n4c') + .8, IN.s5);
+  [['e1', C('n4a') + .2], ['e2', C('n4b') - .1], ['e3', C('n4c') - .1]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .45)); $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * 24}px)`; });
+  const pe = eo(lin(t, imp - .2, imp + .5)); $('e4').style.opacity = pe; $('e4').style.transform = `scale(${.92 + .08 * pe})`;
+  const days = Math.max(0, Math.min(30, Math.ceil((t - d0) / ((d1 - d0) / 30))));
+  rv(show('o5', C('n5a') + .1, IN.s6), C('n5a') + .1); $('o5n').style.opacity = lin(t, C('n5b') + .6, C('n5b') + 1.1);
+  show('o6', IN.s6 + .3, IN.s7); show('o6n', C('n6d') + .4, IN.s7);
+  [['c1', C('n6a') + .2], ['c2', C('n6b') + .1], ['c3', C('n6b') + 1.4], ['c4', C('n6c') + .1]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .45)); $(id).style.opacity = p; $(id).style.transform = `translateX(${(1 - p) * -30}px)`; });
+  const pw = eo(lin(t, C('n6d'), C('n6d') + .45)); $('warn').style.opacity = pw; $('warn').style.transform = `scale(${.94 + .06 * pw})`;
+  const nv = lin(t, C('n7a') - .3, C('n7a') + .6); $('navy').style.opacity = nv * .94;
+  rv(show('o7', C('n7a') - .1, DURATION + 1), C('n7a') - .1);
+  $('o7b').style.opacity = lin(t, C('n7b'), C('n7b') + .5); $('o7c').style.opacity = lin(t, E('n7b') + .1, E('n7b') + .7); $('o7d').style.opacity = lin(t, E('n7b') + .3, E('n7b') + .9);
+  $('brand').style.opacity = (1 - lin(t, C('n7a') - .3, C('n7a'))) * lin(t, .1, .5);
+  $('dip').style.opacity = dip * .85;
+
+  let line = null; for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/!(.+?)!/g, '<em>$1</em>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line && t < C('n7a') - .2 ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+window.seek = seek; window.DURATION = DURATION;
+
+if (location.search.includes('render')) seek(0);
+else {
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
