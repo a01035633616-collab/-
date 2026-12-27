@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Badge, Button, Card, Labeled, Notice, PageHead, Select, Textarea } from "@/components/ui";
+import { clearHandOff, peekHandOff, PRESETS, type Preset } from "@/lib/ai-presets";
 import { fetchStatus, type ApiStatus } from "@/lib/api";
 import { askAi } from "@/lib/chat";
 import { cn } from "@/lib/cn";
@@ -22,7 +23,9 @@ const MAX_PDF = 10 * 1024 * 1024;
 export default function Assistant() {
   const s = useVault();
   const param = useSearchParams().get("p");
-  const [pid, setPid] = useState(param && s.projects.some((p) => p.id === param) ? param : "");
+  // 분석 화면에서 넘어온 자료. 저장하지 않은 입력도 이 화면을 떠나기 전까지 쓸 수 있습니다.
+  const [sent] = useState(peekHandOff);
+  const [pid, setPid] = useState(sent ? "now" : param && s.projects.some((p) => p.id === param) ? param : "");
   const [text, setText] = useState("");
   const [pdf, setPdf] = useState<File | null>(null);
   const [agree, setAgree] = useState(false);
@@ -31,10 +34,11 @@ export default function Assistant() {
   const [note, setNote] = useState("");
   const abort = useRef<AbortController | null>(null);
   const file = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { void fetchStatus().then(setStatus); return () => abort.current?.abort(); }, []);
   useEffect(() => { if (s.chat.length) end.current?.scrollIntoView({ block: "end" }); }, [s.chat]);
-  const project = s.projects.find((p) => p.id === pid);
+  const project = pid === "now" ? sent?.project : s.projects.find((p) => p.id === pid);
   const stats = trackStats(s.attempts);
   const weak = weakest(stats);
   const found = redact(text).found;
@@ -57,7 +61,7 @@ export default function Assistant() {
     const flush = () => { if (buf) { const t = buf; buf = ""; patch((m) => ({ ...m, content: m.content + t })); } };
     const timer = setInterval(flush, 120);
     try {
-      await askAi({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 30000) })), context: project ? reportToText(buildReport(project, s.settings.areaUnit)).slice(0, 40000) : undefined, pdf: pdf ?? undefined }, ac.signal, (e) => {
+      await askAi({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 30000) })), context: project ? "‘입력 데이터’와 직접 쓴 글은 사용자 입력값이고, 나머지 수치는 앱의 계산 엔진이 구한 값입니다.\n\n" + reportToText(buildReport(project, s.settings.areaUnit)).slice(0, 40000) : undefined, pdf: pdf ?? undefined }, ac.signal, (e) => {
         if (e.type === "text") buf += e.text;
         else if (e.type === "tool") { flush(); patch((m) => ({ ...m, tools: [...new Set([...(m.tools ?? []), e.label])] })); }
         else if (e.type === "replace") { buf = ""; patch((m) => ({ ...m, content: e.text })); }
@@ -70,21 +74,27 @@ export default function Assistant() {
       patch((x) => ({ ...x, content: x.content ? `${x.content}\n\n**${m}**` : m, error: !x.content }));
     } finally { clearInterval(timer); flush(); setBusy(false); }
   };
-  const quick: [string, string, boolean?][] = [
-    ["선택한 분석 해석", "이 분석 결과를 해석해 주세요. 투자 판단에 중요한 지표, 가장 민감한 가정, 추가로 확인할 사항을 정리해 주세요.", true],
-    ["투자검토보고서 초안", "이 프로젝트의 투자검토보고서 초안을 작성해 주세요. 핵심 결론, 가정, 분석 결과, 위험과 대응, 추가 실사 항목으로 나눠 주세요.", true],
-    ["개발 위험 분석", "이 사업의 위험을 인허가, 공사비, 분양, 금융으로 나눠 분석하고 각각의 대응방안을 제안해 주세요.", true],
-    ["연습문제 만들기", `${weak[0]?.name ?? "상업용 부동산 투자분석"} 분야의 실무형 계산문제를 2개 만들고, 정답과 단계별 해설을 함께 보여주세요.`],
-    ["내 취약점 분석", `최근 학습 기록으로 취약점을 분석하고 1주일 학습계획을 세워 주세요.\n${stats.filter((x) => x.total).map((x) => `- ${x.name}: ${x.correct}/${x.total} (${fmtPct(x.accuracy, 0)})`).join("\n") || "- 아직 문제 풀이 기록이 없습니다."}`],
-  ];
+  const record = stats.filter((x) => x.total).map((x) => `- ${x.name}: ${x.correct}/${x.total} (${fmtPct(x.accuracy, 0)})`).join("\n");
+  const acc = weak[0]?.accuracy, level = acc == null ? "기초" : acc < 0.6 ? "기초" : acc < 0.85 ? "중급" : "고급";
+  const promptOf = (p: Preset) => p.id === "problem" ? `${weak[0]?.name ?? "부동산 투자분석 및 재무 모델링"} 분야의 ${level} 수준 실무형 계산문제를 2개 만들어 주세요. 실제 업무 상황을 넣고, 정답은 계산 도구로 검산한 뒤 단계별 해설과 자주 하는 실수를 함께 보여주세요.`
+    : p.id === "weak" ? `최근 학습 기록으로 취약점을 분석하고 1주일 학습계획을 세워 주세요.\n${record || "- 아직 문제 풀이 기록이 없습니다."}` : p.prompt;
+  const run = (p: Preset) => { if (p.fill) { setText(p.prompt); setNote(""); input.current?.focus(); return; } if (p.group === "doc" && !pdf) return setNote("먼저 분석할 PDF를 첨부하세요."); void send(promptOf(p)); };
+  const asked = useRef(false);
+  useEffect(() => { clearHandOff(); }, []);
+  useEffect(() => {
+    if (!sent || asked.current || !connected) return;
+    asked.current = true;
+    const p = PRESETS.find((x) => x.id === sent.ask); if (p) run(p);
+  }, [connected]); // eslint-disable-line react-hooks/exhaustive-deps
+  const can = (p: Preset) => connected && !busy && (p.group !== "project" || (!!project && (!p.types || p.types.includes(project.type))));
   return (
     <>
-      <PageHead title="AI 부동산 분석 비서" desc="계산은 앱의 검증된 엔진이 하고, AI는 그 결과를 설명합니다. 중요한 판단 전에는 원자료를 확인하세요.">{s.chat.length > 0 && <Button disabled={busy} onClick={() => s.setChat(() => [])}>대화 지우기</Button>}</PageHead>
+      <PageHead title="AI 부동산 분석 비서" desc="계산은 앱의 검증된 엔진이 하고, AI는 그 결과를 확인된 사실·입력값·해석·가정으로 나눠 설명합니다. 중요한 판단 전에는 원자료를 확인하세요.">{s.chat.length > 0 && <Button disabled={busy} onClick={() => s.setChat(() => [])}>대화 지우기</Button>}</PageHead>
       {status !== undefined && !connected && <Notice tone="warn" className="mb-4">{ARTIFACT ? "이 화면에서는 Claude를 쓸 수 없습니다. claude.ai에 로그인한 상태로 여세요." : status === null ? "서버에 연결할 수 없어 AI 비서를 쓸 수 없습니다." : status.ai.blocked ? "AI 키는 설정되어 있지만 APP_ACCESS_CODE가 없어 차단된 상태입니다." : "AI가 연결되지 않았습니다. 서버 환경변수에 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY를 설정하면 사용할 수 있습니다."} 투자분석과 수지분석의 위험 요소 자동 점검은 AI 없이도 쓸 수 있습니다. <Link href="/settings" className="underline">설정 보기</Link></Notice>}
       <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
-        <Card title="분석 자료"><Labeled label="프로젝트" hint="선택하면 계산 결과를 질문과 함께 보냅니다."><Select value={pid} onChange={(e) => setPid(e.target.value)}><option value="">선택 안 함</option>{s.projects.map((p) => <option key={p.id} value={p.id}>{p.name} ({PROJECT_LABEL[p.type]})</option>)}</Select></Labeled>
-          <p className="mb-2 mt-5 text-[13px] text-ink-2">빠른 요청</p><div className="grid gap-1.5">{quick.map(([l, q, need]) => <Button key={l} size="sm" className="justify-start" disabled={busy || !connected || (need && !project)} onClick={() => void send(q)}>{l}</Button>)}</div>
-          {!project && <p className="mt-2 text-xs text-ink-3">위 세 가지는 프로젝트를 선택해야 쓸 수 있습니다.</p>}
+        <Card title="분석 자료"><Labeled label="프로젝트" hint="선택하면 계산 결과를 질문과 함께 보냅니다."><Select value={pid} onChange={(e) => setPid(e.target.value)}><option value="">선택 안 함</option>{sent && <option value="now">지금 작업 중인 분석: {sent.project.name}</option>}{s.projects.map((p) => <option key={p.id} value={p.id}>{p.name} ({PROJECT_LABEL[p.type]})</option>)}</Select></Labeled>
+          {([["project", "프로젝트 분석"], ["study", "학습·면접"], ["doc", "문서 분석 (PDF 첨부)"]] as const).map(([g, l]) => <details key={g} className="mt-4" open={g === "project" ? !!project : true}><summary className="py-1 text-[13px] text-ink-2">{l}</summary><div className="mt-1.5 grid grid-cols-2 gap-1.5 lg:grid-cols-1">{PRESETS.filter((p) => p.group === g).map((p) => <Button key={p.id} size="sm" className="h-auto min-h-9 justify-start whitespace-normal py-1.5 text-left" disabled={!can(p)} onClick={() => run(p)}>{p.label}</Button>)}</div></details>)}
+          {!project && <p className="mt-2 text-xs text-ink-3">프로젝트 분석은 위에서 프로젝트를 고르거나 분석 화면의 ‘AI 해석’에서 시작할 수 있습니다.</p>}
         </Card>
         <Card bodyClass="p-0 sm:p-0">
           <div className="max-h-[60dvh] min-h-64 space-y-6 overflow-y-auto p-4 sm:p-5" aria-live="polite" aria-busy={busy}>
@@ -100,7 +110,7 @@ export default function Assistant() {
             <div className="flex items-end gap-2">
               <input ref={file} type="file" accept="application/pdf" className="hidden" aria-label="PDF 파일" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (f.type !== "application/pdf") return setNote("PDF 파일만 첨부할 수 있습니다."); if (f.size > MAX_PDF) return setNote("PDF는 10MB 이하만 첨부할 수 있습니다."); setNote(""); setPdf(f); }} />
               <Button size="icon" aria-label="PDF 첨부" disabled={busy || !connected} onClick={() => file.current?.click()}><Paperclip /></Button>
-              <Textarea aria-label="질문" className="max-h-40 min-h-10 flex-1" rows={1} maxLength={8000} placeholder="예: NOI 25억, 매입가 520억이면 Cap Rate는?" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
+              <Textarea ref={input} aria-label="질문" className="max-h-40 min-h-10 flex-1" rows={1} maxLength={8000} placeholder="예: NOI 25억, 매입가 520억이면 Cap Rate는?" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); void send(); } }} />
               {busy ? <Button size="icon" aria-label="답변 중지" onClick={() => abort.current?.abort()}><Square /></Button> : <Button type="submit" size="icon" variant="primary" aria-label="보내기" disabled={!text.trim() || !connected}><Send /></Button>}
             </div>
           </form>

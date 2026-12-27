@@ -1,7 +1,7 @@
 import { analyzeCre, creScenarios, creSensitivity, creTornado, creTrace, normalizeCre, priceForAssetReturn, priceForTargetIrr, SCENARIO_LABEL, type Grid, type TornadoRow, type Trace } from "./engine/cre";
 import { analyzeDev, buildable, costRows, DEV_TYPE_LABEL, devSensitivity, devStress, devTornado, devTrace, normalizeDev } from "./engine/dev";
 import { REPAYMENT_LABEL } from "./engine/finance";
-import { PLAN_STATUS_LABEL, scoreLand, type Fact, type SourceStatus } from "./engine/land";
+import { LAND_CHOICES, LAND_CRITERIA, LAND_GROUPS, PLAN_STATUS_LABEL, scoreLand, type ChoiceKey, type Fact, type SourceStatus } from "./engine/land";
 import { analyzeRent, validateRent } from "./engine/rent";
 import { amSummary, PROJECT_LABEL, SITE_CHECKS, type Project } from "./projects";
 import { fmtArea, fmtEok, fmtMoney, fmtNum, fmtPct, fmtX, type AreaUnit } from "./units";
@@ -90,14 +90,18 @@ export function buildReport(p: Project, area: AreaUnit): ReportDoc {
       ["용도지역", f.zone, f.zone?.value ?? ""], ["개발제한구역", f.greenbelt, f.greenbelt?.value ? "해당" : "해당 없음"], ["건폐율", f.bcr, `${f.bcr?.value}%`], ["용적률", f.far, `${f.far?.value}%`],
       ["최근접 역 거리", f.stationDistance, `${fmtNum(f.stationDistance?.value)}m`], ["접도 폭", f.roadWidth, `${f.roadWidth?.value}m`], ["건축물 경과연수", f.buildingAge, `${f.buildingAge?.value}년`], ["토지 이용 현황", f.landUse, f.landUse?.value ?? ""],
       ["공시지가", f.officialPrice, `${fmtNum(f.officialPrice?.value)}원/㎡`], ["실거래", f.deals, `${f.deals?.value.length}건`], ["규제", f.regulations, f.regulations?.value.join(", ") || "등록된 규제 없음"],
+      ...(Object.keys(LAND_CHOICES) as ChoiceKey[]).map((k): [string, Fact<unknown> | undefined, string] => [LAND_CRITERIA.find((c) => c.key === k)!.label, f[k], LAND_CHOICES[k].options[f[k]?.value ?? ""]?.[0] ?? ""]),
     ];
     s.push(
+      { heading: "검토 개요", text: para(p.notes?.overview).length ? para(p.notes?.overview) : [`${f.address || "주소 미입력"} 토지의 개발 여건을 확인된 자료만으로 평가했습니다.`] },
       { heading: "평가 결과", kv: [["주소", f.address], ["개발 잠재력 점수", r.score == null ? "자료 부족으로 산정 보류" : `${r.score}점 (${r.grade})`], ["가능한 점수 범위", `${r.range[0]}~${r.range[1]}점`], ["자료 확보율", fmtPct(r.completeness, 0)], ["실제 개발 확률", "산출하지 않음 (점수는 확률이 아님)"]] },
-      { heading: "평가 근거", table: { head: ["항목", "가중치", "점수", "근거"], rows: r.factors.map((x) => [x.label, `${x.weight}`, x.score == null ? "제외" : `${Math.round(x.score)}`, x.reason]) } },
+      { heading: "구분별 평가", table: { head: ["구분", "배점", "점수", "자료 확보율", "읽는 법"], rows: r.groups.map((g) => [g.label, `${g.weight}`, g.score == null ? "보류" : `${g.score}`, fmtPct(g.completeness, 0), LAND_GROUPS[g.id].note]) } },
+      ...market,
+      { heading: "평가 근거와 배점 이유", table: { head: ["항목", "배점", "점수", "근거", "배점 이유"], rows: r.factors.map((x) => [x.label, `${x.weight}`, x.score == null ? "제외" : `${Math.round(x.score)}`, x.reason, LAND_CRITERIA.find((c) => c.key === x.key)!.why]) } },
       { heading: "확인 자료와 출처", table: { head: ["항목", "값", "구분", "출처", "기준일"], rows: facts.map(([l, x, v]) => (x ? [l, v, STATUS[x.status], x.source, x.asOf] : [l, "미확인", "—", "—", "—"])) } },
     );
     if (f.plans?.value.length) s.push({ heading: "주변 개발·도시계획", table: { head: ["계획", "단계", "출처", "발표일"], rows: f.plans.value.map((x) => [x.name, PLAN_STATUS_LABEL[x.status], x.source, x.date]) } });
-    s.push({ heading: "긍정 요인", text: r.positives.length ? r.positives : ["없음"] }, { heading: "부정 요인", text: r.negatives.length ? r.negatives : ["없음"] }, { heading: "불확실성", text: r.uncertainties.length ? r.uncertainties : ["없음"] }, { heading: "개발사업 위험", text: r.risks });
+    s.push({ heading: "긍정 요인", text: r.positives.length ? r.positives : ["없음"] }, { heading: "부정 요인", text: r.negatives.length ? r.negatives : ["없음"] }, { heading: "불확실성", text: r.uncertainties.length ? r.uncertainties : ["없음"] }, { heading: "개발사업 위험", text: r.risks }, ...opinion, limits(["배점은 통계로 추정한 값이 아니라 실무 검토 순서를 반영한 이 앱의 기준입니다.", "공식 발표가 없는 계획은 추론으로 표시하고 점수에 반영하지 않았습니다."]));
   } else if (p.type === "site") {
     const f = p.data; const g = { good: "양호", fair: "보통", poor: "미흡", none: "미확인" };
     s.push({ heading: "조사 개요", kv: [["주소", f.address || "—"], ["방문일", f.visitDate || "—"], ["조사자", f.visitors || "—"], ["조사 목적", f.purpose || "—"], ["자산 유형", f.assetType || "—"]] },

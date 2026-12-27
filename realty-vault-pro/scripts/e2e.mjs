@@ -129,12 +129,13 @@ async function run(browser, label, opts) {
   });
   await step("토지: 키가 없으면 안내, 데모 표시, 확률 미산출", async () => {
     await go("/land"); await p.getByLabel("주소 또는 지번").fill("가상시 예시동 1-1"); await p.getByRole("button", { name: "공공데이터 조회" }).click(); await p.getByText("VWorld API가 연결되지 않았습니다.").first().waitFor();
-    await p.getByRole("button", { name: "외곽 개발제한구역" }).click(); await p.getByText("데모 데이터입니다.").waitFor(); await p.getByText("실제 개발 확률: 산출하지 않음").waitFor(); await overflow("land"); await shot("land-demo");
+    await p.getByRole("button", { name: "외곽 개발제한구역" }).click(); await p.getByText("데모 데이터입니다.").waitFor(); await p.getByText("실제 개발 확률: 산출하지 않음").waitFor(); await overflow("land"); await shot("land-demo"); await p.getByRole("button", { name: "역세권 상업지" }).click(); await p.getByText("행정적 추진 신호", { exact: true }).first().waitFor(); await p.getByRole("combobox", { name: /^용역·예산/ }).selectOption("budget"); await p.getByText("예산에 반영됨 — 출처가 없어 점수에서 제외").first().waitFor(); await p.getByLabel("용역·예산 출처").fill("2026년 예산서 12쪽"); await until(async () => !(await p.getByText("출처가 없어 점수에서 제외").count()), "출처를 적어도 점수에 반영되지 않음"); await overflow("land2"); await shot("land-groups");
     await p.getByRole("button", { name: "프로젝트 저장" }).click(); await p.getByText("저장했습니다.").waitFor();
   });
   await step("모니터링: 신규 → 변경 감지, 직접 등록", async () => {
-    await go("/monitor"); await p.getByRole("button", { name: "데모 정보로 기능 보기" }).click(); await p.getByText("신규 2건, 변경 0건").waitFor(); await p.getByRole("button", { name: "데모 다시 수집" }).click(); await p.getByText("신규 1건, 변경 1건, 기존 1건").waitFor(); await overflow("monitor"); await shot("monitor-demo");
+    await go("/monitor"); await p.getByRole("button", { name: "데모 정보로 기능 보기" }).click(); await p.getByText("신규 2건, 변경 0건").waitFor(); await p.getByRole("button", { name: "데모 다시 수집" }).click(); await p.getByText("신규 1건, 변경 1건, 기존 1건").waitFor(); await p.getByText("행정 단계: 주민공람 → 위원회 심의 외 2개 항목").waitFor(); await overflow("monitor"); await shot("monitor-demo");
     await p.getByRole("button", { name: "직접 등록" }).click(); const d = p.getByRole("dialog"); await d.getByLabel("제목").fill("예시 고시"); await d.getByLabel("지역").fill("예시시"); await d.getByLabel("발표 기관").fill("예시시청"); await d.getByLabel("발표일").fill("2026-01-02"); await d.getByLabel("원문 주소").fill("https://example.com/1"); await d.getByRole("button", { name: "등록" }).click(); await p.getByText("예시 고시").waitFor();
+    await p.getByRole("listitem").filter({ hasText: "예시 고시" }).getByRole("button", { name: "단계·내용 갱신" }).click(); await d.getByLabel("행정 단계").selectOption("착공"); await d.getByRole("button", { name: "확인했음으로 저장" }).click(); await p.getByText("행정 단계: 없음 → 착공").waitFor();
   });
   await step("임장보고서·개선 전략 저장", async () => {
     await go("/portfolio/edit?type=site"); await p.getByLabel("주소", { exact: true }).fill("가상시 예시동"); await p.getByRole("group", { name: "가시성" }).getByRole("button", { name: "양호" }).click(); await p.getByRole("button", { name: "프로젝트 저장" }).click(); await p.getByText("저장했습니다.").waitFor();

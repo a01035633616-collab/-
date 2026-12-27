@@ -1,15 +1,16 @@
 "use client";
 import { Bot, FileDown, FileSpreadsheet, Save } from "lucide-react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { handOff, presetsFor } from "@/lib/ai-presets";
 import { cn } from "@/lib/cn";
 import { discardDraft, draftKey, dropDraft, getDraft, putDraft, useDraftRev } from "@/lib/drafts";
 import type { Risk, Trace } from "@/lib/engine/cre";
 import { DownloadError } from "@/lib/export/download";
 import type { Project, ProjectBody, ProjectType, ReportNotes } from "@/lib/projects";
 import { useVault } from "@/lib/store";
-import { Badge, Button, Card, Input, Labeled, Notice, Textarea } from "./ui";
+import { Badge, Button, Card, Dialog, Input, Labeled, Notice, Textarea } from "./ui";
 
 /** ?p=프로젝트ID 로 저장된 프로젝트를 불러옵니다. 저장하지 않은 입력이 남아 있으면 그 내용을 먼저 씁니다. */
 export function useLoaded<T extends ProjectType>(type: T) {
@@ -42,6 +43,8 @@ export function ProjectBar({ body, project, defaultName, invalid }: { body: Proj
   const [notes, setNotes] = useState<ReportNotes>(project?.notes ?? {});
   const [sample, setSample] = useState(project ? !!project.isSample : true);
   const [saved, setSaved] = useState<string | null>(null);
+  const router = useRouter();
+  const [ai, setAi] = useState(false);
   const report = body.type === "cre" || body.type === "dev" || body.type === "land";
   const sig = JSON.stringify([body, name, memo, sample, notes]);
   const key = draftKey(body.type, id);
@@ -60,9 +63,12 @@ export function ProjectBar({ body, project, defaultName, invalid }: { body: Proj
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="primary" className="h-10" disabled={invalid} onClick={() => { dropDraft(key); setId(save({ ...body, id: id || undefined, name: name.trim() || defaultName, memo, notes, isSample: sample })); setSaved(sig); }}><Save />{id ? "저장" : "프로젝트 저장"}</Button>
           <ExportButtons get={current} disabled={invalid} />
-          {id && <Button asChild size="sm" variant="ghost"><Link href={`/assistant?p=${id}`}><Bot />AI 해석</Link></Button>}
+          <Button size="sm" variant="ghost" disabled={invalid} onClick={() => setAi(true)}><Bot />AI 해석</Button>
         </div>
       </div>
+      <Dialog open={ai} onOpenChange={setAi} title="AI에게 무엇을 물어볼까요?" description="지금 화면의 입력값과 계산 결과를 저장하지 않아도 그대로 보냅니다.">
+        <div className="mt-3 grid gap-2">{presetsFor(body.type).map((x) => <Button key={x.id} className="justify-start" onClick={() => { handOff(current(), x.id); router.push("/assistant"); }}>{x.label}</Button>)}</div>
+      </Dialog>
       {restored && saved === null && <p role="status" className="mt-3 flex flex-wrap items-center gap-x-3 text-[13px] text-warn">저장하지 않은 입력을 이어서 보여줍니다.<button type="button" className="min-h-9 underline" onClick={() => discardDraft(key)}>{id ? "마지막 저장본으로 되돌리기" : "지우고 처음 값으로"}</button></p>}
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <label className="flex min-h-9 items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="size-4 accent-[#c0912f]" />예시·연습용 데이터로 표시</label>

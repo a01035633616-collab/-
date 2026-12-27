@@ -3,7 +3,7 @@ import { irr, loanSchedule, npv, pmt, solve } from "@/lib/engine/finance";
 import { analyzeCre, CRE_DEFAULT, creSensitivity, creTornado, priceForTargetIrr, validateCre } from "@/lib/engine/cre";
 import { analyzeDev, DEV_PRESETS, devSensitivity, validateDev, type DevType } from "@/lib/engine/dev";
 import { METRICS, runMetric } from "@/lib/engine/metrics";
-import { scoreLand, type Fact } from "@/lib/engine/land";
+import { LAND_CRITERIA, scoreLand, USER_SOURCE, type Fact } from "@/lib/engine/land";
 import { fmtMoney, parseNum, toPyeong, toSqm } from "@/lib/units";
 
 describe("재무 함수", () => {
@@ -163,9 +163,15 @@ describe("토지 잠재력 모형", () => {
   it("미확인 계획은 점수를 올리지 않음", () => {
     const none = scoreLand({ ...good, plans: f([]) }).score!;
     const rumor = scoreLand({ ...good, plans: f([{ name: "x", status: "unverified" as const, source: "", date: "" }]) });
-    expect(rumor.score).toBe(none);
-    expect(rumor.uncertainties.join()).toContain("확정된 계획이 아닙니다");
+    expect(rumor.score).toBe(scoreLand(good).score); // 등록하지 않은 것과 같다
+    expect(rumor.uncertainties.join()).toContain("[추론] x");
     expect(scoreLand({ ...good, plans: f([{ name: "x", status: "confirmed" as const, source: "", date: "" }]) }).score!).toBeGreaterThan(none);
   });
+  it("배점 합계는 100이고 모든 항목에 근거가 있다", () => { expect(LAND_CRITERIA.reduce((a, c) => a + c.weight, 0)).toBe(100); LAND_CRITERIA.forEach((c) => expect(c.why.length).toBeGreaterThan(10)); expect(scoreLand(good).factors.map((x) => x.key)).toEqual(LAND_CRITERIA.map((c) => c.key)); });
+  it("출처 없는 행정 신호는 점수를 바꾸지 않고, 출처를 적으면 반영한다", () => {
+    const base = scoreLand(good).score!, bare = scoreLand({ ...good, studies: { ...f("budget"), source: USER_SOURCE } }), src = scoreLand({ ...good, studies: f("budget") });
+    expect(bare.score).toBe(base); expect(bare.uncertainties.join()).toContain("출처가 없어"); expect(src.factors.find((x) => x.key === "studies")!.score).toBe(90);
+  });
+  it("세 구분의 점수를 따로 내고, 자료가 적은 구분은 보류한다", () => { const g = scoreLand(good).groups; expect(g.map((x) => x.id)).toEqual(["physical", "admin", "limit"]); expect(g[0].score).toBeGreaterThan(80); expect(g[1].score).toBeNull(); });
   it("점수는 범위 안에 있음", () => { const r = scoreLand(good); expect(r.score!).toBeGreaterThanOrEqual(r.range[0]); expect(r.score!).toBeLessThanOrEqual(r.range[1]); });
 });

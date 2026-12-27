@@ -151,6 +151,11 @@ async function run(browser, label, opts) {
     await ask("한도"); await f.getByText(/사용 한도에 도달/).waitFor(); await ask("거절"); await f.getByText(/이 요청에 답하지 않았습니다/).waitFor(); must(!(await f.getByText("일부 답변").count()), "거절된 답변이 남음");
     await ask("오래"); await f.getByText("쓰는 중").waitFor(); await f.getByRole("button", { name: "답변 중지" }).click(); await f.getByText("답변을 중지했습니다.").waitFor();
   });
+  await step("분석 화면에서 저장 없이 바로 AI 해석", async () => {
+    await go("develop"); await f.getByLabel("프로젝트 이름").fill("저장 안 한 사업"); await f.getByRole("button", { name: "AI 해석" }).click(); const n = log.prompts.length; await f.getByRole("button", { name: "금융기관 관점 대출 검토" }).click(); await until(() => log.prompts.length > n, "AI 요청이 가지 않음");
+    const t = log.prompts.at(-1).input.at(-1).content; must(t.includes("저장 안 한 사업") && t.includes("위험 시뮬레이션") && t.includes("대출 심사역"), "현재 입력값이 전달되지 않음"); must(log.prompts.at(-1).input[0].content.includes("불확실한 가정"), "정보 구분 지침 없음"); await until(async () => !(await f.getByRole("button", { name: "답변 중지" }).count()), "답변이 끝나지 않음");
+    await f.getByRole("button", { name: "면접 답변 피드백" }).click(); must((await f.getByLabel("질문", { exact: true }).inputValue()).includes("내 답변"), "입력칸에 채워지지 않음"); await f.getByLabel("질문", { exact: true }).fill(""); await f.getByRole("button", { name: "시장보고서 분석" }).click(); await f.getByText("먼저 분석할 PDF를 첨부하세요.").waitFor(); await shot(`${label}-ai-roles`);
+  });
   await step("AI 비서: PDF 글자 추출", async () => {
     await f.getByLabel("PDF 파일").setInputFiles({ name: "보고서.pdf", mimeType: "application/pdf", buffer: log.files[0].buf }); await f.getByRole("checkbox").check(); await f.getByLabel("질문", { exact: true }).fill("이 문서를 요약해 주세요"); await f.getByRole("button", { name: "보내기" }).click(); await until(() => log.prompts.at(-1).input.at(-1).content.includes("<document"), "PDF 내용이 전송되지 않음");
     const t = log.prompts.at(-1).input.at(-1).content; writeFileSync(`${OUT}/pdf-text.txt`, t); must(t.includes("[1쪽]") && t.includes("아티팩트 투자"), "한글 추출 오류"); await f.getByText("확인했습니다.").last().waitFor();
