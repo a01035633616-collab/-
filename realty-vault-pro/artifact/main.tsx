@@ -15,7 +15,7 @@ const PAGES: Record<string, ComponentType> = {
   "/exam": page(() => import("@/app/exam/page")), "/review": page(() => import("@/app/review/page")), "/calc": page(() => import("@/app/calc/page")),
   "/invest": page(() => import("@/app/invest/page")), "/develop": page(() => import("@/app/develop/page")), "/land": page(() => import("@/app/land/page")),
   "/assistant": page(() => import("@/app/assistant/page")), "/monitor": page(() => import("@/app/monitor/page")),
-  "/portfolio": page(() => import("@/app/portfolio/page")), "/portfolio/edit": page(() => import("@/app/portfolio/edit/page")), "/settings": page(() => import("@/app/settings/page")),
+  "/portfolio": page(() => import("@/app/portfolio/page")), "/rent": page(() => import("@/app/rent/page")), "/portfolio/compare": page(() => import("@/app/portfolio/compare/page")), "/portfolio/edit": page(() => import("@/app/portfolio/edit/page")), "/settings": page(() => import("@/app/settings/page")),
 };
 function App() {
   const { path, search } = useRoute();

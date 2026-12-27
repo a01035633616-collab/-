@@ -104,7 +104,7 @@ const backup = z.object({
   attempts: z.array(z.object({ qid: z.string(), track, correct: z.boolean(), at: z.string() })),
   exams: z.array(z.object({ id: z.string(), at: z.string(), title: z.string(), total: z.number(), correct: z.number(), score: z.number(), seconds: z.number(), byTrack: z.record(z.string(), z.object({ total: z.number(), correct: z.number() })) })),
   wrong: z.record(z.string(), z.object({ qid: z.string(), count: z.number(), stage: z.number(), due: z.string(), lastAt: z.string() })),
-  projects: z.array(z.looseObject({ id: z.string(), type: z.enum(["cre", "dev", "land", "site", "am"]), name: z.string(), createdAt: z.string(), updatedAt: z.string(), data: z.looseObject({}) })),
+  projects: z.array(z.looseObject({ id: z.string(), type: z.enum(["cre", "dev", "land", "site", "am", "rent"]), name: z.string(), createdAt: z.string(), updatedAt: z.string(), data: z.looseObject({}) })),
   regions: z.array(z.string()),
   notices: z.array(z.looseObject({ id: z.string(), key: z.string(), title: z.string(), url: z.string(), publishedAt: z.string(), state: z.enum(["new", "existing", "changed"]), changes: z.array(z.looseObject({ field: z.string() })) })),
   chat: z.array(z.looseObject({ role: z.enum(["user", "assistant"]), content: z.string(), at: z.string() })),

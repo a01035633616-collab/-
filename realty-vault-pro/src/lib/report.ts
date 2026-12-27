@@ -2,6 +2,7 @@ import { analyzeCre, creSensitivity, creTornado, type Grid, type TornadoRow } fr
 import { analyzeDev, DEV_TYPE_LABEL, devSensitivity, devTornado } from "./engine/dev";
 import { REPAYMENT_LABEL } from "./engine/finance";
 import { PLAN_STATUS_LABEL, scoreLand, type Fact, type SourceStatus } from "./engine/land";
+import { analyzeRent, validateRent } from "./engine/rent";
 import { amSummary, PROJECT_LABEL, SITE_CHECKS, type Project } from "./projects";
 import { fmtArea, fmtEok, fmtMoney, fmtNum, fmtPct, fmtX, type AreaUnit } from "./units";
 
@@ -81,6 +82,16 @@ export function buildReport(p: Project, area: AreaUnit): ReportDoc {
     s.push({ heading: "조사 개요", kv: [["주소", f.address || "—"], ["방문일", f.visitDate || "—"], ["조사자", f.visitors || "—"], ["조사 목적", f.purpose || "—"], ["자산 유형", f.assetType || "—"]] },
       { heading: "현장 점검표", table: { head: ["항목", "평가"], rows: SITE_CHECKS.map((c) => [c, g[f.checks[c] ?? "none"]]) } });
     ([["교통·접근성", f.access], ["주변 환경·상권", f.surroundings], ["건물 현황", f.building], ["임차 현황", f.tenants], ["임대료 조사", f.rentSurvey], ["강점", f.positives], ["약점", f.negatives], ["종합 의견", f.opinion]] as const).forEach(([heading, t]) => t.trim() && s.push({ heading, text: t.trim().split(/\n+/) }));
+  } else if (p.type === "rent") {
+    const f = p.data; const errs = validateRent(f);
+    if (errs.length) { s.push({ heading: "입력값 점검", text: errs }); return doc; }
+    const r = analyzeRent(f); const yr = (v: number | null) => (v == null ? "—" : `${v.toFixed(2)}년`);
+    s.push(
+      { heading: "핵심 지표", kv: [["자산", f.asset || "—"], ["기준일", f.asOf], ["전체 임대가능면적", fmtArea(f.totalArea, area)], ["임대 중 면적", fmtArea(r.area, area)], ["공실률", fmtPct(1 - r.occupancy, 1)], ["WALE(임대료 기준)", yr(r.waleRent)], ["WALE(면적 기준)", yr(r.waleArea)], ["월 임대료", fmtMoney(r.rent)], ["월 관리비", fmtMoney(r.mgmt)], ["보증금 합계", fmtMoney(r.deposit)]] },
+      { heading: "임차인별 계약", table: { head: ["임차인", "층·호", "면적", "보증금", "월 임대료", "월 관리비", "시작일", "만기일", "상태"], rows: r.rows.map((l) => [l.tenant || "—", l.floor || "—", fmtArea(l.area, area), fmtMoney(l.deposit), fmtMoney(l.rent), fmtMoney(l.mgmt), l.start, l.end, { active: "임대 중", future: "시작 전", expired: "만기 지남" }[l.state]]), note: "합계와 WALE은 기준일에 임대 중인 계약만 포함합니다." } },
+      { heading: "연도별 만기", table: { head: ["만기 연도", "계약", "면적", "월 임대료", "임대료 비중"], rows: r.years.map((y) => [`${y.year}년`, `${y.count}건`, fmtArea(y.area, area), fmtMoney(y.rent), fmtPct(y.rentShare, 1)]) } },
+      riskTable(r.risks),
+    );
   } else {
     const f = p.data; const a = amSummary(f);
     s.push({ heading: "가치제고 효과", kv: [["대상 자산", f.asset || "—"], ["현재 NOI", fmtMoney(f.currentNoi)], ["적용 Cap Rate", `${f.capRatePct}%`], ["현재 환원가치", fmtMoney(a.before)], ["개선 후 환원가치", fmtMoney(a.after)], ["총 CAPEX", fmtMoney(a.capex)], ["순가치 창출", fmtMoney(a.net)]] },

@@ -4,6 +4,7 @@ import { HBars } from "@/components/charts";
 import { Choices, isPracticeCorrect, levelTone, QUESTIONS, StepList, type AnyQuestion } from "@/components/quiz";
 import { Badge, Button, Card, DataTable, Input, Labeled, PageHead, Select, StatStrip } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { setLeaveGuard } from "@/lib/leave-guard";
 import { TRACKS, type Level, type TrackId } from "@/lib/curriculum";
 import { useVault } from "@/lib/store";
 import { dayKey, seededShuffle, trackStats, weakest, type ExamRecord } from "@/lib/study";
@@ -58,6 +59,7 @@ function Run({ paper, onDone }: { paper: { title: string; qs: AnyQuestion[]; see
   const [left, setLeft] = useState(limit);
   const [confirm, setConfirm] = useState(false);
   const t0 = useRef(0);
+  useEffect(() => setLeaveGuard("시험을 보는 중입니다. 나가면 지금까지 고른 답이 사라지고 점수도 기록되지 않습니다."), []);
   const sent = useRef(false);
   const ansRef = useRef(ans);
   useEffect(() => { ansRef.current = ans; }, [ans]);

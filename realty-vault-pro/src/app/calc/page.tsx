@@ -1,4 +1,5 @@
 "use client";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { NumField } from "@/components/num-field";
 import { Button, Card, Notice, PageHead } from "@/components/ui";
@@ -7,7 +8,8 @@ import { METRICS, runMetric, type Metric } from "@/lib/engine/metrics";
 
 const defaults = (m: Metric) => Object.fromEntries(m.fields.map((f) => [f.key, f.def]));
 export default function Calc() {
-  const [id, setId] = useState(METRICS[0].id);
+  const want = useSearchParams().get("m");
+  const [id, setId] = useState(METRICS.some((m) => m.id === want) ? want! : METRICS[0].id);
   const [vals, setVals] = useState<Record<string, Record<string, number>>>(() => Object.fromEntries(METRICS.map((m) => [m.id, defaults(m)])));
   const m = METRICS.find((x) => x.id === id)!;
   const v = vals[id];

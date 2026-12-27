@@ -2,19 +2,23 @@
 import { Bot, FileDown, FileSpreadsheet, Save } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { discardDraft, draftKey, dropDraft, getDraft, putDraft, useDraftRev } from "@/lib/drafts";
 import type { Risk } from "@/lib/engine/cre";
 import { DownloadError } from "@/lib/export/download";
 import type { Project, ProjectBody, ProjectType } from "@/lib/projects";
 import { useVault } from "@/lib/store";
 import { Badge, Button, Input, Labeled, Notice, Textarea } from "./ui";
 
-/** ?p=프로젝트ID 로 저장된 프로젝트를 불러옵니다. */
+/** ?p=프로젝트ID 로 저장된 프로젝트를 불러옵니다. 저장하지 않은 입력이 남아 있으면 그 내용을 먼저 씁니다. */
 export function useLoaded<T extends ProjectType>(type: T) {
   const id = useSearchParams().get("p");
   const p = useVault((s) => (id ? s.projects.find((x) => x.id === id && x.type === type) : undefined)) as Extract<Project, { type: T }> | undefined;
-  return { key: id ?? "new", project: p, missing: !!id && !p };
+  const rev = useDraftRev((s) => s.rev);
+  // 화면을 열 때 한 번만 읽습니다. 다른 기기에서 저장본이 바뀌었으면 옛 초안은 쓰지 않습니다.
+  const draft = useMemo(() => { const d = getDraft(draftKey(type, id)); return d && d.base === (id ? useVault.getState().projects.find((x) => x.id === id)?.updatedAt : "") ? (d.project as Extract<Project, { type: T }>) : undefined; }, [type, id, rev]);
+  return { key: `${id ?? "new"}-${rev}`, project: draft ?? p, missing: !!id && !p };
 }
 
 export async function exportProject(p: Project, kind: "pdf" | "xlsx") {
@@ -38,17 +42,26 @@ export function ProjectBar({ body, project, defaultName, invalid }: { body: Proj
   const [sample, setSample] = useState(project ? !!project.isSample : true);
   const [saved, setSaved] = useState<string | null>(null);
   const sig = JSON.stringify([body, name, memo, sample]);
+  const key = draftKey(body.type, id);
+  const first = useRef(sig);
+  const [restored] = useState(() => !!project && getDraft(key)?.project === project);
+  useEffect(() => {
+    if (sig === saved || (sig === first.current && !getDraft(key))) return;
+    const now = new Date().toISOString();
+    putDraft(key, { base: id ? (useVault.getState().projects.find((x) => x.id === id)?.updatedAt ?? "") : "", project: { ...body, id: id ?? "", name, memo, isSample: sample, createdAt: project?.createdAt ?? now, updatedAt: now } });
+  }, [sig, saved, key]); // eslint-disable-line react-hooks/exhaustive-deps
   const current = (): Project => ({ ...body, id: id ?? "draft", name: name.trim() || defaultName, memo, isSample: sample, createdAt: project?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString() });
   return (
     <div className="mb-4 rounded-lg border bg-surface p-4">
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2.5">
         <Labeled label="프로젝트 이름" className="min-w-52 flex-1"><Input value={name} placeholder={defaultName} maxLength={80} onChange={(e) => setName(e.target.value)} /></Labeled>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="primary" className="h-10" disabled={invalid} onClick={() => { setId(save({ ...body, id, name: name.trim() || defaultName, memo, isSample: sample })); setSaved(sig); }}><Save />{id ? "저장" : "프로젝트 저장"}</Button>
+          <Button size="sm" variant="primary" className="h-10" disabled={invalid} onClick={() => { dropDraft(key); setId(save({ ...body, id: id || undefined, name: name.trim() || defaultName, memo, isSample: sample })); setSaved(sig); }}><Save />{id ? "저장" : "프로젝트 저장"}</Button>
           <ExportButtons get={current} disabled={invalid} />
           {id && <Button asChild size="sm" variant="ghost"><Link href={`/assistant?p=${id}`}><Bot />AI 해석</Link></Button>}
         </div>
       </div>
+      {restored && saved === null && <p role="status" className="mt-3 flex flex-wrap items-center gap-x-3 text-[13px] text-warn">저장하지 않은 입력을 이어서 보여줍니다.<button type="button" className="min-h-9 underline" onClick={() => discardDraft(key)}>{id ? "마지막 저장본으로 되돌리기" : "지우고 처음 값으로"}</button></p>}
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <label className="flex min-h-9 items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="size-4 accent-[#c0912f]" />예시·연습용 데이터로 표시</label>
         {saved === sig && <p role="status" className="py-1.5 text-[13px] text-good">저장했습니다. <Link href="/portfolio" className="underline">포트폴리오 보기</Link></p>}

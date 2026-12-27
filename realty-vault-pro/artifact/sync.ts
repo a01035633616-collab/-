@@ -1,3 +1,4 @@
+import { clearDrafts } from "@/lib/drafts";
 import { parseBackup, pickData, useVault, type VaultData } from "@/lib/store";
 import { useSync, type SyncState } from "@/lib/sync-status";
 import { errCode, use, type Db } from "./claude";
@@ -58,7 +59,7 @@ const schedule = (ms = 1500) => { clearTimeout(timer); timer = setTimeout(() => 
 
 async function load() {
   const prev = readLocal();
-  if (prev && prev.uid !== uid) useVault.getState().reset(); // 같은 브라우저를 쓰는 다른 사람의 데이터
+  if (prev && prev.uid !== uid) { useVault.getState().reset(); clearDrafts(); } // 같은 브라우저를 쓰는 다른 사람의 데이터
   const mine = prev?.uid === uid;
   const m = await readMeta();
   if (!m) { base = ""; dirty ||= !isEmpty(local()); }

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { NumField } from "@/components/num-field";
 import { Badge, Button, Card, Dialog, Input, Labeled, Notice, PageHead } from "@/components/ui";
 import { codeOk, fetchStatus, getCode, setCode, type ApiStatus } from "@/lib/api";
+import { clearDrafts } from "@/lib/drafts";
 import { cloud, cloudEnabled, downloadSnapshot, upload } from "@/lib/cloud";
 import { download, DownloadError } from "@/lib/export/download";
 import { ARTIFACT } from "@/lib/platform";
@@ -41,7 +42,7 @@ export default function Settings() {
         </>}
         <Card title="데이터 초기화"><p className="mb-3 text-sm text-ink-2">{ARTIFACT ? "" : "이 브라우저에 "}저장된 모든 학습 기록과 프로젝트를 삭제합니다.</p><Button variant="danger" onClick={() => setReset(true)}>모든 데이터 삭제</Button></Card>
       </div>
-      <Dialog open={reset} onOpenChange={setReset} title="모든 데이터를 삭제할까요?" description="되돌릴 수 없습니다. 필요하면 먼저 백업하세요."><div className="mt-4 flex justify-end gap-2"><Button onClick={() => setReset(false)}>취소</Button><Button variant="danger" onClick={() => { s.reset(); setReset(false); setMsg({ tone: "neutral", text: "모든 데이터를 삭제했습니다." }); }}>삭제</Button></div></Dialog>
+      <Dialog open={reset} onOpenChange={setReset} title="모든 데이터를 삭제할까요?" description="되돌릴 수 없습니다. 필요하면 먼저 백업하세요."><div className="mt-4 flex justify-end gap-2"><Button onClick={() => setReset(false)}>취소</Button><Button variant="danger" onClick={() => { s.reset(); clearDrafts(); setReset(false); setMsg({ tone: "neutral", text: "모든 데이터를 삭제했습니다." }); }}>삭제</Button></div></Dialog>
       <Dialog open={!!incoming} onOpenChange={(o) => !o && setIncoming(null)} title="현재 데이터를 바꿀까요?" description={`불러올 데이터: 프로젝트 ${incoming?.projects.length ?? 0}개, 문제 풀이 ${incoming?.attempts.length ?? 0}건. 현재 데이터(프로젝트 ${s.projects.length}개)는 사라집니다.`}><div className="mt-4 flex justify-end gap-2"><Button onClick={() => setIncoming(null)}>취소</Button><Button variant="primary" onClick={() => { s.replaceAll(incoming!); setIncoming(null); setMsg({ tone: "neutral", text: "데이터를 불러왔습니다." }); }}>바꾸기</Button></div></Dialog>
     </>
   );

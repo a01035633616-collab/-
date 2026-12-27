@@ -4,6 +4,7 @@ import Link from "next/link";
 import { HBars, LinesChart } from "@/components/charts";
 import { Badge, Button, Card, Empty, PageHead, Progress, StatStrip } from "@/components/ui";
 import { LESSONS, QUIZZES, TERMS } from "@/lib/curriculum";
+import { daysBetween, leaseState } from "@/lib/engine/rent";
 import { PROJECT_LABEL, projectHref } from "@/lib/projects";
 import { dueReviews, useVault } from "@/lib/store";
 import { dayKey, overallProgress, trackStats, weakest } from "@/lib/study";
@@ -21,6 +22,8 @@ export default function Dashboard() {
   const stats = trackStats(s.attempts);
   const weak = weakest(stats);
   const due = dueReviews(s, today).length;
+  // 예시로 표시한 자료는 알리지 않습니다.
+  const expiring = s.projects.flatMap((p) => (p.type === "rent" && !p.isSample ? p.data.leases.filter((l) => leaseState(l, today) === "active" && daysBetween(today, l.end) <= 180).map((l) => ({ p, l, left: daysBetween(today, l.end) })) : [])).sort((a, b) => a.left - b.left);
   const last = s.exams.at(-1);
   const prev = s.exams.at(-2);
   const nextLesson = LESSONS.find((l) => l.track === weak[0]?.id && !s.lessonsDone[l.id]) ?? LESSONS.find((l) => !s.lessonsDone[l.id]);
@@ -35,6 +38,7 @@ export default function Dashboard() {
         <Button asChild variant="primary"><Link href={nextLesson ? `/learn/lesson?id=${nextLesson.id}` : "/exam"}>{nextLesson ? (done ? "이어서 학습하기" : "첫 학습 시작하기") : "모의시험 보기"}<ArrowRight /></Link></Button>
       </PageHead>
       {due > 0 && <Link href="/review" className="mb-4 flex items-center justify-between rounded-lg border border-gold/40 bg-gold/10 px-4 py-3 text-sm hover:bg-gold/15"><span>오늘 복습할 오답이 <b className="num text-gold">{due}개</b> 있습니다.</span><span className="flex items-center gap-1 font-medium text-gold">복습하기<ArrowRight className="size-4" /></span></Link>}
+      {expiring.length > 0 && <Link href={projectHref(expiring[0].p)} className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-warn/40 bg-warn/10 px-4 py-3 text-sm hover:bg-warn/15"><span>180일 안에 만기인 임대차 계약이 <b className="num text-warn">{expiring.length}건</b> 있습니다. 가장 빠른 계약: {expiring[0].l.tenant || expiring[0].p.name} ({expiring[0].left}일 남음)</span><ArrowRight className="size-4 shrink-0 text-warn" /></Link>}
       <StatStrip items={[
         { label: "전체 학습 진도", value: fmtPct(overallProgress({ lessons: done, terms: known, quizzes: solvedQuiz }), 0), sub: `학습 ${done}/${LESSONS.length}`, tone: "gold" },
         { label: "실무용어", value: `${known}/${TERMS.length}`, sub: `학습 중 ${learning}개` },

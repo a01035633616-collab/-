@@ -1,33 +1,20 @@
 import { useSyncExternalStore } from "react";
-/**
- * 아티팩트 주소에는 영문·숫자·하이픈으로 된 #이름만 남길 수 있어 앱 경로를 그 형식으로 바꿉니다.
- * settings는 claude.ai가 쓰는 이름이라 setup을 씁니다.
- */
-const NAMES: [string, string][] = [["/", ""], ["/learn/terms", "learn-terms"], ["/portfolio/edit", "edit"], ["/settings", "setup"], ...["learn", "exam", "review", "calc", "invest", "develop", "land", "assistant", "monitor", "portfolio"].map((n) => ["/" + n, n] as [string, string])];
-export interface Route { path: string; search: string }
-export function toHash(href: string): string {
-  const u = new URL(href, "https://x");
-  const q = u.searchParams;
-  if (u.pathname === "/learn/lesson") return `lesson-${q.get("id") ?? ""}`;
-  const base = NAMES.find(([p]) => p === u.pathname)?.[1] ?? "";
-  return [base, q.get("type"), q.get("p") && `p-${q.get("p")}`].filter(Boolean).join("-");
-}
-export function fromHash(raw: string): Route | null {
-  const h = raw.replace(/^#/, "");
-  if (h.startsWith("lesson-")) return { path: "/learn/lesson", search: `id=${h.slice(7)}` };
-  const m = /^([a-z-]*?)(?:-(site|am))?(?:-p-([A-Za-z0-9-]+))?$/.exec(h);
-  const path = m && NAMES.find(([, n]) => n === m[1])?.[0];
-  if (!m || !path) return null;
-  const q = new URLSearchParams();
-  if (m[2]) q.set("type", m[2]);
-  if (m[3]) q.set("p", m[3]);
-  return { path, search: q.toString() };
-}
+import { fromHash, toHash, type Route } from "./routes";
+export { toHash };
 let current: Route = fromHash(location.hash) ?? { path: "/", search: "" };
 const subs = new Set<() => void>();
-const show = (r: Route) => { if (r.path === current.path && r.search === current.search) return; current = r; window.scrollTo(0, 0); subs.forEach((f) => f()); };
+const id = (r: Route) => `${r.path}?${r.search}`;
+const scrolls = new Map<string, number>();
+window.addEventListener("scroll", () => scrolls.set(id(current), window.scrollY), { passive: true });
+/** back이면 그 화면에서 보던 위치로 되돌립니다. 화면이 늦게 그려질 수 있어 잠시 다시 시도합니다. */
+const show = (r: Route, back = false) => {
+  if (id(r) === id(current)) return;
+  const y = back ? (scrolls.get(id(r)) ?? 0) : 0;
+  current = r; subs.forEach((f) => f()); window.scrollTo(0, 0);
+  if (y) { let n = 0; const go = () => { if (id(current) !== id(r)) return; window.scrollTo(0, y); if (Math.abs(window.scrollY - y) > 2 && n++ < 20) setTimeout(go, 50); }; requestAnimationFrame(go); }
+};
 // 본문 바로가기(#main)처럼 화면 이름이 아닌 값은 무시합니다.
-window.addEventListener("hashchange", () => { const r = fromHash(location.hash); if (r) show(r); });
+window.addEventListener("hashchange", () => { const r = fromHash(location.hash); if (r) show(r, true); });
 export function navigate(href: string) {
   const h = toHash(href);
   show(fromHash(h) ?? { path: "/", search: "" });

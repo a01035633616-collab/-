@@ -9,7 +9,7 @@ import { DEV_PRESETS, type DevInput } from "@/lib/engine/dev";
 import { buildPdf } from "@/lib/export/pdf";
 import { buildWorkbook } from "@/lib/export/xlsx";
 import { LAND_DEMOS } from "@/lib/land-demo";
-import { emptyAm, emptySite, type Project, type ProjectBody } from "@/lib/projects";
+import { emptyAm, emptySite, sampleRent, type Project, type ProjectBody } from "@/lib/projects";
 import { buildReport, reportToText } from "@/lib/report";
 
 const mk = (b: ProjectBody, name = "테스트"): Project => ({ ...b, id: "t", name, memo: "검토 의견 첫 줄\n둘째 줄", isSample: true, createdAt: "2026-01-01T00:00:00Z", updatedAt: "2026-01-02T00:00:00Z" });
@@ -62,7 +62,7 @@ describe("보고서", () => {
   const fonts = { regular: readFileSync("public/fonts/Pretendard-Regular.ttf").toString("base64"), bold: readFileSync("public/fonts/Pretendard-Bold.ttf").toString("base64") };
   const site = { ...emptySite(), address: "가상시 예시동", access: "역에서 도보 5분\n버스 노선 3개", checks: { 가시성: "good" as const } };
   const am = { ...emptyAm(), asset: "예시빌딩", actions: [{ name: "LED 교체", capex: 1e8, noiDelta: 2e7, months: 3, note: "" }], strategy: "공용부 전력비 절감" };
-  const all = [cre({}), cre({ holdYears: 10 }), dev(DEV_PRESETS.apartment), mk({ type: "land", data: LAND_DEMOS[0].facts }), mk({ type: "land", data: LAND_DEMOS[1].facts }), mk({ type: "site", data: site }), mk({ type: "am", data: am })];
+  const all = [cre({}), cre({ holdYears: 10 }), dev(DEV_PRESETS.apartment), mk({ type: "land", data: LAND_DEMOS[0].facts }), mk({ type: "land", data: LAND_DEMOS[1].facts }), mk({ type: "site", data: site }), mk({ type: "am", data: am }), mk({ type: "rent", data: sampleRent("2026-06-01") })];
   it("모든 유형의 PDF·텍스트를 만들고 잘못된 값이 섞이지 않는다", () => {
     all.forEach((p, i) => {
       const t = reportToText(buildReport(p, "㎡"));

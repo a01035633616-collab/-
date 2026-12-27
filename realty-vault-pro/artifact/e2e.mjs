@@ -92,6 +92,41 @@ async function run(browser, label, opts) {
     await go(""); await f.locator(mobile ? 'nav[aria-label="하단 메뉴"] a[href="#invest"]' : 'aside a[href="#calc"]').click();
     await until(() => f.evaluate((m) => location.hash === (m ? "#invest" : "#calc"), mobile), "주소가 바뀌지 않음"); await f.evaluate(() => history.back()); await until(() => f.evaluate(() => location.hash === ""), "뒤로 가기 실패"); await f.locator("h1").first().waitFor();
   });
+  const over = async () => { const w = await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); must(w <= 0, `가로 넘침 ${w}px`); };
+  await step("뒤로 버튼: 이전 화면, 첫 화면이면 대시보드, 시험 중 확인", async () => {
+    const back = f.getByRole("button", { name: "뒤로 가기" }), at = async (t) => f.locator("h1", { hasText: t }).first().waitFor();
+    await go(""); must(!(await back.count()), "대시보드에 뒤로 버튼이 보임");
+    await go("learn"); await at("실무 학습"); await f.locator('main a[href*="lesson"]').first().click(); await f.getByRole("button", { name: "뒤로 가기" }).waitFor(); await until(async () => !(await f.locator("h1", { hasText: "실무 학습" }).count()), "강의가 열리지 않음"); await back.click(); await at("실무 학습");
+    await go("exam"); await f.getByRole("button", { name: "시험 시작" }).click(); await back.click(); await f.getByRole("dialog").getByText("시험을 보는 중입니다").waitFor(); await f.getByRole("button", { name: "계속하기" }).click(); must(!(await f.getByRole("button", { name: "시험 시작" }).count()), "시험이 닫힘");
+    await back.click(); await f.getByRole("button", { name: "나가기" }).click(); await until(async () => !(await f.locator("h1", { hasText: "모의시험" }).count()), "시험에서 나가지 못함");
+  });
+  await step("검색: 용어, 강의, 계산기, 프로젝트", async () => {
+    await go(""); await f.getByRole("button", { name: "검색 열기" }).click(); const d = f.getByRole("dialog"); await d.getByLabel("전체 검색").fill("dscr"); await d.getByRole("heading", { name: "용어" }).waitFor(); await shot(`${label}-search`);
+    await d.getByRole("link", { name: /DSCR/ }).first().click(); await f.locator("h1", { hasText: "계산기" }).waitFor(); must(await f.getByRole("button", { name: /DSCR/, pressed: true }).count(), "DSCR 계산기가 선택되지 않음");
+    await f.getByRole("button", { name: "검색 열기" }).click(); await d.getByLabel("전체 검색").fill("없는말없는말"); await d.getByText("결과가 없습니다").waitFor(); await d.getByRole("button", { name: "닫기" }).click();
+  });
+  await step("저장하지 않은 입력 이어쓰기", async () => {
+    const cur = () => f.getByLabel("매입가격", { exact: true }).inputValue().catch(() => "");
+    await go("invest"); await f.getByLabel("매입가격", { exact: true }).fill("777"); await wait(300); await go("portfolio"); await f.getByText("저장하지 않은 입력이 있습니다").waitFor();
+    await go("invest"); await until(async () => (await cur()) === "777", "입력이 사라짐"); await f.getByRole("button", { name: "지우고 처음 값으로" }).click(); await until(async () => !["777", ""].includes(await cur()), "처음 값으로 돌아가지 않음");
+    await go("portfolio"); await wait(200); must(!(await f.getByText("저장하지 않은 입력이 있습니다").count()), "지운 초안이 남음");
+  });
+  await step("임대차 현황: 계산, 오류, 저장, 대시보드 만기 알림", async () => {
+    await go("rent"); await f.getByText("WALE (임대료 기준)").waitFor(); await over(); await shot(`${label}-rent`);
+    await f.getByRole("button", { name: "임차인 추가" }).click(); const li = f.getByRole("listitem", { name: "임차인 4" }); await li.getByLabel("임차인", { exact: true }).fill("시험 임차인"); await li.getByLabel("임대면적", { exact: true }).fill("0"); await f.getByText("시험 임차인: 임대면적은 0보다").waitFor(); await li.getByLabel("임대면적", { exact: true }).fill("50"); await f.getByText("WALE (임대료 기준)").waitFor();
+    await f.getByLabel("프로젝트 이름").fill("시험 렌트롤"); const ex = f.getByLabel(/예시/).first(); if (await ex.count() && await ex.isChecked().catch(() => false)) await ex.uncheck();
+    await f.getByRole("button", { name: "프로젝트 저장" }).click(); await f.getByText("저장했습니다.").waitFor(); await go(""); await f.getByText("180일 안에 만기인 임대차 계약이").waitFor(); await over();
+  });
+  await step("프로젝트 복사와 비교", async () => {
+    await go("invest"); await f.getByLabel("프로젝트 이름").fill("비교 원본"); await f.getByRole("button", { name: "프로젝트 저장" }).click(); await f.getByText("저장했습니다.").waitFor();
+    await go("portfolio"); await f.getByRole("button", { name: "비교 원본 복사", exact: true }).click(); await f.getByRole("link", { name: /비교 원본 사본/ }).click(); await f.getByLabel("매입가격", { exact: true }).fill("900"); await f.getByRole("button", { name: /저장$/ }).click(); await f.getByText("저장했습니다.").waitFor();
+    await go("portfolio"); await f.getByRole("link", { name: "비교하기" }).click(); await f.locator("h1", { hasText: "프로젝트 비교" }).waitFor(); await f.getByRole("row", { name: /자기자본 IRR/ }).getByText("유리").waitFor(); await over(); await shot(`${label}-compare`);
+    await go("portfolio"); for (const n of ["비교 원본 사본", "비교 원본", "시험 렌트롤"]) { await f.getByRole("button", { name: `${n} 삭제`, exact: true }).click(); await f.getByRole("dialog").getByRole("button", { name: "삭제", exact: true }).click(); }
+  });
+  await step("뒤로 가면 보던 위치로 돌아감", async () => {
+    await go("learn"); const y = await f.evaluate(() => { window.scrollTo(0, 900); return new Promise((r) => setTimeout(() => r(window.scrollY), 200)); }); must(y > 50, `화면이 짧음 ${y}`); await f.evaluate(() => { location.hash = "calc"; }); await f.locator("h1", { hasText: "계산기" }).waitFor();
+    must((await f.evaluate(() => window.scrollY)) < 5, "새 화면이 맨 위가 아님"); await f.getByRole("button", { name: "뒤로 가기" }).click(); await until(async () => Math.abs((await f.evaluate(() => window.scrollY)) - y) < 5, "위치가 복원되지 않음");
+  });
   await step("투자분석 저장 → 계정 저장소 기록 → 포트폴리오에서 열기", async () => {
     await go("invest"); await f.getByLabel("매입가격", { exact: true }).fill("600"); await f.getByLabel("프로젝트 이름").fill("아티팩트 투자"); await result(); await f.getByText("4.51%").first().waitFor();
     await f.getByRole("button", { name: "프로젝트 저장" }).click(); await f.getByText("저장했습니다.").waitFor(); await until(() => vault(store)?.projects.length === 1, "계정 저장소에 기록되지 않음");
