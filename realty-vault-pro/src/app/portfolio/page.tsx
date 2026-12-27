@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ExportButtons } from "@/components/project";
 import { Badge, Button, Card, Dialog, Empty, Input, Notice, PageHead, Select } from "@/components/ui";
 import { newDrafts } from "@/lib/drafts";
-import { PROJECT_LABEL, projectHref, type Project, type ProjectType } from "@/lib/projects";
+import { PROJECT_LABEL, newHref, projectHref, type Project, type ProjectType } from "@/lib/projects";
 import { useVault } from "@/lib/store";
 import { dayKey } from "@/lib/study";
 
@@ -24,7 +24,7 @@ export default function Portfolio() {
   return (
     <>
       <PageHead title="포트폴리오" desc="분석과 보고서를 저장하고 PDF나 Excel로 내보냅니다. 투자분석과 수지분석 Excel에는 수정 가능한 수식이 들어갑니다."><Button asChild><Link href="/portfolio/compare"><Columns3 />비교하기</Link></Button></PageHead>
-      {drafts.length > 0 && <Notice tone="warn" className="mb-4">저장하지 않은 입력이 있습니다: {drafts.map((d, i) => <span key={d.type}>{i > 0 && ", "}<Link href={d.type === "site" || d.type === "am" ? `/portfolio/edit?type=${d.type}` : projectHref(d).split("?")[0]} className="underline">{d.name || PROJECT_LABEL[d.type]}</Link></span>)}</Notice>}
+      {drafts.length > 0 && <Notice tone="warn" className="mb-4">저장하지 않은 입력이 있습니다: {drafts.map((d, i) => <span key={d.type}>{i > 0 && ", "}<Link href={newHref(d.type)} className="underline">{d.name || PROJECT_LABEL[d.type]}</Link></span>)}</Notice>}
       <Card title="새로 만들기" className="mb-4"><div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{NEW.map(([t, h, d]) => <Link key={t} href={h} className="rounded-md border p-3 hover:border-gold hover:bg-raised"><span className="flex items-center gap-1.5 text-sm font-semibold"><Plus className="size-4 shrink-0 text-gold" />{PROJECT_LABEL[t]}</span><span className="mt-1 block text-[13px] text-ink-3">{d}</span></Link>)}</div></Card>
       <Card title={`저장된 프로젝트 ${list.length}개`}>
         {projects.length > 0 && <div className="mb-3 flex flex-wrap gap-2"><Input aria-label="프로젝트 검색" placeholder="이름으로 검색" value={q} onChange={(e) => setQ(e.target.value)} className="min-w-40 flex-1" /><Select aria-label="유형" className="w-auto" value={type} onChange={(e) => setType(e.target.value)}><option value="all">모든 유형</option>{Object.entries(PROJECT_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></div>}

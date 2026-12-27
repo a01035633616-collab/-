@@ -23,13 +23,15 @@ const NAV = [
     { href: "/assistant", label: "AI 비서", icon: Bot }, { href: "/monitor", label: "정책 모니터링", icon: Radar },
     { href: "/portfolio", label: "포트폴리오", icon: FileText }, { href: "/settings", label: "설정", icon: Settings } ] },
 ];
-const TABS = ["/", "/learn", "/invest", "/develop"];
+/** 휴대전화 하단 메뉴. 분석은 도구가 여럿이라 고르는 창을 엽니다. */
+const TABS = [["/", "홈"], ["/learn", "학습"], ["/exam", "시험"], ["분석", "분석"], ["/assistant", "AI 비서"]] as const;
 const all = NAV.flatMap((g) => g.items);
 
 export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const [ready, setReady] = useState(false);
   const [more, setMore] = useState(false);
+  const [tools, setTools] = useState(false);
   const [find, setFind] = useState(false);
   const [full, setFull] = useState(false);
   const due = useVault((s) => dueReviews(s).length);
@@ -77,6 +79,7 @@ export function Shell({ children }: { children: ReactNode }) {
         <div role="group" aria-label="면적 단위" className="flex rounded-md border p-0.5 text-[13px]">
           {(["평", "㎡"] as const).map((u) => <button key={u} type="button" aria-pressed={areaUnit === u} onClick={() => setSettings({ areaUnit: u })} className={cn("h-8 min-w-10 rounded px-2 text-ink-3", areaUnit === u && "bg-raised font-semibold text-gold")}>{u}</button>)}
         </div>
+        <button type="button" aria-label="전체 메뉴 열기" onClick={() => setMore(true)} className="relative grid size-11 place-items-center rounded-md text-ink-2 hover:bg-raised hover:text-ink lg:hidden"><Menu className="size-5" aria-hidden />{due + fresh > 0 && <span className="absolute right-2 top-2 size-2 rounded-full bg-gold" aria-label="확인할 알림 있음" />}</button>
         </div>
       </header>
       {ARTIFACT && (sync === "error" || sync === "full") && <div role="alert" className="border-b border-warn/40 bg-warn/15 px-4 py-2 text-sm">{sync === "full" ? "저장 공간이 가득 차 최근 변경사항이 계정에 저장되지 않았습니다. 설정에서 백업한 뒤 오래된 항목을 삭제하세요." : "최근 변경사항을 계정에 저장하지 못했습니다. 다시 변경하거나 화면을 새로 열면 다시 시도합니다."}</div>}
@@ -85,13 +88,14 @@ export function Shell({ children }: { children: ReactNode }) {
         {ready ? <Suspense fallback={null}>{children}</Suspense> : <p className="py-10 text-sm text-ink-3">저장된 데이터를 불러오는 중입니다.</p>}
       </main>
       <nav aria-label="하단 메뉴" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden">
-        {TABS.map((h) => { const n = all.find((x) => x.href === h)!; return (
-          <Link key={h} href={h} aria-current={active(h) ? "page" : undefined} className={cn("flex h-15 flex-col items-center justify-center gap-0.5 text-xs text-ink-3", active(h) && "font-semibold text-gold")}><n.icon className="size-5" aria-hidden />{h === "/" ? "홈" : h === "/learn" ? "학습" : h === "/develop" ? "개발" : "투자"}</Link>); })}
-        <button type="button" onClick={() => setMore(true)} className={cn("relative flex h-15 flex-col items-center justify-center gap-0.5 text-xs text-ink-3", !TABS.some(active) && "font-semibold text-gold")}>
-          <Menu className="size-5" aria-hidden />전체{due + fresh > 0 && <span className="absolute right-[28%] top-2 size-2 rounded-full bg-gold" aria-label="확인할 알림 있음" />}
-        </button>
+        {TABS.map(([h, name]) => {
+          const n = all.find((x) => x.href === h), on = n ? active(h) : NAV[1].items.some((x) => active(x.href)), Icon = n?.icon ?? Building2;
+          const cls = cn("flex h-15 flex-col items-center justify-center gap-0.5 text-xs text-ink-3", on && "font-semibold text-gold"), body = <><Icon className="size-5" aria-hidden />{name}</>;
+          return n ? <Link key={h} href={h} aria-current={on ? "page" : undefined} className={cls}>{body}</Link> : <button key={h} type="button" aria-haspopup="dialog" onClick={() => setTools(true)} className={cls}>{body}</button>;
+        })}
       </nav>
       <Dialog open={find} onOpenChange={setFind} title="검색"><div className="mt-3"><Suspense fallback={<p className="text-sm text-ink-3">불러오는 중입니다.</p>}><Search menus={all} onGo={() => setFind(false)} /></Suspense></div></Dialog>
+      <Dialog open={tools} onOpenChange={setTools} title="분석 도구"><div className="mt-3 grid gap-1">{[...NAV[1].items, NAV[2].items[2]].map((n) => item(n, () => setTools(false)))}</div></Dialog>
       <Dialog open={more} onOpenChange={setMore} title="전체 메뉴"><div className="mt-3 space-y-4">{NAV.map((g) => <div key={g.group}><p className="mb-1 px-3 text-xs text-ink-3">{g.group}</p><div className="grid grid-cols-2 gap-1">{g.items.map((n) => item(n, () => setMore(false)))}</div></div>)}</div></Dialog>
     </div>
   );

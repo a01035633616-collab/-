@@ -89,8 +89,8 @@ async function run(browser, label, opts) {
   });
   await step("글꼴 표시", async () => must(await f.evaluate(() => [...document.fonts].some((x) => x.family.includes("Pretendard") && x.status === "loaded")), "Pretendard를 불러오지 못함"));
   await step("메뉴 링크로 이동하고 뒤로 가기", async () => {
-    await go(""); await f.locator(mobile ? 'nav[aria-label="하단 메뉴"] a[href="#invest"]' : 'aside a[href="#calc"]').click();
-    await until(() => f.evaluate((m) => location.hash === (m ? "#invest" : "#calc"), mobile), "주소가 바뀌지 않음"); await f.evaluate(() => history.back()); await until(() => f.evaluate(() => location.hash === ""), "뒤로 가기 실패"); await f.locator("h1").first().waitFor();
+    await go(""); await f.locator(mobile ? 'nav[aria-label="하단 메뉴"] a[href="#exam"]' : 'aside a[href="#calc"]').click();
+    await until(() => f.evaluate((m) => location.hash === (m ? "#exam" : "#calc"), mobile), "주소가 바뀌지 않음"); await f.evaluate(() => history.back()); await until(() => f.evaluate(() => location.hash === ""), "뒤로 가기 실패"); await f.locator("h1").first().waitFor();
   });
   const over = async () => { const w = await f.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth); must(w <= 0, `가로 넘침 ${w}px`); };
   await step("뒤로 버튼: 이전 화면, 첫 화면이면 대시보드, 시험 중 확인", async () => {
@@ -104,6 +104,14 @@ async function run(browser, label, opts) {
     await go(""); await f.getByRole("button", { name: "검색 열기" }).click(); const d = f.getByRole("dialog"); await d.getByLabel("전체 검색").fill("dscr"); await d.getByRole("heading", { name: "용어" }).waitFor(); await shot(`${label}-search`);
     await d.getByRole("link", { name: /DSCR/ }).first().click(); await f.locator("h1", { hasText: "계산기" }).waitFor(); must(await f.getByRole("button", { name: /DSCR/, pressed: true }).count(), "DSCR 계산기가 선택되지 않음");
     await f.getByRole("button", { name: "검색 열기" }).click(); await d.getByLabel("전체 검색").fill("없는말없는말"); await d.getByText("결과가 없습니다").waitFor(); await d.getByRole("button", { name: "닫기" }).click();
+  });
+  await step("오늘의 학습: 강의 완료 → 당일 시험 → 오답 원인 → 새 용어", async () => {
+    await go(""); await f.getByText("신규 학습일").or(f.getByText("복습일")).first().waitFor(); await go("setup"); for (const d of ["일", "월", "화", "수", "목", "금", "토"]) { const b = f.getByRole("group", { name: "신규 학습 요일" }).getByRole("button", { name: d, exact: true }); if ((await b.getAttribute("aria-pressed")) === "false") await b.click(); }
+    await go(""); await f.getByRole("link", { name: /신규 학습 0\/1|신규 학습.*0\/1개/ }).first().click(); await f.getByRole("heading", { name: "쉽게 말하면" }).waitFor(); await f.getByText("답변 방향 보기").first().click(); await f.getByText("숫자 바꿔 풀기").count(); await over(); await f.getByRole("button", { name: "학습 완료로 표시" }).click();
+    await go(""); await f.getByRole("link", { name: /당일 학습시험.*0\/3문제/ }).click(); await f.locator("h1", { hasText: "당일 학습시험" }).waitFor(); await f.getByRole("button", { name: "제출" }).click(); await f.getByRole("button", { name: "그래도 제출" }).click(); await f.locator("h1", { hasText: "시험 결과" }).waitFor();
+    await f.getByRole("group", { name: "오답 원인" }).first().getByRole("button", { name: "단위 착오" }).click(); await over(); await shot(`${label}-exam-result`);
+    await go(""); await f.getByRole("link", { name: /당일 학습시험.*3\/3문제/ }).waitFor(); await f.getByRole("link", { name: /신규 용어.*0\/3개/ }).click(); await f.locator("h1", { hasText: "오늘의 용어" }).waitFor(); for (let i = 0; i < 3; i++) { await f.getByRole("button", { name: "뜻 보기" }).click(); await f.getByRole("button", { name: "외웠어요" }).click(); } await f.getByText("오늘의 새 용어를 모두 봤습니다.").waitFor();
+    await go(""); await f.getByRole("link", { name: /신규 용어.*3\/3개/ }).waitFor(); await over(); await shot(`${label}-home-plan`); await go("review"); await f.getByText("틀린 원인").waitFor(); await f.getByText("단위 착오").first().waitFor(); await over(); await shot(`${label}-review`);
   });
   await step("저장하지 않은 입력 이어쓰기", async () => {
     const cur = () => f.getByLabel("매입가격", { exact: true }).inputValue().catch(() => "");

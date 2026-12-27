@@ -1,8 +1,10 @@
 import { LESSONS, QUIZZES, TERMS, TRACKS, type TrackId } from "./curriculum";
+import type { Cause } from "./questions";
 
 export interface Attempt { qid: string; track: TrackId; correct: boolean; at: string }
-export interface WrongItem { qid: string; count: number; stage: number; due: string; lastAt: string }
-export interface ExamRecord { id: string; at: string; title: string; total: number; correct: number; score: number; seconds: number; byTrack: Partial<Record<TrackId, { total: number; correct: number }>> }
+export type ExamKind = "daily" | "review" | "weak";
+export interface WrongItem { qid: string; count: number; stage: number; due: string; lastAt: string; cause?: Cause }
+export interface ExamRecord { id: string; at: string; title: string; total: number; correct: number; score: number; seconds: number; byTrack: Partial<Record<TrackId, { total: number; correct: number }>>; kind?: ExamKind }
 
 /** 로컬 날짜 키(YYYY-MM-DD) */
 export function dayKey(d: Date | string = new Date()): string {
@@ -17,8 +19,8 @@ export function addDays(key: string, n: number): string {
 /** 복습 간격(일). 연속으로 맞히면 다음 단계로 넘어가고 마지막 단계를 통과하면 오답노트에서 졸업합니다. */
 export const REVIEW_STEPS = [1, 3, 7, 14];
 
-export function nextWrong(prev: WrongItem | undefined, qid: string, correct: boolean, today = dayKey()): WrongItem | null {
-  if (!correct) return { qid, count: (prev?.count ?? 0) + 1, stage: 0, due: addDays(today, REVIEW_STEPS[0]), lastAt: today };
+export function nextWrong(prev: WrongItem | undefined, qid: string, correct: boolean, today = dayKey(), cause?: Cause): WrongItem | null {
+  if (!correct) return { ...(cause ?? prev?.cause ? { cause: cause ?? prev?.cause } : {}), qid, count: (prev?.count ?? 0) + 1, stage: 0, due: addDays(today, REVIEW_STEPS[0]), lastAt: today };
   if (!prev) return null;
   // 예정일 전에 다시 맞힌 것은 단계에 반영하지 않습니다.
   if (prev.due > today) return prev;

@@ -269,8 +269,8 @@ function devRisks(i: DevInput, r: DevResult): Risk[] {
   if (r.funding.shortfall > 0) add("high", "자금 부족", `자기자본과 PF 한도로 충당하지 못하는 금액이 ${fmtMoney(r.funding.shortfall)}입니다. 추가 출자나 한도 증액이 필요하며, 부족분에는 이자를 반영하지 않았습니다.`);
   if (r.endLoan > 1) add("high", "PF 미상환", `준공 시점에 PF 잔액 ${fmtMoney(r.endLoan)}이 남습니다.`);
   const eqRatio = i.equity / r.totalCost;
-  if (eqRatio < 0.05) add("high", "자기자본비율 5% 미만", `총사업비 대비 자기자본이 ${fmtPct(eqRatio, 1)}입니다. 2027년부터 신규 PF에 단계적으로 적용될 예정인 자기자본비율 기준(5%→2030년 20%)을 확인하세요.`);
-  else if (eqRatio < 0.2) add("mid", "자기자본비율 20% 미만", `총사업비 대비 자기자본이 ${fmtPct(eqRatio, 1)}입니다. 2030년까지 20%로 높아질 예정인 PF 자기자본비율 기준에 미달합니다.`);
+  if (eqRatio < 0.05) add("high", "자기자본비율 5% 미만", `총사업비 대비 자기자본이 ${fmtPct(eqRatio, 1)}입니다. 신규 PF에 단계적으로 적용될 자기자본비율 기준(비주거 2027년 5%→2030년 20%, 주거 2029년 5%→2032년 20%)을 확인하세요.`);
+  else if (eqRatio < 0.2) add("mid", "자기자본비율 20% 미만", `총사업비 대비 자기자본이 ${fmtPct(eqRatio, 1)}입니다. 단계적으로 20%까지 높아질 PF 자기자본비율 기준(비주거 2030년, 주거 2032년 예정)에 미달합니다.`);
   if (r.breakEvenSellThrough != null && r.breakEvenSellThrough > 0.85) add("mid", "높은 손익분기 분양률", `분양률이 ${fmtPct(r.breakEvenSellThrough, 1)} 이상이어야 손실을 피합니다.`);
   if (r.costs.land / r.totalCost > 0.45) add("mid", "토지비 비중", `토지비가 총사업비의 ${fmtPct(r.costs.land / r.totalCost, 0)}입니다. 매입가 협상 여지를 검토하세요.`);
   if (i.contingencyPct < 3) add("low", "예비비 부족", "예비비가 3% 미만입니다. 설계변경·물가상승 대응 여력을 확인하세요.");

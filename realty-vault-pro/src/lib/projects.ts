@@ -23,6 +23,9 @@ export const PROJECT_LABEL: Record<ProjectType, string> = {
 export const projectHref = (p: { id: string; type: ProjectType }) =>
   ({ cre: "/invest", dev: "/develop", land: "/land", site: "/portfolio/edit", am: "/portfolio/edit", rent: "/rent" })[p.type] + `?p=${p.id}`;
 
+/** 저장하지 않은 새 프로젝트 화면 주소 */
+export const newHref = (t: ProjectType) => (t === "site" || t === "am" ? `/portfolio/edit?type=${t}` : projectHref({ id: "", type: t }).split("?")[0]);
+
 export const emptySite = (): SiteForm => ({ address: "", visitDate: "", visitors: "", purpose: "", assetType: "", access: "", surroundings: "", building: "", tenants: "", rentSurvey: "", positives: "", negatives: "", opinion: "", checks: {} });
 export const emptyAm = (): AmForm => ({ asset: "", situation: "", diagnosis: "", strategy: "", currentNoi: 20e8, capRatePct: 5, actions: [{ name: "", capex: 0, noiDelta: 0, months: 0, note: "" }], plan: "", risks: "" });
 

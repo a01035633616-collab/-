@@ -9,6 +9,8 @@ import { cloud, cloudEnabled, downloadSnapshot, upload } from "@/lib/cloud";
 import { download, DownloadError } from "@/lib/export/download";
 import { ARTIFACT } from "@/lib/platform";
 import { parseBackup, pickData, useVault, type VaultData } from "@/lib/store";
+import { cn } from "@/lib/cn";
+import { WEEKDAYS } from "@/lib/plan";
 import { dayKey } from "@/lib/study";
 import { useSync } from "@/lib/sync-status";
 
@@ -26,13 +28,18 @@ export default function Settings() {
     try { if (f.size > 20e6) throw 0; setIncoming(parseBackup(JSON.parse(await f.text()))); setMsg(null); } catch { setMsg({ tone: "bad", text: "이 앱에서 만든 백업 파일이 아니거나 내용이 손상되었습니다. 기존 데이터는 바뀌지 않았습니다." }); }
   };
   const row = (name: string, on: boolean | undefined, use: string, env: string) => <li key={name} className="flex items-start justify-between gap-3 py-3 text-sm"><span>{name}<span className="block text-[13px] text-ink-3">{use}</span>{!on && <code className="mt-1 block text-xs text-ink-3">{env}</code>}</span><Badge tone={on ? "good" : "neutral"}>{status === undefined ? "확인 중" : status === null ? "확인 불가" : on ? "키 설정됨" : "미연결"}</Badge></li>;
-  const goal = (k: "goalLessons" | "goalQuestions" | "goalTerms", l: string) => <NumField label={l} kind="number" suffix="개" value={s.settings[k]} onChange={(v) => { if (Number.isInteger(v) && v >= 0 && v <= 200) s.setSettings({ [k]: v }); }} />;
+  const goal = (k: "goalLessons" | "goalQuestions" | "goalTerms" | "goalDaily", l: string) => <NumField label={l} kind="number" suffix="개" value={s.settings[k]} onChange={(v) => { if (Number.isInteger(v) && v >= 0 && v <= 50) s.setSettings({ [k]: v }); }} />;
   return (
     <>
       <PageHead title="설정" desc={ARTIFACT ? "학습 목표, 데이터 저장, 백업을 관리합니다." : "데이터는 이 브라우저에 저장됩니다. 브라우저 데이터를 지우면 함께 삭제되므로 정기적으로 백업하세요."} />
       {msg && <Notice tone={msg.tone} className="mb-4">{msg.text}</Notice>}
       <div className="grid items-start gap-4 lg:grid-cols-2">
-        <Card title="오늘의 학습 목표"><div className="grid gap-3 sm:grid-cols-3">{goal("goalLessons", "강의")}{goal("goalQuestions", "문제")}{goal("goalTerms", "용어")}</div></Card>
+        <Card title="학습 일정과 분량">
+          <p className="mb-2 text-[13px] text-ink-2">신규 학습을 하는 요일</p>
+          <div role="group" aria-label="신규 학습 요일" className="mb-4 flex gap-1.5">{WEEKDAYS.map((w, i) => { const on = s.settings.studyDays.includes(i); return <button key={w} type="button" aria-pressed={on} onClick={() => s.setSettings({ studyDays: on ? s.settings.studyDays.filter((d) => d !== i) : [...s.settings.studyDays, i].sort() })} className={cn("h-10 min-w-0 flex-1 rounded-md border border-line-strong text-sm text-ink-3", on && "border-gold bg-gold/10 font-semibold text-gold")}>{w}</button>; })}</div>
+          <div className="grid grid-cols-2 gap-3">{goal("goalLessons", "하루 신규 강의")}{goal("goalTerms", "하루 신규 용어")}{goal("goalDaily", "당일 학습시험 문제")}{goal("goalQuestions", "누적 복습시험 문제")}</div>
+          <p className="mt-3 text-[13px] text-ink-3">고르지 않은 요일에는 신규 학습 대신 누적 복습과 취약점 맞춤시험을 배정합니다.</p>
+        </Card>
         <Card title="백업과 복원"><p className="mb-3 text-sm text-ink-2">학습 기록, 오답노트, 프로젝트, 모니터링, AI 대화가 파일에 포함됩니다.</p><div className="flex flex-wrap gap-2"><Button onClick={async () => { try { await download(new Blob([JSON.stringify(pickData(useVault.getState()))], { type: "application/json" }), `realty-vault-backup-${dayKey()}.json`); setMsg({ tone: "neutral", text: "백업 파일을 만들었습니다." }); } catch (e) { setMsg({ tone: "bad", text: e instanceof DownloadError ? e.message : "백업 파일을 만들지 못했습니다." }); } }}><Download />백업 내려받기</Button><Button onClick={() => file.current?.click()}><Upload />파일에서 복원</Button><input ref={file} type="file" accept="application/json,.json" aria-label="백업 파일" className="hidden" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = ""; }} /></div></Card>
         {ARTIFACT && <Card title="데이터 저장"><SyncInfo /></Card>}
         {ARTIFACT && <Card title="이 버전에서 쓸 수 있는 연결"><ul className="-my-3 divide-y">{[["AI 비서", !!status?.ai.connected, "내 Claude 계정의 사용량으로 답합니다."], ["정책 모니터링 웹 검색", !!status?.webSearch, "Claude가 웹에서 찾아 옵니다."], ["토지 공공데이터 자동 조회", false, "이 버전에서는 직접 입력합니다. 서버에 설치한 버전에서만 됩니다."]].map(([n, on, d]) => <li key={String(n)} className="flex items-start justify-between gap-3 py-3 text-sm"><span>{n}<span className="block text-[13px] text-ink-3">{d}</span></span><Badge tone={on ? "good" : "neutral"}>{status === undefined ? "확인 중" : on ? "사용 가능" : "사용 불가"}</Badge></li>)}</ul></Card>}

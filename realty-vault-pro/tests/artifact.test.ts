@@ -3,7 +3,7 @@ import { parseFound } from "../artifact/api";
 import { mergeVault } from "../artifact/merge";
 import { buildTurns, RULES } from "../artifact/chat";
 import type { VaultData } from "@/lib/store";
-const v = (p: Partial<VaultData>): VaultData => ({ settings: { areaUnit: "평", goalLessons: 1, goalQuestions: 1, goalTerms: 1 }, lessonsDone: {}, terms: {}, attempts: [], exams: [], wrong: {}, projects: [], regions: [], notices: [], chat: [], ...p });
+const v = (p: Partial<VaultData>): VaultData => ({ settings: { areaUnit: "평", goalLessons: 1, goalQuestions: 1, goalTerms: 1, goalDaily: 3, studyDays: [1], mode: "basic" }, lessonsDone: {}, terms: {}, attempts: [], exams: [], wrong: {}, projects: [], regions: [], notices: [], chat: [], ...p });
 test("병합은 나중에 고친 프로젝트를 남기고 양쪽 기록을 합친다", () => {
   const p = (id: string, updatedAt: string) => ({ id, updatedAt }) as VaultData["projects"][number];
   const m = mergeVault(v({ projects: [p("a", "1"), p("b", "5")], regions: ["x"] }), v({ projects: [p("a", "3"), p("c", "2")], regions: ["x", "y"] }));

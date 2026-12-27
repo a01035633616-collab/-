@@ -53,6 +53,14 @@ async function run(browser, label, opts) {
     await d.getByRole("link", { name: /DSCR/ }).first().click(); await p.locator("h1", { hasText: "계산기" }).waitFor(); must(await p.getByRole("button", { name: /DSCR/, pressed: true }).count(), "DSCR 계산기가 선택되지 않음");
     await p.getByRole("button", { name: "검색 열기" }).click(); await d.getByLabel("전체 검색").fill("없는말없는말"); await d.getByText("결과가 없습니다").waitFor(); await d.getByRole("button", { name: "닫기" }).click();
   });
+  await step("오늘의 학습: 강의 완료 → 당일 시험 → 오답 원인 → 새 용어", async () => {
+    await go("/"); await p.getByText("신규 학습일").or(p.getByText("복습일")).first().waitFor(); await go("/settings"); for (const d of ["일", "월", "화", "수", "목", "금", "토"]) { const b = p.getByRole("group", { name: "신규 학습 요일" }).getByRole("button", { name: d, exact: true }); if ((await b.getAttribute("aria-pressed")) === "false") await b.click(); }
+    await go("/"); await p.getByRole("link", { name: /신규 학습 0\/1|신규 학습.*0\/1개/ }).first().click(); await p.getByRole("heading", { name: "쉽게 말하면" }).waitFor(); await p.getByText("답변 방향 보기").first().click(); await p.getByText("숫자 바꿔 풀기").count(); await over(); await p.getByRole("button", { name: "학습 완료로 표시" }).click();
+    await go("/"); await p.getByRole("link", { name: /당일 학습시험.*0\/3문제/ }).click(); await p.locator("h1", { hasText: "당일 학습시험" }).waitFor(); await p.getByRole("button", { name: "제출" }).click(); await p.getByRole("button", { name: "그래도 제출" }).click(); await p.locator("h1", { hasText: "시험 결과" }).waitFor();
+    await p.getByRole("group", { name: "오답 원인" }).first().getByRole("button", { name: "단위 착오" }).click(); await over(); await shot(`exam-result`);
+    await go("/"); await p.getByRole("link", { name: /당일 학습시험.*3\/3문제/ }).waitFor(); await p.getByRole("link", { name: /신규 용어.*0\/3개/ }).click(); await p.locator("h1", { hasText: "오늘의 용어" }).waitFor(); for (let i = 0; i < 3; i++) { await p.getByRole("button", { name: "뜻 보기" }).click(); await p.getByRole("button", { name: "외웠어요" }).click(); } await p.getByText("오늘의 새 용어를 모두 봤습니다.").waitFor();
+    await go("/"); await p.getByRole("link", { name: /신규 용어.*3\/3개/ }).waitFor(); await over(); await shot(`home-plan`); await go("/review"); await p.getByText("틀린 원인").waitFor(); await p.getByText("단위 착오").first().waitFor(); await over(); await shot(`review`);
+  });
   await step("저장하지 않은 입력 이어쓰기", async () => {
     const cur = () => p.getByLabel("매입가격", { exact: true }).inputValue().catch(() => "");
     await go("/invest"); await p.getByLabel("매입가격", { exact: true }).fill("777"); await wait(300); await go("/portfolio"); await p.getByText("저장하지 않은 입력이 있습니다").waitFor();
@@ -125,13 +133,13 @@ async function run(browser, label, opts) {
     await go("/portfolio"); must((await p.locator("main li").count()) === 5, "프로젝트가 5개가 아님"); await shot("portfolio-filled");
   });
   await step("모의시험 응시 → 점수 저장", async () => {
-    await go("/exam"); await p.getByRole("button", { name: /시작/ }).first().click(); await shot("exam-run");
+    const n0 = (await p.evaluate(() => JSON.parse(localStorage.getItem("realty-vault-pro")).state)).exams.length; await go("/exam"); await p.getByRole("button", { name: /시작/ }).first().click(); await shot("exam-run");
     for (let k = 0; k < 60; k++) {
       const r = p.locator("main [role=radio]:not([disabled]), main button[data-choice]:not([disabled])"); if (!(await r.count())) { const t = p.locator("main form input, main input[inputmode=decimal]"); if (!(await t.count())) break; await t.first().fill("1"); } else await r.first().click();
       const next = p.getByRole("button", { name: /^다음/ }); if (await next.count() && await next.first().isEnabled()) await next.first().click(); else break;
     }
     await p.getByRole("button", { name: /제출|채점/ }).first().click(); const again = p.getByRole("button", { name: "그래도 제출" }); await wait(200); if (await again.count()) await again.click(); await p.getByText("시험 결과").waitFor();
-    const st = await p.evaluate(() => JSON.parse(localStorage.getItem("realty-vault-pro")).state); must(st.exams.length === 1, "시험 기록 없음"); await shot("exam-result");
+    const st = await p.evaluate(() => JSON.parse(localStorage.getItem("realty-vault-pro")).state); must(st.exams.length === n0 + 1, "시험 기록 없음"); await shot("exam-result");
   });
   await step("백업 → 초기화 → 복원", async () => {
     await go("/settings"); const [d] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: "백업 내려받기" }).click()]); const f = `${OUT}/${label}-backup.json`; await d.saveAs(f);

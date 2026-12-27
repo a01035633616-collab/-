@@ -2,19 +2,14 @@
 import { Check, X } from "lucide-react";
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/cn";
-import { PRACTICES, QUIZZES, type Practice, type Quiz, type Step, type TrackId } from "@/lib/curriculum";
+import type { Quiz, Step } from "@/lib/curriculum";
+import { CAUSES, causeOf, guessCause, isPracticeCorrect, vary, type AnyQuestion } from "@/lib/questions";
 import { useVault } from "@/lib/store";
 import { seededShuffle } from "@/lib/study";
 import { fmtNum, parseNum } from "@/lib/units";
 import { Badge, Button, Input } from "./ui";
 
-type Q = Quiz & { track: TrackId };
-type P = Practice & { track: TrackId };
-export type AnyQuestion = ({ kind: "quiz" } & Q) | ({ kind: "practice" } & P);
-export const QUESTIONS: AnyQuestion[] = [...QUIZZES.map((q) => ({ kind: "quiz" as const, ...q })), ...PRACTICES.map((q) => ({ kind: "practice" as const, ...q }))];
-export const findQuestion = (id: string) => QUESTIONS.find((q) => q.id === id);
 export const levelTone = { 기초: "good", 중급: "warn", 고급: "bad" } as const;
-export const isPracticeCorrect = (p: Practice, v: number) => Number.isFinite(v) && Math.abs(v - p.answer) <= p.tolerance;
 
 export function StepList({ steps }: { steps: Step[] }) {
   return (
@@ -49,8 +44,25 @@ export function Choices({ q, seed, value, onPick, reveal }: { q: Quiz; seed: num
   );
 }
 
+/** 오답 원인을 고릅니다. 처음 값은 답의 크기로 추정한 것입니다. */
+export function CausePicker({ qid }: { qid: string }) {
+  const cause = useVault((s) => s.wrong[qid]?.cause);
+  const inNote = useVault((s) => !!s.wrong[qid]);
+  const set = useVault((s) => s.setCause);
+  if (!inNote) return null;
+  return (
+    <div className="rounded-md bg-raised/50 px-3.5 py-3">
+      <p className="mb-2 text-[13px] text-ink-2">왜 틀렸나요? 고른 원인에 맞춰 복습 문제를 냅니다.</p>
+      <div role="group" aria-label="오답 원인" className="flex flex-wrap gap-1.5">{CAUSES.map((c) => <button key={c.id} type="button" aria-pressed={cause === c.id} onClick={() => set(qid, c.id)} className={cn("h-9 rounded-md border border-line-strong px-3 text-[13px] text-ink-2", cause === c.id && "border-gold bg-gold/10 font-semibold text-gold")}>{c.name}</button>)}</div>
+      {cause && <p className="mt-2 text-[13px] text-ink-2">{causeOf(cause)!.tip}</p>}
+    </div>
+  );
+}
+
 /** 바로 채점하고 결과를 저장하는 문제 카드 */
-export function QuestionCard({ q, index, onDone }: { q: AnyQuestion; index?: number; onDone?: (ok: boolean) => void }) {
+export function QuestionCard({ q: base, index, onDone, varied }: { q: AnyQuestion; index?: number; onDone?: (ok: boolean) => void; varied?: boolean }) {
+  const [nums, setNums] = useState(() => (varied ? 1 + Math.floor(Math.random() * 1e9) : 0));
+  const q = useMemo(() => vary(base, nums), [base, nums]);
   const answer = useVault((s) => s.answer);
   const [seed, setSeed] = useState(() => Math.floor(Math.random() * 1e9));
   const [pick, setPick] = useState<number | null>(null);
@@ -62,9 +74,10 @@ export function QuestionCard({ q, index, onDone }: { q: AnyQuestion; index?: num
     if (done) return;
     const ok = q.kind === "quiz" ? pick === q.answer : isPracticeCorrect(q, parseNum(text));
     setState(ok ? "right" : "wrong");
-    answer(q.id, q.track, ok);
+    answer(q.id, q.track, ok, ok ? undefined : guessCause(q, parseNum(text)));
     onDone?.(ok);
   };
+  const retry = () => { setState("open"); setPick(null); setText(""); setSeed(Math.floor(Math.random() * 1e9)); };
   const can = q.kind === "quiz" ? pick != null : Number.isFinite(parseNum(text));
   return (
     <form onSubmit={submit} className="rounded-lg border bg-surface p-4 sm:p-5">
@@ -78,7 +91,8 @@ export function QuestionCard({ q, index, onDone }: { q: AnyQuestion; index?: num
           <p role="status" className={cn("font-semibold", state === "right" ? "text-good" : "text-bad")}>{state === "right" ? "정답입니다." : `오답입니다.${q.kind === "practice" ? ` 정답은 ${fmtNum(q.answer, 3)}${q.unit}입니다.` : ""} 오답노트에 저장했습니다.`}</p>
           {q.kind === "practice" && <StepList steps={q.steps} />}
           <p className="text-sm text-ink-2">{q.explain}</p>
-          <Button size="sm" onClick={() => { setState("open"); setPick(null); setText(""); setSeed(Math.floor(Math.random() * 1e9)); }}>다시 풀기</Button>
+          {state === "wrong" && <CausePicker qid={q.id} />}
+          <div className="flex flex-wrap gap-2">{q.kind === "practice" && <Button size="sm" onClick={() => { retry(); setNums(1 + Math.floor(Math.random() * 1e9)); }}>숫자 바꿔 풀기</Button>}<Button size="sm" variant={q.kind === "practice" ? "ghost" : "outline"} onClick={retry}>다시 풀기</Button></div>
         </div>
       )}
     </form>
