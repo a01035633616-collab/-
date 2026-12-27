@@ -19,8 +19,10 @@ const soffice = existsSync("/usr/bin/soffice");
 
 const CASES: [string, Project][] = [
   ["cre-bullet", cre({})], ["cre-annuity", cre({ repayment: "annuity", graceYears: 1, holdYears: 7 })], ["cre-linear", cre({ repayment: "linear", amortYears: 4, holdYears: 6, exitBasis: "trailing" })],
+  ["cre-partial", cre({ repayment: "partial", annualAmortPct: 3, vacMgmt: false, vacOther: false })], ["cre-refi", cre({ repayment: "annuity", graceYears: 1, loanTermYears: 3, refiRatePct: 6.5 })], ["cre-refi-bullet", cre({ loanTermYears: 2, refiRatePct: 7 })],
   ["cre-noloan", cre({ loanAmount: 0, deposit: 0 })], ["cre-zero-rate", cre({ repayment: "annuity", loanRatePct: 0 })],
   ...Object.values(DEV_PRESETS).map((d) => [`dev-${d.type}`, dev(d)] as [string, Project]),
+  ["dev-stack", dev(DEV_PRESETS.apartment, { bridgeLimit: 250e8, mezzLimit: 60e8, juniorLimit: 40e8, loanLimit: 350e8, landExtraPct: 1.2, belowPerPy: 1050e4, demolitionCost: 3e8, supervisionCost: 9e8, levyCost: 6e8, trustCost: 5e8, curve: "s", middleCount: 4, closingLag: 2 })], ["dev-tranche", dev(DEV_PRESETS.mixed, { mezzLimit: 80e8, juniorLimit: 50e8, loanLimit: 300e8, sellThroughPct: 50 })], ["dev-exit-bridge", dev(DEV_PRESETS.office, { bridgeLimit: 600e8, closingLag: 6, curve: "s" })],
   ["dev-manual", dev(DEV_PRESETS.apartment, { financeMode: "manual" })], ["dev-nopre", dev(DEV_PRESETS.apartment, { preMonths: 0 })], ["dev-shortfall", dev(DEV_PRESETS.apartment, { loanLimit: 150e8, sellThroughPct: 40 })],
 ];
 
@@ -50,7 +52,8 @@ describe.skipIf(!soffice)("Excel 수식을 LibreOffice로 재계산", () => {
         const [s, a] = k.split("!");
         const raw = wb.getWorksheet(s)!.getCell(a).value as ExcelJS.CellFormulaValue;
         const got = raw?.result ?? 0;
-        const ok = typeof want === "number" ? typeof got === "number" && Math.abs(got - want) <= Math.max(1, Math.abs(want) * 1e-9) * (Math.abs(want) < 100 ? 1e-6 : 1) : got === want;
+        const dust = s === "월별 자금수지" ? 1e-4 : 0; // 이 시트는 모두 원 단위라 0.0001원까지 허용
+        const ok = typeof want === "number" ? typeof got === "number" && Math.abs(got - want) <= Math.max(1, Math.abs(want) * 1e-9) * (Math.abs(want) < 100 ? 1e-6 : 1) + dust : got === want;
         if (!ok) bad.push(`${name} ${k}: 기대 ${want} / 실제 ${JSON.stringify(got)}`);
       }
     }

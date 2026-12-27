@@ -1,6 +1,6 @@
 import ExcelJS from "exceljs";
-import { analyzeCre, type CreInput } from "../engine/cre";
-import { analyzeDev, DEV_TYPE_LABEL, type DevInput } from "../engine/dev";
+import { analyzeCre, normalizeCre, type CreInput } from "../engine/cre";
+import { analyzeDev, COST_LABEL, DEV_TYPE_LABEL, normalizeDev, type DevInput, type DevResult } from "../engine/dev";
 import { pmt, REPAYMENT_LABEL } from "../engine/finance";
 import type { Project } from "../projects";
 import { buildReport } from "../report";
@@ -37,14 +37,16 @@ function inputs(wb: ExcelJS.Workbook, rows: [string, string, number | string, st
   return ref;
 }
 
-function creSheets(wb: ExcelJS.Workbook, i: CreInput) {
+const YES = "적용", NO = "미적용";
+function creSheets(wb: ExcelJS.Workbook, raw: CreInput) {
+  const i = normalizeCre(raw);
   const r = analyzeCre(i);
   const N = i.holdYears;
   const I = inputs(wb, [
     ["price", "매입가격 (원)", i.purchasePrice, WON], ["acq", "취득 부대비용률", i.acquisitionCostPct / 100, PCT], ["capex0", "초기 CAPEX (원)", i.initialCapex, WON], ["py", "임대면적 (평)", i.leasableArea / SQM_PER_PYEONG, NUM],
-    ["rent", "월 임대료 (원/평)", i.rentPerPy, WON], ["mgmt", "월 관리비 (원/평)", i.mgmtFeePerPy, WON], ["other", "연간 기타수입 (원)", i.otherIncome, WON], ["dep", "승계 보증금 (원)", i.deposit, WON], ["vac", "공실률", i.vacancyPct / 100, PCT],
+    ["rent", "월 임대료 (원/평)", i.rentPerPy, WON], ["mgmt", "월 관리비 (원/평)", i.mgmtFeePerPy, WON], ["other", "연간 기타수입 (원)", i.otherIncome, WON], ["dep", "승계 보증금 (원)", i.deposit, WON], ["vac", "공실률", i.vacancyPct / 100, PCT], ["vR", "임대료에 공실 적용", i.vacRent ? YES : NO], ["vM", "관리비에 공실 적용", i.vacMgmt ? YES : NO], ["vO", "기타수입에 공실 적용", i.vacOther ? YES : NO],
     ["opex", "연간 운영비 (원)", i.opex, WON], ["opexG", "운영비 상승률", i.opexGrowthPct / 100, PCT], ["capex", "연간 CAPEX (원)", i.annualCapex, WON], ["rentG", "임대료 상승률", i.rentGrowthPct / 100, PCT],
-    ["loan", "대출금액 (원)", i.loanAmount, WON], ["rate", "대출금리", i.loanRatePct / 100, PCT], ["fee", "대출수수료율", i.loanFeePct / 100, PCT], ["rep", "상환방식", REPAYMENT_LABEL[i.repayment]], ["n", "분할상환 기간 (개월)", Math.round(i.amortYears * 12), NUM], ["grace", "거치기간 (개월)", Math.round(i.graceYears * 12), NUM],
+    ["loan", "대출금액 (원)", i.loanAmount, WON], ["rate", "대출금리", i.loanRatePct / 100, PCT], ["fee", "대출수수료율", i.loanFeePct / 100, PCT], ["rep", "상환방식", REPAYMENT_LABEL[i.repayment]], ["am", "일부상환율 (최초 원금 대비, 연)", i.annualAmortPct / 100, PCT], ["term", "대출 만기 (개월, 0 = 보유기간과 같음)", Math.round(i.loanTermYears * 12), NUM], ["refi", "만기 뒤 재대출 금리", i.refiRatePct / 100, PCT], ["n", "분할상환 기간 (개월)", Math.round(i.amortYears * 12), NUM], ["grace", "거치기간 (개월)", Math.round(i.graceYears * 12), NUM],
     ["cap", "매각 Cap Rate", i.exitCapPct / 100, PCT], ["basis", "매각가 기준 (다음해 / 당해)", i.exitBasis === "forward" ? "다음해" : "당해"], ["sell", "매각비용률", i.sellingCostPct / 100, PCT], ["dA", "자산 할인율", i.assetDiscountPct / 100, PCT], ["dE", "자기자본 요구수익률", i.equityDiscountPct / 100, PCT],
   ], `노란색 칸을 바꾸면 다른 시트가 다시 계산됩니다. 보유기간(${N}년)은 앱에서 바꿔 다시 내보내세요.`);
   put(wb.getWorksheet("입력값")!, I.rep.replace("입력값!", "").replace(/\$/g, "").replace("B", "C"), `${Object.values(REPAYMENT_LABEL).join(" / ")} 중 하나`);
@@ -52,15 +54,15 @@ function creSheets(wb: ExcelJS.Workbook, i: CreInput) {
   // 월별 대출
   const L = wb.addWorksheet("대출 월별"); widths(L, [9, 18, 16, 16, 18]);
   ["개월", "기초잔액", "이자", "원금", "기말잔액"].forEach((h, k) => put(L, `${col(k + 1)}1`, h, { head: true }));
-  const P = i.loanAmount, rm = i.loanRatePct / 1200, nM = Math.round(i.amortYears * 12), g = Math.round(i.graceYears * 12);
-  const level = i.repayment === "annuity" ? pmt(rm, nM, P) : 0;
+  const P = i.loanAmount, term = Math.round(i.loanTermYears * 12), nM = Math.round(i.amortYears * 12), g = Math.round(i.graceYears * 12);
   let bal = P;
   for (let m = 1; m <= N * 12; m++) {
-    const x = m + 1, int = bal * rm;
+    const x = m + 1, rm = (term > 0 && m > term ? i.refiRatePct : i.loanRatePct) / 1200, int = bal * rm, left = g + nM - m + 1, R = `IF(AND(${I.term}>0,A${x}>${I.term}),${I.refi},${I.rate})/12`;
     let prin = 0;
-    if (i.repayment !== "bullet" && m > g) prin = m >= g + nM ? bal : Math.min(bal, i.repayment === "annuity" ? level - int : P / nM);
-    put(L, `A${x}`, m); fx(L, `B${x}`, m === 1 ? I.loan : `E${x - 1}`, bal, WON); fx(L, `C${x}`, `B${x}*${I.rate}/12`, int, WON);
-    fx(L, `D${x}`, `IF(OR(${I.rep}="${REPAYMENT_LABEL.bullet}",A${x}<=${I.grace}),0,IF(A${x}>=${I.grace}+${I.n},B${x},MIN(B${x},IF(${I.rep}="${REPAYMENT_LABEL.annuity}",IF(${I.rate}=0,${I.loan}/${I.n},-PMT(${I.rate}/12,${I.n},${I.loan}))-C${x},${I.loan}/${I.n}))))`, prin, WON);
+    if (i.repayment === "partial" && m > g) prin = Math.min(bal, (P * i.annualAmortPct) / 1200);
+    else if (i.repayment !== "bullet" && m > g) prin = left <= 1 ? bal : Math.min(bal, i.repayment === "annuity" ? pmt(rm, left, bal) - int : P / nM);
+    put(L, `A${x}`, m); fx(L, `B${x}`, m === 1 ? I.loan : `E${x - 1}`, bal, WON); fx(L, `C${x}`, `B${x}*${R}`, int, WON);
+    fx(L, `D${x}`, `IF(OR(${I.rep}="${REPAYMENT_LABEL.bullet}",A${x}<=${I.grace}),0,IF(${I.rep}="${REPAYMENT_LABEL.partial}",MIN(B${x},${I.loan}*${I.am}/12),IF(A${x}>=${I.grace}+${I.n},B${x},MIN(B${x},IF(${I.rep}="${REPAYMENT_LABEL.annuity}",IF(${R}=0,B${x}/(${I.grace}+${I.n}-A${x}+1),-PMT(${R},${I.grace}+${I.n}-A${x}+1,B${x}))-C${x},${I.loan}/${I.n})))))`, prin, WON);
     bal = Math.max(0, bal - prin); if (bal < 1e-6) bal = 0;
     fx(L, `E${x}`, `B${x}-D${x}`, bal, WON);
   }
@@ -77,8 +79,8 @@ function creSheets(wb: ExcelJS.Workbook, i: CreInput) {
   for (let y = 1; y <= N + 1; y++) {
     const c = col(y + 2), d = r.years[y - 1];
     const gpi = d?.gpi ?? ((i.rentPerPy + i.mgmtFeePerPy) * (i.leasableArea / SQM_PER_PYEONG) * 12 + i.otherIncome) * (1 + i.rentGrowthPct / 100) ** (y - 1);
-    const vac = (gpi * i.vacancyPct) / 100, op = i.opex * (1 + i.opexGrowthPct / 100) ** (y - 1);
-    fx(C, `${c}2`, `((${I.rent}+${I.mgmt})*${I.py}*12+${I.other})*(1+${I.rentG})^${y - 1}`, gpi, WON); fx(C, `${c}3`, `-${c}2*${I.vac}`, -vac, WON); fx(C, `${c}4`, `${c}2+${c}3`, gpi - vac, WON, true);
+    const vac = ((((i.vacRent ? i.rentPerPy : 0) + (i.vacMgmt ? i.mgmtFeePerPy : 0)) * (i.leasableArea / SQM_PER_PYEONG) * 12 + (i.vacOther ? i.otherIncome : 0)) * (1 + i.rentGrowthPct / 100) ** (y - 1) * i.vacancyPct) / 100, op = i.opex * (1 + i.opexGrowthPct / 100) ** (y - 1);
+    fx(C, `${c}2`, `((${I.rent}+${I.mgmt})*${I.py}*12+${I.other})*(1+${I.rentG})^${y - 1}`, gpi, WON); fx(C, `${c}3`, `-((IF(${I.vR}="${YES}",${I.rent},0)+IF(${I.vM}="${YES}",${I.mgmt},0))*${I.py}*12+IF(${I.vO}="${YES}",${I.other},0))*(1+${I.rentG})^${y - 1}*${I.vac}`, -vac, WON); fx(C, `${c}4`, `${c}2+${c}3`, gpi - vac, WON, true);
     fx(C, `${c}5`, `-${I.opex}*(1+${I.opexG})^${y - 1}`, -op, WON); fx(C, `${c}6`, `${c}4+${c}5`, gpi - vac - op, WON, true);
     if (!d) continue;
     const a = (y - 1) * 12 + 2, b = y * 12 + 1;
@@ -109,43 +111,65 @@ function creSheets(wb: ExcelJS.Workbook, i: CreInput) {
   f(21, "투자수익률(ROI)", `SUM(${U})/-현금흐름!B13`, r.roi, PCT, "무차입 총이익 ÷ 자산 투자비");
 }
 
-function devSheets(wb: ExcelJS.Workbook, i: DevInput) {
-  const r = analyzeDev(i), c = r.costs, N = r.months.length - 1, pre = i.revenueMode === "presale", auto = i.financeMode === "auto";
+function devSheets(wb: ExcelJS.Workbook, raw: DevInput) {
+  const i = normalizeDev(raw), r = analyzeDev(i), c = r.costs, N = r.months.length - 1, pre = i.revenueMode === "presale", auto = i.financeMode === "auto", start = i.preMonths;
+  type Row = [string, string, number | string, string?];
   const I = inputs(wb, [
-    ["type", "개발 유형", DEV_TYPE_LABEL[i.type]], ["land", "토지 매입비 (원)", i.landPrice, WON], ["tax", "취득세율 등", i.landTaxPct / 100, PCT], ["gfa", "총연면적 (평, 지하 포함)", (i.gfaAbove + i.gfaBelow) / SQM_PER_PYEONG, NUM], ["cons", "공사비 (원/평)", i.constructionPerPy, WON],
-    ...(pre ? ([["area", "분양면적 (평)", i.salesArea / SQM_PER_PYEONG, NUM], ["price", "분양가 (원/평)", i.salesPricePerPy, WON], ["sold", "준공까지 분양률", i.sellThroughPct / 100, PCT]] as [string, string, number, string][]) : ([["noi", "안정화 NOI (원/년)", i.stabilizedNoi, WON], ["cap", "매각 Cap Rate", i.exitCapPct / 100, PCT]] as [string, string, number, string][])),
-    ["design", "설계비 (원)", i.designCost, WON], ["permit", "인허가 비용 (원)", i.permitCost, WON], ["mkt", "마케팅비율 (매출 대비)", i.marketingPct / 100, PCT], ["other", "기타 사업비 (원)", i.otherCost, WON], ["cont", "예비비율", i.contingencyPct / 100, PCT],
-    ["eq", "자기자본 (원)", i.equity, WON], ["limit", "PF 약정한도 (원)", i.loanLimit, WON],
-    ...(auto ? ([["rate", "PF 금리", i.loanRatePct / 100, PCT], ["fee", "PF 수수료율", i.loanFeePct / 100, PCT]] as [string, string, number, string][]) : ([["fin", "총금융비용 (원)", i.manualFinanceCost, WON]] as [string, string, number, string][])),
+    ["type", "개발 유형", DEV_TYPE_LABEL[i.type]], ["land", "토지 매입비 (원)", i.landPrice, WON], ["tax", "취득세율 등", i.landTaxPct / 100, PCT], ["lx", "토지 부대비용률", i.landExtraPct / 100, PCT],
+    ["gA", "지상 연면적 (평)", i.gfaAbove / SQM_PER_PYEONG, NUM], ["gB", "지하 연면적 (평)", i.gfaBelow / SQM_PER_PYEONG, NUM], ["cA", "지상 공사비 (원/평)", i.constructionPerPy, WON], ["cB", "지하 공사비 (원/평)", i.belowPerPy || i.constructionPerPy, WON],
+    ...(pre ? ([["area", "분양면적 (평)", i.salesArea / SQM_PER_PYEONG, NUM], ["price", "분양가 (원/평)", i.salesPricePerPy, WON], ["sold", "준공까지 분양률", i.sellThroughPct / 100, PCT]] as Row[]) : ([["noi", "안정화 NOI (원/년)", i.stabilizedNoi, WON], ["cap", "매각 Cap Rate", i.exitCapPct / 100, PCT]] as Row[])),
+    ["design", "설계비 (원)", i.designCost, WON], ["permit", "인허가 비용 (원)", i.permitCost, WON], ["demo", "철거비 (원)", i.demolitionCost, WON], ["sup", "감리비 (원)", i.supervisionCost, WON], ["levy", "각종 부담금 (원)", i.levyCost, WON], ["mkt", "마케팅비율 (매출 대비)", i.marketingPct / 100, PCT], ["trust", "신탁·관리 보수 (원)", i.trustCost, WON], ["other", "기타 사업비 (원)", i.otherCost, WON], ["cont", "예비비율", i.contingencyPct / 100, PCT],
+    ["eq", "자기자본 (원)", i.equity, WON], ["bL", "브릿지론 한도 (원)", start > 0 ? i.bridgeLimit : 0, WON], ["sL", "본PF 선순위 한도 (원)", i.loanLimit, WON], ["mL", "본PF 중순위 한도 (원)", i.mezzLimit, WON], ["jL", "본PF 후순위 한도 (원)", i.juniorLimit, WON],
+    ...(auto ? ([["bR", "브릿지론 금리", i.bridgeRatePct / 100, PCT], ["sR", "선순위 금리", i.loanRatePct / 100, PCT], ["mR", "중순위 금리", i.mezzRatePct / 100, PCT], ["jR", "후순위 금리", i.juniorRatePct / 100, PCT], ["bF", "브릿지론 수수료율", i.bridgeFeePct / 100, PCT], ["sF", "선순위 수수료율", i.loanFeePct / 100, PCT], ["xF", "중·후순위 수수료율", i.subFeePct / 100, PCT]] as Row[]) : ([["fin", "총금융비용 (원)", i.manualFinanceCost, WON]] as Row[])),
   ], `노란색 칸을 바꾸면 다른 시트가 다시 계산됩니다. 사업 일정(준비 ${i.preMonths}개월, 공사 ${i.buildMonths}개월)은 앱에서 바꿔 다시 내보내세요.`);
-  const last = N + 3;
+  const last = N + 3, W0 = "'월별 자금수지'!";
+  const pfFee = `(${I.sL}*${I.sF}+(${I.mL}+${I.jL})*${I.xF})`, brFee = `${I.bL}*${I.bF}`;
   const Z = wb.addWorksheet("수지분석"); widths(Z, [28, 22, 14, 56]);
   ["항목", "금액 / 값", "사업비 비중", "계산식"].forEach((h, k) => put(Z, `${col(k + 1)}1`, h, { head: true }));
+  // 항목 순서를 배열로 관리하고, 다른 시트는 K[항목]으로 셀을 참조합니다.
+  const COSTS: [keyof DevResult["costs"], () => string, string][] = [
+    ["land", () => I.land, "입력값"], ["landTax", () => `${I.land}*${I.tax}`, "토지매입비 × 세율"], ["landExtra", () => `${I.land}*${I.lx}`, "토지매입비 × 부대비용률"], ["construction", () => `${I.gA}*${I.cA}+${I.gB}*${I.cB}`, "지상 연면적 × 단가 + 지하 연면적 × 단가"], ["design", () => I.design, "입력값"], ["permit", () => I.permit, "입력값"], ["demolition", () => I.demo, "입력값"], ["supervision", () => I.sup, "입력값"], ["levy", () => I.levy, "입력값"],
+    ["marketing", () => `B2*${I.mkt}`, "매출 × 비율"], ["trust", () => I.trust, "입력값"], ["other", () => I.other, "입력값"], ["contingency", () => `(${K.construction}+${K.design}+${K.permit}+${K.demolition}+${K.supervision}+${K.other})*${I.cont}`, "(공사 + 설계 + 인허가 + 철거 + 감리 + 기타) × 예비비율"],
+    ["interest", () => (auto ? `SUM(${W0}F3:F${last})-${K.fee}` : I.fin), auto ? "월별 자금수지의 이자 합계" : "직접 입력"], ["fee", () => (auto ? `${pfFee}+${brFee}` : "0"), "약정한도 × 수수료율"],
+  ];
+  const K = Object.fromEntries(COSTS.map(([k], n) => [k, `B${n + 3}`])) as Record<keyof DevResult["costs"], string>;
   const f = (row: number, l: string, formula: string, v: Val, d: string, fmt = WON, bold = false) => { put(Z, `A${row}`, l, { bold }); fx(Z, `B${row}`, formula, v, fmt, bold); put(Z, `D${row}`, d); };
+  const T = COSTS.length + 3; // 총사업비 행
   f(2, pre ? "총분양수익" : "예상 매각가", pre ? `${I.area}*${I.price}*${I.sold}` : `${I.noi}/${I.cap}`, r.revenue, pre ? "분양면적 × 분양가 × 분양률" : "안정화 NOI ÷ 매각 Cap Rate", WON, true);
-  f(3, "토지매입비", I.land, c.land, "입력값"); f(4, "취득세 등", `B3*${I.tax}`, c.landTax, "토지매입비 × 세율"); f(5, "공사비", `${I.gfa}*${I.cons}`, c.construction, "총연면적 × 평당 공사비"); f(6, "설계비", I.design, c.design, "입력값"); f(7, "인허가비", I.permit, c.permit, "입력값");
-  f(8, "마케팅비", `B2*${I.mkt}`, c.marketing, "매출 × 비율"); f(9, "기타사업비", I.other, c.other, "입력값"); f(10, "예비비", `(B5+B6+B7+B9)*${I.cont}`, c.contingency, "(공사 + 설계 + 인허가 + 기타) × 예비비율");
-  f(11, "금융이자", auto ? `SUM('월별 자금수지'!F3:F${last})-B12` : I.fin, c.interest, auto ? "월별 자금수지의 이자 합계" : "직접 입력"); f(12, "금융수수료", auto ? `${I.limit}*${I.fee}` : "0", c.fee, "약정한도 × 수수료율");
-  f(13, "총사업비", "SUM(B3:B12)", r.totalCost, "위 항목 합계", WON, true); f(14, "사업이익(세전)", "B2-B13", r.profit, "매출 − 총사업비", WON, true); f(15, "사업수익률(매출 대비)", 'IF(B2=0,"-",B14/B2)', r.marginOnRevenue ?? "-", "사업이익 ÷ 매출", PCT); f(16, "사업수익률(사업비 대비)", "B14/B13", r.marginOnCost, "사업이익 ÷ 총사업비", PCT);
-  f(17, "자기자본수익률(누적)", `B14/SUM('월별 자금수지'!G3:G${last},'월별 자금수지'!K3:K${last})`, r.roe, "사업이익 ÷ 실제 투입 자기자본(부족분 포함)", PCT); f(18, "자기자본 IRR(연환산)", `IFERROR((1+IRR('월별 자금수지'!M3:M${last},0.01))^12-1,"계산 불가")`, r.equityIrr ?? "계산 불가", "(1 + 월 IRR)^12 − 1", PCT); f(19, "PF 최대 잔액", `MAX('월별 자금수지'!J3:J${last})`, r.peakLoan, "월별 PF 잔액의 최댓값");
-  for (let k = 3; k <= 13; k++) fx(Z, `C${k}`, `B${k}/$B$13`, [c.land, c.landTax, c.construction, c.design, c.permit, c.marketing, c.other, c.contingency, c.interest, c.fee, r.totalCost][k - 3] / r.totalCost, PCT);
+  COSTS.forEach(([k, formula, d], n) => { f(n + 3, COST_LABEL[k], formula(), c[k], d); fx(Z, `C${n + 3}`, `B${n + 3}/$B$${T}`, c[k] / r.totalCost, PCT); });
+  fx(Z, `C${T}`, `B${T}/$B$${T}`, 1, PCT);
+  f(T, "총사업비", `SUM(B3:B${T - 1})`, r.totalCost, "위 항목 합계", WON, true); f(T + 1, "사업이익(세전)", `B2-B${T}`, r.profit, "매출 − 총사업비", WON, true); f(T + 2, "사업수익률(매출 대비)", `IF(B2=0,"-",B${T + 1}/B2)`, r.marginOnRevenue ?? "-", "사업이익 ÷ 매출", PCT); f(T + 3, "사업수익률(사업비 대비)", `B${T + 1}/B${T}`, r.marginOnCost, "사업이익 ÷ 총사업비", PCT);
+  f(T + 4, "자기자본수익률(누적)", `B${T + 1}/SUM(${W0}G3:G${last},${W0}K3:K${last})`, r.roe, "사업이익 ÷ 실제 투입 자기자본(부족분 포함)", PCT); f(T + 5, "자기자본 IRR(연환산)", `IFERROR((1+IRR(${W0}M3:M${last},0.01))^12-1,"계산 불가")`, r.equityIrr ?? "계산 불가", "(1 + 월 IRR)^12 − 1", PCT); f(T + 6, "최대 대출잔액", `MAX(${W0}J3:J${last})`, r.peakLoan, "월별 대출 잔액 합계의 최댓값"); f(T + 7, "최대 자금 부족액", `SUM(${W0}K3:K${last})`, r.funding.shortfall, "월별 부족자금의 누적액"); f(T + 8, "자기자본비율", `${I.eq}/B${T}`, i.equity / r.totalCost, "자기자본 ÷ 총사업비", PCT);
 
-  const W = wb.addWorksheet("월별 자금수지"); widths(W, [9, ...Array(12).fill(17), 3, 12, 12, 12, 12]);
-  put(W, "A1", "단위: 원. 오른쪽 일정 비율은 앱에서 입력한 사업 일정으로 계산한 고정값입니다.");
-  ["개월", "수입", "토지비", "공사비", "기타 사업비", "금융비", "자기자본 투입", "PF 인출", "PF 상환", "PF 잔액", "부족자금", "보유현금", "자기자본 현금흐름", "", "수입 비율", "설계·인허가 비율", "마케팅 비율", "공사기간 비율"].forEach((h, k) => h && put(W, `${col(k + 1)}2`, h, { head: true }));
-  const sm = i.revenueMode === "exit" ? i.preMonths : i.preMonths + i.salesStart, sl = i.revenueMode === "exit" ? i.buildMonths : i.salesMonths;
-  const S = "수지분석!$B$";
+  const W = wb.addWorksheet("월별 자금수지"); widths(W, [9, ...Array(12).fill(17), 3, 12, 12, 12, 12, 12, ...Array(8).fill(17)]);
+  put(W, "A1", "단위: 원. 오른쪽 일정 비율(O~S)은 앱에서 입력한 사업 일정으로 계산한 고정값입니다. 본PF는 후순위 → 중순위 → 선순위로 인출하고 반대 순서로 갚습니다.");
+  ["개월", "수입", "토지비", "공사비", "기타 사업비", "금융비", "자기자본 투입", "대출 인출", "대출 상환", "대출 잔액 합계", "부족자금", "보유현금", "자기자본 현금흐름", "", "수입 비율", "착공 전 비용 비율", "마케팅 비율", "공정률", "공사기간 균등 비율", "브릿지론 차환", "브릿지론 잔액", "후순위 인출", "중순위 인출", "선순위 인출", "후순위 잔액", "중순위 잔액", "선순위 잔액"].forEach((h, k) => h && put(W, `${col(k + 1)}2`, h, { head: true }));
+  const sm = pre ? i.preMonths + i.salesStart : i.preMonths, sl = pre ? i.salesMonths : i.buildMonths, S = (k: keyof DevResult["costs"]) => `수지분석!$B$${K[k].slice(1)}`;
+  let prev = { bridge: 0, senior: 0, mezz: 0, junior: 0 };
   r.months.forEach((m, k) => {
-    const x = k + 3, p = x - 1, z = k === 0, build = k > i.preMonths ? 1 / i.buildMonths : 0;
+    const x = k + 3, p = x - 1, z = k === 0, on = k > start && k <= start + i.buildMonths, P4 = { fmt: "0.0000%" }, was = (cl: string) => (z ? "0" : `${cl}${p}`);
     put(W, `A${x}`, k);
-    put(W, `O${x}`, r.revenue ? m.revenue / r.revenue : 0, { fmt: "0.0000%" }); put(W, `P${x}`, i.preMonths === 0 ? (z ? 1 : 0) : k >= 1 && k <= i.preMonths ? 1 / i.preMonths : 0, { fmt: "0.0000%" }); put(W, `Q${x}`, k > sm && k <= sm + sl ? 1 / sl : 0, { fmt: "0.0000%" }); put(W, `R${x}`, build, { fmt: "0.0000%" });
-    fx(W, `B${x}`, `${S}2*O${x}`, m.revenue, WON); fx(W, `C${x}`, z ? `${S}3+${S}4` : "0", m.land, WON); fx(W, `D${x}`, `${S}5*R${x}`, m.construction, WON); fx(W, `E${x}`, `(${S}6+${S}7)*P${x}+${S}8*Q${x}+(${S}9+${S}10)*R${x}`, m.soft, WON);
-    // 이자는 전월 잔액에 부과하므로 순환참조가 없습니다. 수수료는 요약 시트가 아닌 입력값을 참조합니다.
-    fx(W, `F${x}`, auto ? (z ? `${I.limit}*${I.fee}` : `J${p}*${I.rate}/12`) : z ? "0" : `${I.fin}/${N}`, m.finance, WON);
-    const net = `(${z ? "" : `L${p}+`}B${x}-C${x}-D${x}-E${x}-F${x})`, prevBal = z ? "0" : `J${p}`;
-    fx(W, `G${x}`, `MAX(0,MIN(-${net},${I.eq}${z ? "" : `-SUM(G$3:G${p})`}))`, m.equityIn, WON); fx(W, `H${x}`, `MAX(0,MIN(-${net}-G${x},${I.limit}-${prevBal}))`, m.loanDraw, WON); fx(W, `I${x}`, `MAX(0,MIN(${net},${prevBal}))`, m.loanRepay, WON);
-    fx(W, `J${x}`, `${prevBal}+H${x}-I${x}`, m.loanBalance, WON); fx(W, `K${x}`, `ROUND(MAX(0,-${net}-G${x}-H${x}),2)`, m.shortfall, WON); fx(W, `L${x}`, `MAX(0,${net}-I${x})`, m.cash, WON);
+    put(W, `O${x}`, r.revenue ? m.revenue / r.revenue : 0, P4); put(W, `P${x}`, start === 0 ? (z ? 1 : 0) : k >= 1 && k <= start ? 1 / start : 0, P4); put(W, `Q${x}`, k > sm && k <= sm + sl ? 1 / sl : 0, P4); put(W, `R${x}`, c.construction ? m.construction / c.construction : 0, P4); put(W, `S${x}`, on ? 1 / i.buildMonths : 0, P4);
+    fx(W, `B${x}`, `수지분석!$B$2*O${x}`, m.revenue, WON); fx(W, `C${x}`, z ? `${S("land")}+${S("landTax")}+${S("landExtra")}` : "0", m.land, WON); fx(W, `D${x}`, `${S("construction")}*R${x}`, m.construction, WON);
+    fx(W, `E${x}`, `(${S("design")}+${S("permit")}+${S("demolition")}+${S("levy")})*P${x}+${S("marketing")}*Q${x}+(${S("other")}+${S("contingency")}+${S("supervision")}+${S("trust")})*S${x}`, m.soft, WON);
+    // 이자는 전월 잔액에 부과하므로 순환참조가 없습니다. 수수료는 입력값을 바로 참조합니다.
+    const interest = `U${p}*${I.bR}/12+Z${p}*${I.mR}/12+Y${p}*${I.jR}/12+AA${p}*${I.sR}/12`;
+    fx(W, `F${x}`, !auto ? (z ? "0" : `${I.fin}/${N}`) : z ? (start === 0 ? pfFee : `IF(${I.bL}>0,${brFee},${pfFee})`) : k === start ? `${interest}+IF(${I.bL}>0,${pfFee},0)` : interest, m.finance, WON);
+    fx(W, `T${x}`, k === start && !z ? `U${p}` : "0", m.takeout, WON);
+    const net = `(${z ? "" : `L${p}+`}B${x}-C${x}-D${x}-E${x}-F${x}-T${x})`, early = k < start, need = `MAX(0,-${net}-G${x})`, sur = `MAX(0,${net})`;
+    const pf = (e: string) => (early ? `IF(${I.bL}>0,0,${e})` : e), dB = early ? `IF(${I.bL}>0,MAX(0,MIN(${need},${I.bL}-${was("U")})),0)` : "0";
+    // 상환 순서: 브릿지 → 선순위 → 중순위 → 후순위. 앞 순위 잔액을 뺀 나머지로 갚습니다.
+    const pay = (before: string[], own: string) => `MAX(0,MIN(${sur}${before.map((q) => `-${was(q)}`).join("")},${was(own)}))`;
+    const drawn = (b: number, a: number, y: number) => Math.max(0, b - a + y);
+    const surplus = Math.max(0, m.loanRepay - m.takeout), rb = Math.min(surplus, prev.bridge - m.takeout), rs = Math.min(surplus - rb, prev.senior), rm = Math.min(surplus - rb - rs, prev.mezz), rj = Math.min(surplus - rb - rs - rm, prev.junior);
+    fx(W, `G${x}`, `MAX(0,MIN(-${net},${I.eq}${z ? "" : `-SUM(G$3:G${p})`}))`, m.equityIn, WON);
+    fx(W, `V${x}`, pf(`MAX(0,MIN(${need},${I.jL}-${was("Y")}))`), drawn(m.junior, prev.junior, rj), WON); fx(W, `W${x}`, pf(`MAX(0,MIN(${need}-V${x},${I.mL}-${was("Z")}))`), drawn(m.mezz, prev.mezz, rm), WON); fx(W, `X${x}`, pf(`MAX(0,MIN(${need}-V${x}-W${x},${I.sL}-${was("AA")}))`), drawn(m.senior, prev.senior, rs), WON);
+    fx(W, `U${x}`, k >= start ? "0" : `${was("U")}+${dB}-${pay([], "U")}`, m.bridge, WON);
+    fx(W, `AA${x}`, `${was("AA")}+X${x}-${pay(early ? ["U"] : [], "AA")}`, m.senior, WON); fx(W, `Z${x}`, `${was("Z")}+W${x}-${pay(early ? ["U", "AA"] : ["AA"], "Z")}`, m.mezz, WON); fx(W, `Y${x}`, `${was("Y")}+V${x}-${pay(early ? ["U", "AA", "Z"] : ["AA", "Z"], "Y")}`, m.junior, WON);
+    fx(W, `H${x}`, `V${x}+W${x}+X${x}+${dB}`, m.loanDraw, WON); fx(W, `J${x}`, `U${x}+Y${x}+Z${x}+AA${x}`, m.loanBalance, WON); fx(W, `I${x}`, `${was("J")}+H${x}-J${x}`, m.loanRepay, WON);
+    fx(W, `K${x}`, `ROUND(MAX(0,-${net}-G${x}-H${x}),2)`, m.shortfall, WON); fx(W, `L${x}`, `MAX(0,${net}-(I${x}-T${x}))`, m.cash, WON);
     fx(W, `M${x}`, `-(G${x}+K${x})${k === N ? `+L${x}-J${x}` : ""}`, -(m.equityIn + m.shortfall) + (k === N ? m.cash - m.loanBalance : 0), WON, true);
+    prev = m;
   });
   W.views = [{ state: "frozen", xSplit: 1, ySplit: 2 }];
 }

@@ -67,9 +67,10 @@ export function pmt(ratePerPeriod: number, periods: number, principal: number): 
   return (principal * ratePerPeriod) / (1 - Math.pow(1 + ratePerPeriod, -periods));
 }
 
-export type RepaymentType = "bullet" | "annuity" | "linear";
+export type RepaymentType = "bullet" | "partial" | "annuity" | "linear";
 export const REPAYMENT_LABEL: Record<RepaymentType, string> = {
   bullet: "만기일시상환",
+  partial: "일부상환 후 만기상환",
   annuity: "원리금균등분할상환",
   linear: "원금균등분할상환",
 };
@@ -86,14 +87,17 @@ export interface LoanYear {
 /**
  * 월 단위로 상환표를 계산해 연 단위로 집계합니다.
  * @param amortYears 거치기간을 제외한 분할상환 기간(년)
+ * @param annualAmortPct 일부상환에서 최초 원금 대비 연간 상환율(%)
+ * @param termMonths 만기(개월). 0이면 보유기간과 같습니다. 만기 뒤에는 남은 잔액을 refiRate로 재대출한다고 봅니다.
  */
 export function loanSchedule(p: {
-  principal: number; annualRate: number; type: RepaymentType; years: number; amortYears: number; graceYears: number;
+  principal: number; annualRate: number; type: RepaymentType; years: number; amortYears: number; graceYears: number; annualAmortPct?: number; termMonths?: number; refiRate?: number;
 }): LoanYear[] {
-  const r = p.annualRate / 12;
+  let r = p.annualRate / 12;
+  const term = p.termMonths ?? 0;
   const grace = Math.round(p.graceYears * 12);
   const n = Math.round(p.amortYears * 12);
-  const level = p.type === "annuity" ? pmt(r, n, p.principal) : 0;
+  let level = p.type === "annuity" ? pmt(r, n, p.principal) : 0;
   let bal = p.principal;
   const out: LoanYear[] = [];
   for (let y = 1; y <= p.years; y++) {
@@ -102,11 +106,16 @@ export function loanSchedule(p: {
     let principal = 0;
     for (let m = 1; m <= 12; m++) {
       const idx = (y - 1) * 12 + m;
+      if (term > 0 && idx === term + 1) {
+        r = (p.refiRate ?? p.annualRate) / 12;
+        const rest = n - Math.max(0, term - grace);
+        if (p.type === "annuity") level = rest > 0 ? pmt(r, rest, bal) : 0;
+      }
       const int = bal * r;
       let prin = 0;
       if (p.type !== "bullet" && idx > grace && bal > 0) {
-        prin = p.type === "annuity" ? level - int : p.principal / n;
-        if (idx >= grace + n) prin = bal;
+        if (p.type === "partial") prin = (p.principal * (p.annualAmortPct ?? 0)) / 1200;
+        else prin = idx >= grace + n ? bal : p.type === "annuity" ? level - int : p.principal / n;
         prin = Math.min(prin, bal);
       }
       interest += int;

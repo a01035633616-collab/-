@@ -5,11 +5,11 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import { discardDraft, draftKey, dropDraft, getDraft, putDraft, useDraftRev } from "@/lib/drafts";
-import type { Risk } from "@/lib/engine/cre";
+import type { Risk, Trace } from "@/lib/engine/cre";
 import { DownloadError } from "@/lib/export/download";
-import type { Project, ProjectBody, ProjectType } from "@/lib/projects";
+import type { Project, ProjectBody, ProjectType, ReportNotes } from "@/lib/projects";
 import { useVault } from "@/lib/store";
-import { Badge, Button, Input, Labeled, Notice, Textarea } from "./ui";
+import { Badge, Button, Card, Input, Labeled, Notice, Textarea } from "./ui";
 
 /** ?p=프로젝트ID 로 저장된 프로젝트를 불러옵니다. 저장하지 않은 입력이 남아 있으면 그 내용을 먼저 씁니다. */
 export function useLoaded<T extends ProjectType>(type: T) {
@@ -39,24 +39,26 @@ export function ProjectBar({ body, project, defaultName, invalid }: { body: Proj
   const [id, setId] = useState(project?.id);
   const [name, setName] = useState(project?.name ?? "");
   const [memo, setMemo] = useState(project?.memo ?? "");
+  const [notes, setNotes] = useState<ReportNotes>(project?.notes ?? {});
   const [sample, setSample] = useState(project ? !!project.isSample : true);
   const [saved, setSaved] = useState<string | null>(null);
-  const sig = JSON.stringify([body, name, memo, sample]);
+  const report = body.type === "cre" || body.type === "dev" || body.type === "land";
+  const sig = JSON.stringify([body, name, memo, sample, notes]);
   const key = draftKey(body.type, id);
   const first = useRef(sig);
   const [restored] = useState(() => !!project && getDraft(key)?.project === project);
   useEffect(() => {
     if (sig === saved || (sig === first.current && !getDraft(key))) return;
     const now = new Date().toISOString();
-    putDraft(key, { base: id ? (useVault.getState().projects.find((x) => x.id === id)?.updatedAt ?? "") : "", project: { ...body, id: id ?? "", name, memo, isSample: sample, createdAt: project?.createdAt ?? now, updatedAt: now } });
+    putDraft(key, { base: id ? (useVault.getState().projects.find((x) => x.id === id)?.updatedAt ?? "") : "", project: { ...body, id: id ?? "", name, memo, notes, isSample: sample, createdAt: project?.createdAt ?? now, updatedAt: now } });
   }, [sig, saved, key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const current = (): Project => ({ ...body, id: id ?? "draft", name: name.trim() || defaultName, memo, isSample: sample, createdAt: project?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString() });
+  const current = (): Project => ({ ...body, id: id ?? "draft", name: name.trim() || defaultName, memo, notes, isSample: sample, createdAt: project?.createdAt ?? new Date().toISOString(), updatedAt: new Date().toISOString() });
   return (
     <div className="mb-4 rounded-lg border bg-surface p-4">
       <div className="flex flex-wrap items-end gap-x-3 gap-y-2.5">
         <Labeled label="프로젝트 이름" className="min-w-52 flex-1"><Input value={name} placeholder={defaultName} maxLength={80} onChange={(e) => setName(e.target.value)} /></Labeled>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="primary" className="h-10" disabled={invalid} onClick={() => { dropDraft(key); setId(save({ ...body, id: id || undefined, name: name.trim() || defaultName, memo, isSample: sample })); setSaved(sig); }}><Save />{id ? "저장" : "프로젝트 저장"}</Button>
+          <Button size="sm" variant="primary" className="h-10" disabled={invalid} onClick={() => { dropDraft(key); setId(save({ ...body, id: id || undefined, name: name.trim() || defaultName, memo, notes, isSample: sample })); setSaved(sig); }}><Save />{id ? "저장" : "프로젝트 저장"}</Button>
           <ExportButtons get={current} disabled={invalid} />
           {id && <Button asChild size="sm" variant="ghost"><Link href={`/assistant?p=${id}`}><Bot />AI 해석</Link></Button>}
         </div>
@@ -65,7 +67,12 @@ export function ProjectBar({ body, project, defaultName, invalid }: { body: Proj
       <div className="mt-3 flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <label className="flex min-h-9 items-center gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={sample} onChange={(e) => setSample(e.target.checked)} className="size-4 accent-[#c0912f]" />예시·연습용 데이터로 표시</label>
         {saved === sig && <p role="status" className="py-1.5 text-[13px] text-good">저장했습니다. <Link href="/portfolio" className="underline">포트폴리오 보기</Link></p>}
-        <details className="w-full" open={!!memo || undefined}><summary className="py-1 text-[13px] text-ink-2">검토 의견 작성 (보고서 첫머리에 들어갑니다)</summary><Textarea className="mt-2" value={memo} maxLength={5000} aria-label="검토 의견" onChange={(e) => setMemo(e.target.value)} /></details>
+        <details className="w-full"><summary className="py-1 text-[13px] text-ink-2">보고서에 넣을 글 작성{memo || Object.values(notes).some(Boolean) ? " (작성한 내용 있음)" : ""}</summary><div className="mt-2 grid gap-3 md:grid-cols-2">
+          {report && <><Labeled label="개요" hint="비워 두면 입력값으로 한 문단을 만듭니다."><Textarea value={notes.overview ?? ""} maxLength={5000} onChange={(e) => setNotes({ ...notes, overview: e.target.value })} /></Labeled>
+            <Labeled label="입지·시장분석" hint="비워 두면 보고서에 작성하지 않았다고 표시합니다."><Textarea value={notes.market ?? ""} maxLength={5000} onChange={(e) => setNotes({ ...notes, market: e.target.value })} /></Labeled></>}
+          <Labeled label="검토 의견"><Textarea value={memo} maxLength={5000} onChange={(e) => setMemo(e.target.value)} /></Labeled>
+          {report && <Labeled label="자료 출처" hint="한 줄에 하나씩. 예: 임대차계약서 2026-11, 국토부 실거래가"><Textarea value={notes.sources ?? ""} maxLength={5000} onChange={(e) => setNotes({ ...notes, sources: e.target.value })} /></Labeled>}
+        </div></details>
       </div>
     </div>
   );
@@ -88,6 +95,21 @@ export function Split({ input, result, errors }: { input: ReactNode; result: Rea
 }
 export function Group({ title, children, open = true, errors = 0 }: { title: string; children: ReactNode; open?: boolean; errors?: number }) {
   return <details open={open || errors > 0} className="border-b last:border-0"><summary className="flex min-h-12 items-center justify-between px-4 text-sm font-semibold">{title}{errors > 0 && <Badge tone="bad">확인 필요</Badge>}</summary><div className="grid grid-cols-1 gap-3.5 px-4 pb-5 pt-1 sm:grid-cols-2 lg:grid-cols-1">{children}</div></details>;
+}
+/** 기초/전문가 모드 전환. 고른 모드는 다음에도 유지됩니다. */
+export function ModeToggle() {
+  const mode = useVault((s) => s.settings.mode), set = useVault((s) => s.setSettings);
+  return <div role="group" aria-label="입력 모드" className="flex rounded-md border border-line-strong p-0.5 text-[13px]">{([["basic", "기초"], ["pro", "전문가"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={mode === k} onClick={() => set({ mode: k })} className={cn("h-9 rounded px-3.5 text-ink-2", mode === k && "bg-raised font-semibold text-gold")}>{l}</button>)}</div>;
+}
+/** 고급 변수. 기초 모드에서는 접어 두고, 전문가 모드에서는 바로 보여줍니다. */
+export function Adv({ children, errors = 0, summary }: { children: ReactNode; errors?: number; summary?: string }) {
+  const pro = useVault((s) => s.settings.mode === "pro");
+  if (pro) return <>{children}</>;
+  return <details open={errors > 0 || undefined} className="col-span-full rounded-md border border-dashed border-line-strong px-3"><summary className="min-h-10 py-2.5 text-[13px] text-ink-2">세부 가정{summary && <span className="text-ink-3"> · {summary}</span>}</summary><div className="grid grid-cols-1 gap-3.5 pb-4 pt-1 sm:grid-cols-2 lg:grid-cols-1">{children}</div></details>;
+}
+/** 공식 → 대입한 값 → 결과 → 의미 */
+export function TraceList({ title, rows }: { title: string; rows: Trace[] }) {
+  return <Card title={title}><ol className="divide-y">{rows.map((t) => <li key={t.name} className="py-3.5 text-sm first:pt-0 last:pb-0"><div className="flex flex-wrap items-baseline justify-between gap-x-4"><h3 className="font-semibold">{t.name}</h3><span className="num font-semibold text-gold">{t.result}</span></div><p className="mt-1 text-[13.5px] text-ink-2">{t.formula}</p><p className="num mt-0.5 break-words text-[13px] text-ink-3">= {t.values}</p><p className="mt-1 text-[13px] text-ink-2">{t.meaning}</p></li>)}</ol></Card>;
 }
 export function Risks({ risks }: { risks: Risk[] }) {
   const t = { high: ["높음", "bad"], mid: ["보통", "warn"], low: ["낮음", "neutral"] } as const;

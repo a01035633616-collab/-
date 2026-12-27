@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { analyzeCre, CRE_DEFAULT, creTornado, validateCre, type CreInput } from "../engine/cre";
-import { analyzeDev, DEV_PRESETS, devTornado, validateDev, type DevInput, type DevType } from "../engine/dev";
+import { analyzeCre, CRE_DEFAULT, creScenarios, creTornado, validateCre, type CreInput } from "../engine/cre";
+import { analyzeDev, DEV_PRESETS, devStress, devTornado, validateDev, type DevInput, type DevType } from "../engine/dev";
 import { METRICS, runMetric } from "../engine/metrics";
 import { fmtMoney, fmtPct } from "../units";
 
@@ -15,7 +15,7 @@ const metricSchema = z.object({
   values: z.array(z.object({ key: z.string(), value: z.number() })).describe("입력값 목록. 모든 필드를 채워야 합니다."),
 });
 const creShape = Object.fromEntries((Object.keys(CRE_DEFAULT) as (keyof CreInput)[]).map((k) => [k,
-  (k === "repayment" ? z.enum(["bullet", "annuity", "linear"]) : k === "exitBasis" ? z.enum(["forward", "trailing"]) : z.number()).optional()]));
+  (typeof CRE_DEFAULT[k] === "boolean" ? z.boolean() : k === "repayment" ? z.enum(["bullet", "partial", "annuity", "linear"]) : k === "exitBasis" ? z.enum(["forward", "trailing"]) : z.number()).optional()]));
 const creSchema = z.object(creShape);
 const devNumeric = (Object.keys(DEV_PRESETS.apartment) as (keyof DevInput)[]).filter((k) => typeof DEV_PRESETS.apartment[k] === "number");
 const devSchema = z.object({
@@ -23,6 +23,7 @@ const devSchema = z.object({
   revenueMode: z.enum(["presale", "exit"]).optional(),
   financeMode: z.enum(["auto", "manual"]).optional(),
   zone: z.string().optional(),
+  curve: z.enum(["even", "s"]).optional(),
   ...Object.fromEntries(devNumeric.map((k) => [k, z.number().optional()])),
 });
 const defined = (o: object) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null));
@@ -58,6 +59,7 @@ export const CALC_TOOLS: CalcTool[] = [
         leveredIrr: fmtPct(r.leveredIrr), unleveredIrr: fmtPct(r.unleveredIrr), equityNpv: fmtMoney(r.equityNpv), assetNpv: fmtMoney(r.assetNpv), roi: fmtPct(r.roi), roe: fmtPct(r.roe), equityMultiple: r.equityMultiple.toFixed(2),
         ltv: fmtPct(r.ltv), dscrYear1: r.dscr?.toFixed(2) ?? null, debtYield: fmtPct(r.debtYield), exitPrice: fmtMoney(r.exit.grossPrice), breakEvenOccupancy: fmtPct(r.breakEven.occupancy), breakEvenExitPrice: fmtMoney(r.breakEven.exitPrice),
         cashflow: r.years.map((y) => ({ year: y.year, noi: fmtMoney(y.noi), debtService: fmtMoney(y.debtService), btcf: fmtMoney(y.btcf) })),
+        scenarios: creScenarios(input).map((x) => ({ id: x.id, leveredIrr: fmtPct(x.result.leveredIrr), equityNpv: fmtMoney(x.result.equityNpv), dscrYear1: x.result.dscr?.toFixed(2) ?? null })),
         sensitivity: creTornado(input).map((t) => ({ ...t, low: fmtPct(t.low), high: fmtPct(t.high) })), risks: r.risks,
       });
     },
@@ -75,7 +77,7 @@ export const CALC_TOOLS: CalcTool[] = [
       return JSON.stringify({
         assumedDefaults: assumed(preset, given), revenue: fmtMoney(r.revenue), totalCost: fmtMoney(r.totalCost), profit: fmtMoney(r.profit), marginOnRevenue: fmtPct(r.marginOnRevenue), marginOnCost: fmtPct(r.marginOnCost), roe: fmtPct(r.roe), equityIrr: fmtPct(r.equityIrr),
         costs: Object.fromEntries(Object.entries(r.costs).map(([k, v]) => [k, fmtMoney(v)])), breakEvenPricePerPy: fmtMoney(r.breakEvenPricePerPy), breakEvenSellThrough: fmtPct(r.breakEvenSellThrough), breakEvenExitValue: fmtMoney(r.breakEvenExitValue),
-        peakLoan: fmtMoney(r.peakLoan), shortfall: fmtMoney(r.funding.shortfall), sensitivity: devTornado(input).map((t) => ({ ...t, low: fmtMoney(t.low), high: fmtMoney(t.high) })), warnings: r.warnings, risks: r.risks,
+        peakLoan: fmtMoney(r.peakLoan), equityRatio: fmtPct(input.equity / r.totalCost), stress: devStress(input).map((x) => ({ name: x.name, change: x.change, profit: fmtMoney(x.profit), shortfall: fmtMoney(x.shortfall) })), shortfall: fmtMoney(r.funding.shortfall), sensitivity: devTornado(input).map((t) => ({ ...t, low: fmtMoney(t.low), high: fmtMoney(t.high) })), warnings: r.warnings, risks: r.risks,
       });
     },
   },

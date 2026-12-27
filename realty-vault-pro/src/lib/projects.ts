@@ -16,7 +16,9 @@ export type ProjectBody =
   | { type: "cre"; data: CreInput } | { type: "dev"; data: DevInput } | { type: "land"; data: LandFacts }
   | { type: "site"; data: SiteForm } | { type: "am"; data: AmForm } | { type: "rent"; data: RentRoll };
 export type ProjectType = ProjectBody["type"];
-export type Project = ProjectBody & { id: string; name: string; createdAt: string; updatedAt: string; memo: string; isSample?: boolean };
+export type Project = ProjectBody & { id: string; name: string; createdAt: string; updatedAt: string; memo: string; isSample?: boolean; notes?: ReportNotes };
+/** 보고서에 직접 써 넣는 글 */
+export interface ReportNotes { overview?: string; market?: string; sources?: string }
 export const PROJECT_LABEL: Record<ProjectType, string> = {
   cre: "상업용 부동산 투자분석", dev: "개발사업 수지분석", land: "토지 개발 가능성 분석", site: "임장보고서", am: "자산관리 개선 전략", rent: "임대차 현황",
 };

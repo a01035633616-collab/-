@@ -95,7 +95,7 @@ async function run(browser, label, opts) {
   await step("투자분석: 값 변경 → 결과 반영 → 저장 → 다시 열기", async () => {
     await go("/invest"); await p.getByLabel("매입가격", { exact: true }).fill("600"); await p.getByLabel("프로젝트 이름").fill(`E2E 투자 ${label}`); await result();
     await p.getByText("4.51%").first().waitFor(); // 27.08억 ÷ 600억
-    for (const t of ["매각·손익분기", "대출 상환", "민감도", "위험 요소"]) { await p.getByRole("tab", { name: t }).click(); await wait(250); await overflow(t); await shot(`invest-${t.replace(/\W/g, "") || t}-${t.length}`); }
+    for (const t of ["매각·손익분기", "대출 상환", "민감도", "계산 근거", "위험 요소"]) { await p.getByRole("tab", { name: t }).click(); await wait(250); await overflow(t); await shot(`invest-${t.replace(/\W/g, "") || t}-${t.length}`); }
     await p.getByRole("button", { name: "프로젝트 저장" }).click(); await p.getByText("저장했습니다.").waitFor();
     await go("/portfolio"); await p.getByRole("link", { name: new RegExp(`E2E 투자 ${label}`) }).click(); await p.waitForURL(/invest\?p=/);
     must((await p.getByLabel("매입가격", { exact: true }).inputValue()) === "600", "저장값이 다름");
@@ -104,6 +104,14 @@ async function run(browser, label, opts) {
     await p.getByLabel("공실률", { exact: true }).fill("150"); await p.getByText("0~100% 범위로 입력하세요.").waitFor(); must(await p.getByRole("button", { name: "PDF" }).isDisabled(), "PDF 버튼이 활성 상태");
     await p.getByLabel("공실률", { exact: true }).fill("5"); await p.getByLabel("매입가격 단위").selectOption("만원"); await value("매입가격", (v) => v === "6,000,000", "만원 단위 환산 오류"); await p.getByLabel("매입가격 단위").selectOption("억원");
     await p.getByRole("button", { name: "㎡" }).click(); await value("임대면적", (v) => v.startsWith("9,917.35"), "㎡ 환산 오류"); await p.getByRole("button", { name: "평", exact: true }).click();
+  });
+  await step("기초/전문가 모드: 세부 가정 접기, 새 항목 저장, 보고서 글", async () => {
+    const adv = p.getByLabel("관리비", { exact: true }); must(!(await adv.isVisible()), "기초 모드인데 세부 가정이 펼쳐짐");
+    await p.getByRole("button", { name: "전문가", exact: true }).click(); await adv.uncheck(); await p.getByLabel("대출 만기").fill("3"); await p.getByLabel("재대출 금리(연)").fill("6"); await shot("invest-pro");
+    await p.getByText("보고서에 넣을 글 작성").click(); await p.getByLabel("입지·시장분석").fill("역세권 오피스 권역"); await p.getByRole("button", { name: "저장", exact: true }).click(); await p.getByText("저장했습니다.").waitFor(); await p.reload(); await until(() => p.getByLabel("대출 만기").isVisible(), "전문가 모드가 유지되지 않음"); must(!(await adv.isChecked()), "공실 적용 설정이 저장되지 않음");
+    must((await p.getByLabel("대출 만기").inputValue()) === "3", "대출 만기가 저장되지 않음"); await result(); await p.getByRole("tab", { name: "위험 요소" }).click(); await p.getByText("보유 중 대출 만기").waitFor();
+    await p.getByRole("tab", { name: "민감도" }).click(); await p.getByLabel("세로 변수").selectOption("rate"); await p.getByText("세로: 대출금리(%)").waitFor(); await p.getByText("시나리오 가정 바꾸기").click(); await p.getByRole("group", { name: "비관" }).getByLabel("공실률").fill("20"); await p.getByRole("cell", { name: "25%", exact: true }).waitFor(); await overflow("scenario"); await shot("invest-scenario");
+    if (mobile) await p.getByRole("button", { name: "입력값", exact: true }).click(); await p.getByRole("button", { name: "기초", exact: true }).click(); await until(async () => !(await adv.isVisible()), "기초 모드로 접히지 않음");
   });
   await step("PDF·Excel 내려받기", async () => {
     for (const [n, magic] of [["PDF", "%PDF"], ["Excel", "PK"]]) {
@@ -115,7 +123,8 @@ async function run(browser, label, opts) {
     await go("/develop");
     for (const t of ["오피스텔", "주상복합", "오피스", "상업시설", "물류센터", "공동주택"]) await p.getByRole("button", { name: t, exact: true }).click();
     await result(); await p.getByText("손익분기 분양가").first().waitFor();
-    for (const t of ["자금조달", "현금흐름", "민감도"]) { await p.getByRole("tab", { name: t }).click(); await wait(250); await overflow(t); await shot(`dev-${t}`); }
+    for (const t of ["자금조달", "현금흐름", "민감도", "위험 시뮬레이션", "계산 근거"]) { await p.getByRole("tab", { name: t }).click(); await wait(250); await overflow(t); await shot(`dev-${t}`); }
+    if (mobile) await p.getByRole("button", { name: "입력값", exact: true }).click(); await p.getByText("브릿지론·중후순위 없음").click(); await p.getByLabel("브릿지론 한도", { exact: true }).fill("250"); await p.getByLabel("후순위 한도", { exact: true }).fill("40"); await p.getByLabel("후순위 금리(연)").waitFor(); await result(); await p.getByRole("tab", { name: "자금조달" }).click(); await p.getByRole("cell", { name: "본PF 후순위" }).waitFor(); await overflow("dev-stack"); await shot("dev-stack");
     await p.getByRole("button", { name: "프로젝트 저장" }).click(); await p.getByText("저장했습니다.").waitFor();
   });
   await step("토지: 키가 없으면 안내, 데모 표시, 확률 미산출", async () => {

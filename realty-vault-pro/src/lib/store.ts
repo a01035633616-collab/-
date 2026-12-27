@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
 import { z } from "zod";
 import type { TrackId } from "./curriculum";
 import { mergeNotices, type Notice, type NoticeInput } from "./notices";
-import type { Project, ProjectBody } from "./projects";
+import type { Project, ProjectBody, ReportNotes } from "./projects";
 import type { Cause } from "./questions";
 import { dayKey, nextWrong, type Attempt, type ExamRecord, type WrongItem } from "./study";
 import type { AreaUnit } from "./units";
@@ -50,7 +50,7 @@ interface Actions {
   setCause: (qid: string, cause: Cause) => void;
   addExam: (e: ExamRecord) => void;
   removeWrong: (qid: string) => void;
-  saveProject: (p: ProjectBody & { id?: string; name: string; memo?: string; isSample?: boolean }) => string;
+  saveProject: (p: ProjectBody & { id?: string; name: string; memo?: string; isSample?: boolean; notes?: ReportNotes }) => string;
   deleteProject: (id: string) => void;
   addRegion: (r: string) => void;
   removeRegion: (r: string) => void;

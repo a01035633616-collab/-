@@ -20,7 +20,7 @@ function rowsOf(p: Project): Row[] {
     const i = { ...DEV_PRESETS[p.data.type], ...p.data };
     if (Object.keys(validateDev(i)).length) return [];
     const r = analyzeDev(i);
-    return [["개발 유형", 0, { text: DEV_TYPE_LABEL[i.type] }], ["수입", 0, c(r.revenue, fmtMoney)], ["총사업비", 0, c(r.totalCost, fmtMoney)], ["사업이익(세전)", 1, c(r.profit, fmtMoney)], ["매출 대비 이익률", 1, c(r.marginOnRevenue, pct1)], ["사업비 대비 이익률", 1, c(r.marginOnCost, pct1)], ["자기자본 IRR", 1, c(r.equityIrr, pct1)], ["PF 최대 잔액", -1, c(r.peakLoan, fmtMoney)], ["부족자금", -1, c(r.funding.shortfall, fmtMoney)], ["사업기간", 0, { text: `${i.preMonths + i.buildMonths}개월` }]];
+    return [["개발 유형", 0, { text: DEV_TYPE_LABEL[i.type] }], ["수입", 0, c(r.revenue, fmtMoney)], ["총사업비", 0, c(r.totalCost, fmtMoney)], ["사업이익(세전)", 1, c(r.profit, fmtMoney)], ["매출 대비 이익률", 1, c(r.marginOnRevenue, pct1)], ["사업비 대비 이익률", 1, c(r.marginOnCost, pct1)], ["자기자본 IRR", 1, c(r.equityIrr, pct1)], ["최대 대출잔액", -1, c(r.peakLoan, fmtMoney)], ["부족자금", -1, c(r.funding.shortfall, fmtMoney)], ["사업기간", 0, { text: `${i.preMonths + i.buildMonths}개월` }]];
   }
   return [];
 }

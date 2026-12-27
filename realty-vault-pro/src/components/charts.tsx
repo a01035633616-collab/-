@@ -86,7 +86,7 @@ export function Heatmap({ grid, format, threshold }: { grid: Grid; format: (v: n
           <tr key={r}><th scope="row" className="whitespace-nowrap px-2 text-right font-medium text-ink-2">{r}</th>
             {grid.values[i].map((v, j) => {
               const t = v == null ? 0 : (v - threshold) / span;
-              const mid = i === grid.rows.length - 3 && j === grid.cols.length - 3;
+              const mid = !!grid.base && i === grid.base[0] && j === grid.base[1];
               return <td key={j} className={cn("h-10 min-w-16 rounded-sm px-2 text-center text-ink", mid && "font-bold ring-1 ring-ink-2")} style={{ background: v == null ? "#14213a" : `rgb(${t >= 0 ? "192 145 47" : "74 143 230"} / ${(0.06 + Math.abs(t) * 0.5).toFixed(2)})` }}>{format(v)}</td>;
             })}
           </tr>))}
