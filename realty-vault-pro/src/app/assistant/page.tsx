@@ -6,8 +6,10 @@ import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Badge, Button, Card, Labeled, Notice, PageHead, Select, Textarea } from "@/components/ui";
-import { apiHeaders, fetchStatus, type ApiStatus } from "@/lib/api";
+import { fetchStatus, type ApiStatus } from "@/lib/api";
+import { askAi } from "@/lib/chat";
 import { cn } from "@/lib/cn";
+import { ARTIFACT } from "@/lib/platform";
 import { PROJECT_LABEL } from "@/lib/projects";
 import { redact } from "@/lib/redact";
 import { buildReport, reportToText } from "@/lib/report";
@@ -16,7 +18,6 @@ import { trackStats, weakest } from "@/lib/study";
 import { fmtPct } from "@/lib/units";
 
 const MAX_PDF = 10 * 1024 * 1024;
-const b64 = (f: File) => new Promise<string>((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = () => no(r.error); r.readAsDataURL(f); });
 
 export default function Assistant() {
   const s = useVault();
@@ -55,28 +56,14 @@ export default function Assistant() {
     let buf = "";
     const flush = () => { if (buf) { const t = buf; buf = ""; patch((m) => ({ ...m, content: m.content + t })); } };
     const timer = setInterval(flush, 120);
-    let finished = false;
     try {
-      const res = await fetch("/api/ai/chat", { method: "POST", headers: apiHeaders(), signal: ac.signal, body: JSON.stringify({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 30000) })), context: project ? reportToText(buildReport(project, s.settings.areaUnit)).slice(0, 40000) : undefined, pdf: pdf ? { name: pdf.name, base64: await b64(pdf) } : undefined }) });
-      if (!res.ok) { const j = await res.json().catch(() => ({})); throw new Error(j.error ?? `요청에 실패했습니다. (${res.status})`); }
+      await askAi({ messages: history.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 30000) })), context: project ? reportToText(buildReport(project, s.settings.areaUnit)).slice(0, 40000) : undefined, pdf: pdf ?? undefined }, ac.signal, (e) => {
+        if (e.type === "text") buf += e.text;
+        else if (e.type === "tool") { flush(); patch((m) => ({ ...m, tools: [...new Set([...(m.tools ?? []), e.label])] })); }
+        else if (e.type === "replace") { buf = ""; patch((m) => ({ ...m, content: e.text })); }
+        else buf += `\n\n**${e.message}**`;
+      });
       setPdf(null); setAgree(false);
-      const rd = res.body!.pipeThrough(new TextDecoderStream()).getReader();
-      let rest = "";
-      for (;;) {
-        const { value, done } = await rd.read();
-        if (done) break;
-        const lines = (rest + value).split("\n");
-        rest = lines.pop()!;
-        for (const l of lines) {
-          if (!l) continue;
-          const e = JSON.parse(l);
-          if (e.type === "text") buf += e.text;
-          else if (e.type === "tool") { flush(); patch((m) => ({ ...m, tools: [...new Set([...(m.tools ?? []), e.label])] })); }
-          else if (e.type === "error") { buf += `\n\n**${e.message}**`; finished = true; }
-          else if (e.type === "done") finished = true;
-        }
-      }
-      if (!finished) throw new Error("응답이 중간에 끊겼습니다. 다시 시도하세요.");
     } catch (e) {
       flush();
       const m = ac.signal.aborted ? "답변을 중지했습니다." : e instanceof Error && e.name !== "TypeError" ? e.message : "서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요.";
@@ -93,7 +80,7 @@ export default function Assistant() {
   return (
     <>
       <PageHead title="AI 부동산 분석 비서" desc="계산은 앱의 검증된 엔진이 하고, AI는 그 결과를 설명합니다. 중요한 판단 전에는 원자료를 확인하세요.">{s.chat.length > 0 && <Button disabled={busy} onClick={() => s.setChat(() => [])}>대화 지우기</Button>}</PageHead>
-      {status !== undefined && !connected && <Notice tone="warn" className="mb-4">{status === null ? "서버에 연결할 수 없어 AI 비서를 쓸 수 없습니다." : status.ai.blocked ? "AI 키는 설정되어 있지만 APP_ACCESS_CODE가 없어 차단된 상태입니다." : "AI가 연결되지 않았습니다. 서버 환경변수에 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY를 설정하면 사용할 수 있습니다."} 투자분석과 수지분석의 위험 요소 자동 점검은 AI 없이도 쓸 수 있습니다. <Link href="/settings" className="underline">설정 보기</Link></Notice>}
+      {status !== undefined && !connected && <Notice tone="warn" className="mb-4">{ARTIFACT ? "이 화면에서는 Claude를 쓸 수 없습니다. claude.ai에 로그인한 상태로 여세요." : status === null ? "서버에 연결할 수 없어 AI 비서를 쓸 수 없습니다." : status.ai.blocked ? "AI 키는 설정되어 있지만 APP_ACCESS_CODE가 없어 차단된 상태입니다." : "AI가 연결되지 않았습니다. 서버 환경변수에 ANTHROPIC_API_KEY 또는 OPENAI_API_KEY를 설정하면 사용할 수 있습니다."} 투자분석과 수지분석의 위험 요소 자동 점검은 AI 없이도 쓸 수 있습니다. <Link href="/settings" className="underline">설정 보기</Link></Notice>}
       <div className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
         <Card title="분석 자료"><Labeled label="프로젝트" hint="선택하면 계산 결과를 질문과 함께 보냅니다."><Select value={pid} onChange={(e) => setPid(e.target.value)}><option value="">선택 안 함</option>{s.projects.map((p) => <option key={p.id} value={p.id}>{p.name} ({PROJECT_LABEL[p.type]})</option>)}</Select></Labeled>
           <p className="mb-2 mt-5 text-[13px] text-ink-2">빠른 요청</p><div className="grid gap-1.5">{quick.map(([l, q, need]) => <Button key={l} size="sm" className="justify-start" disabled={busy || !connected || (need && !project)} onClick={() => void send(q)}>{l}</Button>)}</div>
@@ -108,7 +95,7 @@ export default function Assistant() {
             <div ref={end} />
           </div>
           <form className="border-t p-3 sm:p-4" onSubmit={(e) => { e.preventDefault(); void send(); }}>
-            {pdf && <div className="mb-3 rounded-md bg-raised/60 p-3 text-sm"><p className="flex items-center justify-between gap-2"><span className="truncate">{pdf.name} ({(pdf.size / 1048576).toFixed(1)}MB)</span><button type="button" aria-label="첨부 취소" className="grid size-9 place-items-center" onClick={() => { setPdf(null); setAgree(false); }}><X className="size-4" /></button></p><label className="mt-1 flex items-start gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[#c0912f]" />PDF 안의 개인정보는 자동으로 가려지지 않습니다. 원본을 AI 제공사로 보내는 데 동의하며, 외부 전송이 허용된 문서임을 확인했습니다.</label></div>}
+            {pdf && <div className="mb-3 rounded-md bg-raised/60 p-3 text-sm"><p className="flex items-center justify-between gap-2"><span className="truncate">{pdf.name} ({(pdf.size / 1048576).toFixed(1)}MB)</span><button type="button" aria-label="첨부 취소" className="grid size-9 place-items-center" onClick={() => { setPdf(null); setAgree(false); }}><X className="size-4" /></button></p><label className="mt-1 flex items-start gap-2 text-[13px] text-ink-2"><input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-4 shrink-0 accent-[#c0912f]" />{ARTIFACT ? "PDF에서 글자만 뽑아 Claude로 보내며, 표와 그림은 정확히 전달되지 않을 수 있습니다. 이름처럼 자동으로 가려지지 않는 개인정보가 있을 수 있습니다. 외부 전송이 허용된 문서임을 확인했습니다." : "PDF 안의 개인정보는 자동으로 가려지지 않습니다. 원본을 AI 제공사로 보내는 데 동의하며, 외부 전송이 허용된 문서임을 확인했습니다."}</label></div>}
             {found.length > 0 && <p className="mb-2 text-[13px] text-warn">{found.join(", ")}로 보이는 정보는 가려서 전송합니다.</p>}{note && <p role="alert" className="mb-2 text-[13px] text-bad">{note}</p>}
             <div className="flex items-end gap-2">
               <input ref={file} type="file" accept="application/pdf" className="hidden" aria-label="PDF 파일" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (!f) return; if (f.type !== "application/pdf") return setNote("PDF 파일만 첨부할 수 있습니다."); if (f.size > MAX_PDF) return setNote("PDF는 10MB 이하만 첨부할 수 있습니다."); setNote(""); setPdf(f); }} />

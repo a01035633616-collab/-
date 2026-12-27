@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 import type { Risk } from "@/lib/engine/cre";
+import { DownloadError } from "@/lib/export/download";
 import type { Project, ProjectBody, ProjectType } from "@/lib/projects";
 import { useVault } from "@/lib/store";
 import { Badge, Button, Input, Labeled, Notice, Textarea } from "./ui";
@@ -24,7 +25,7 @@ export async function exportProject(p: Project, kind: "pdf" | "xlsx") {
 export function ExportButtons({ get, disabled }: { get: () => Project; disabled?: boolean }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [err, setErr] = useState("");
-  const run = async (k: "pdf" | "xlsx") => { setBusy(k); setErr(""); try { await exportProject(get(), k); } catch (e) { console.error(e); setErr("파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요."); } finally { setBusy(null); } };
+  const run = async (k: "pdf" | "xlsx") => { setBusy(k); setErr(""); try { await exportProject(get(), k); } catch (e) { if (e instanceof DownloadError) setErr(e.message); else { console.error(e); setErr("파일을 만들지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요."); } } finally { setBusy(null); } };
   return <><Button size="sm" disabled={disabled || !!busy} onClick={() => run("pdf")}><FileDown />{busy === "pdf" ? "만드는 중" : "PDF"}</Button><Button size="sm" disabled={disabled || !!busy} onClick={() => run("xlsx")}><FileSpreadsheet />{busy === "xlsx" ? "만드는 중" : "Excel"}</Button>{err && <span role="alert" className="text-[13px] text-bad">{err}</span>}</>;
 }
 

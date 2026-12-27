@@ -9,6 +9,7 @@ import { Badge, Button, Card, DataTable, Input, Labeled, Notice, PageHead, Selec
 import { apiPost } from "@/lib/api";
 import { PLAN_STATUS_LABEL, scoreLand, type Fact, type LandFacts, type Plan, type PlanStatus, type SourceStatus } from "@/lib/engine/land";
 import { ZONES } from "@/lib/engine/zoning";
+import { ARTIFACT } from "@/lib/platform";
 import { LAND_DEMOS } from "@/lib/land-demo";
 import type { Project } from "@/lib/projects";
 import { dayKey } from "@/lib/study";
@@ -36,6 +37,11 @@ function Land({ project }: { project?: Extract<Project, { type: "land" }> }) {
   const search = async (e: React.FormEvent) => {
     e.preventDefault();
     if (addr.trim().length < 4) return setMsg({ tone: "bad", text: "주소나 지번을 4자 이상 입력하세요." });
+    if (ARTIFACT) {
+      setSources([]);
+      if (addr.trim() !== f.address) load({ address: addr.trim() });
+      return setMsg({ tone: "warn", text: "주소를 적용했습니다. 이 버전은 공공데이터를 자동으로 조회하지 않으므로, 토지이음 등에서 확인한 값을 조사 항목에 직접 입력하세요." });
+    }
     setBusy(true); setMsg(null); setSources([]);
     const res = await apiPost<{ facts: LandFacts; sources: typeof sources }>("/api/land", { address: addr.trim() });
     setBusy(false);
@@ -54,10 +60,10 @@ function Land({ project }: { project?: Extract<Project, { type: "land" }> }) {
       <PageHead title="토지 개발 가능성 분석" desc="확인된 자료만으로 개발 잠재력을 평가합니다. 확인하지 못한 항목은 추정하지 않고 비워 둡니다." />
       <form onSubmit={search} className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border bg-surface p-4">
         <Labeled label="주소 또는 지번" className="min-w-60 flex-1"><Input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="예: ○○시 ○○구 ○○동 123-4" maxLength={120} /></Labeled>
-        <Button type="submit" variant="primary" disabled={busy}><Search />{busy ? "조회 중" : "공공데이터 조회"}</Button>
+        <Button type="submit" variant="primary" disabled={busy}>{ARTIFACT ? "주소 적용" : <><Search />{busy ? "조회 중" : "공공데이터 조회"}</>}</Button>
         <div className="flex w-full flex-wrap items-center gap-2 text-[13px] text-ink-3">데모 필지로 보기:{LAND_DEMOS.map((d) => <Button key={d.name} size="sm" onClick={() => { load(d.facts); setMsg(null); setSources([]); }}>{d.name}</Button>)}</div>
       </form>
-      {msg && <Notice tone={msg.tone} className="mb-4">{msg.text}{msg.tone === "warn" && <> <Link href="/settings" className="underline">연결 상태 보기</Link></>}</Notice>}
+      {msg && <Notice tone={msg.tone} className="mb-4">{msg.text}{msg.tone === "warn" && <> {ARTIFACT ? <a href="https://www.eum.go.kr" target="_blank" rel="noreferrer" className="underline">토지이음 열기</a> : <Link href="/settings" className="underline">연결 상태 보기</Link>}</>}</Notice>}
       {sources.length > 0 && <Card title="데이터 연동 결과" className="mb-4"><DataTable head={["출처", "결과"]} rows={sources.map((s) => [s.name, <span key="m" className={s.ok ? "text-good" : "text-warn"}>{s.message}</span>])} /></Card>}
       {Object.values(f).some((x) => typeof x === "object" && x && "status" in x && x.status === "demo") && <Notice tone="warn" className="mb-4"><b>데모 데이터입니다.</b> 실재하지 않는 필지와 계획이며 기능 확인용으로만 쓰세요.</Notice>}
       <ProjectBar key={`bar-${rev}`} body={{ type: "land", data: f }} project={project} defaultName={f.address || "토지 개발 가능성 분석"} invalid={!any || !f.address} />

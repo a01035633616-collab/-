@@ -14,7 +14,7 @@ export async function apiPost<T>(url: string, body: unknown): Promise<ApiResult<
     return res.ok ? { ok: true, data: j } : { ok: false, error: j.error ?? "요청을 처리하지 못했습니다.", code: j.code };
   } catch { return { ok: false, error: "서버에 연결하지 못했습니다. 인터넷 연결을 확인하세요." }; }
 }
-export interface ApiStatus { ai: { connected: boolean; provider?: string; model?: string; blocked?: boolean }; needsCode: boolean; vworld: boolean; dataGoKr: boolean; kakao: boolean }
+export interface ApiStatus { ai: { connected: boolean; provider?: string; model?: string; blocked?: boolean }; needsCode: boolean; vworld: boolean; dataGoKr: boolean; kakao: boolean; webSearch?: boolean }
 export async function fetchStatus(): Promise<ApiStatus | null> {
   try { const r = await fetch("/api/ai/status"); return r.ok ? await r.json() : null; } catch { return null; }
 }

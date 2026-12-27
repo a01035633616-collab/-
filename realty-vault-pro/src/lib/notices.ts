@@ -7,7 +7,7 @@ export const CERTAINTY_LABEL: Record<Certainty, string> = { confirmed: "고시·
 
 export interface NoticeInput {
   key: string; region: string; category: NoticeCategory; title: string; agency: string; summary: string;
-  publishedAt: string; url: string; certainty: Certainty; origin: "live" | "manual" | "demo";
+  publishedAt: string; url: string; certainty: Certainty; origin: "live" | "manual" | "demo" | "web";
 }
 export interface Notice extends NoticeInput {
   id: string; state: "new" | "existing" | "changed"; firstSeen: string; lastSeen: string;
@@ -26,6 +26,8 @@ export function mergeNotices(prev: Notice[], incoming: NoticeInput[], now: strin
       count.added++;
       continue;
     }
+    // AI 웹 검색은 같은 글도 매번 다르게 요약하므로 변경 여부를 비교하지 않습니다.
+    if (x.origin === "web") { map.set(x.key, { ...old, lastSeen: now }); count.same++; continue; }
     const diff = FIELDS.filter(([k]) => old[k] !== x[k]).map(([k, label]) => {
       const f = (v: string) => (k === "certainty" ? CERTAINTY_LABEL[v as Certainty] : v);
       return { field: label, before: f(old[k]), after: f(x[k]), at: now };

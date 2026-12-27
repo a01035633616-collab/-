@@ -5,6 +5,7 @@ import { Badge, Button, Card, DataTable, Dialog, Empty, Input, Labeled, Notice, 
 import { apiPost, fetchStatus, type ApiStatus } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { CATEGORY_LABEL, CERTAINTY_LABEL, safeUrl, type Certainty, type NoticeCategory, type NoticeInput } from "@/lib/notices";
+import { ARTIFACT } from "@/lib/platform";
 import { useVault } from "@/lib/store";
 import { dayKey } from "@/lib/study";
 
@@ -42,7 +43,7 @@ export default function Monitor() {
   return (
     <>
       <PageHead title="정책·개발 모니터링" desc="관심 지역의 정보를 모아 신규·기존·변경으로 나눠 보여줍니다. 모든 항목에 원문 출처와 발표일을 표시합니다.">
-        <Button onClick={() => setAdd(true)}><Plus />직접 등록</Button><Button variant="primary" disabled={busy || !s.regions.length} onClick={collect}><RefreshCw />{busy ? "수집 중" : "지금 수집"}</Button>
+        <Button onClick={() => setAdd(true)}><Plus />직접 등록</Button><Button variant="primary" disabled={busy || !s.regions.length || (ARTIFACT && !status?.webSearch)} onClick={collect}><RefreshCw />{busy ? (ARTIFACT ? "검색 중 (1~2분)" : "수집 중") : ARTIFACT ? "AI로 웹 검색" : "지금 수집"}</Button>
       </PageHead>
       {msg && <Notice tone={msg.tone} className="mb-4">{msg.text}</Notice>}
       <div className="grid items-start gap-4 lg:grid-cols-[20rem_minmax(0,1fr)]">
@@ -51,15 +52,15 @@ export default function Monitor() {
             <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); const r = region.trim(); if (r.length >= 2 && s.regions.length < 10) { s.addRegion(r); setRegion(""); } }}><Input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="예: 성남시 분당구" aria-label="관심 지역 이름" maxLength={40} /><Button type="submit" disabled={region.trim().length < 2 || s.regions.length >= 10}>추가</Button></form>
             {s.regions.length ? <ul className="mt-3 flex flex-wrap gap-1.5">{s.regions.map((r) => <li key={r} className="flex h-9 items-center rounded-md bg-raised pl-3 text-sm">{r}<button type="button" aria-label={`${r} 삭제`} className="grid size-9 place-items-center text-ink-3 hover:text-ink" onClick={() => s.removeRegion(r)}><X className="size-3.5" /></button></li>)}</ul> : <p className="mt-3 text-[13px] text-ink-3">지역을 등록하면 수집할 수 있습니다. (최대 10개)</p>}
           </Card>
-          <Card title="항목별 연동 상태" bodyClass="py-2 sm:py-2"><ul className="divide-y">{(Object.keys(CATEGORY_LABEL) as NoticeCategory[]).map((c) => { const on = c === "service" && status?.dataGoKr; return (
-            <li key={c} className="flex items-center justify-between gap-2 py-2.5 text-sm"><span>{CATEGORY_LABEL[c]}<a href={LINKS[c][1]} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] text-ink-3 hover:text-gold">{LINKS[c][0]}<ExternalLink className="size-3" /></a></span><Badge tone={on ? "good" : "neutral"}>{on ? "자동 수집" : c === "service" ? "API 키 필요" : "미연동"}</Badge></li>); })}</ul>
-            <p className="border-t py-3 text-[13px] leading-relaxed text-ink-3">미연동 항목은 위 공식 사이트에서 확인한 뒤 직접 등록하세요. 수집은 버튼을 누를 때만 실행됩니다.</p></Card>
+          <Card title="항목별 연동 상태" bodyClass="py-2 sm:py-2"><ul className="divide-y">{(Object.keys(CATEGORY_LABEL) as NoticeCategory[]).map((c) => { const on = ARTIFACT ? status?.webSearch : c === "service" && status?.dataGoKr; return (
+            <li key={c} className="flex items-center justify-between gap-2 py-2.5 text-sm"><span>{CATEGORY_LABEL[c]}<a href={LINKS[c][1]} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-[13px] text-ink-3 hover:text-gold">{LINKS[c][0]}<ExternalLink className="size-3" /></a></span><Badge tone={on ? "good" : "neutral"}>{ARTIFACT ? (on ? "AI 웹 검색" : "직접 등록") : on ? "자동 수집" : c === "service" ? "API 키 필요" : "미연동"}</Badge></li>); })}</ul>
+            <p className="border-t py-3 text-[13px] leading-relaxed text-ink-3">{ARTIFACT ? "AI가 웹에서 찾은 글이라 빠지거나 틀릴 수 있어 모두 ‘미확인’으로 표시합니다. 원문을 확인하세요. 변경 감지는 직접 등록한 항목에서만 됩니다." : "미연동 항목은 위 공식 사이트에서 확인한 뒤 직접 등록하세요. 수집은 버튼을 누를 때만 실행됩니다."}</p></Card>
         </div>
         <Card title={`수집 정보 ${list.length}건`} action={unread > 0 && <Button size="sm" variant="ghost" onClick={() => s.acknowledge()}>모두 확인</Button>}>
           <div className="mb-3 flex flex-wrap gap-2"><div role="group" aria-label="상태" className="flex gap-1">{(["all", "new", "changed", "existing"] as const).map((k) => <button key={k} type="button" aria-pressed={filter === k} onClick={() => setFilter(k)} className={cn("h-9 rounded-md border px-3 text-[13px] text-ink-2", filter === k && "border-gold text-gold")}>{k === "all" ? "전체" : STATE[k][0]}</button>)}</div>
             <Select aria-label="분류" className="h-9 w-auto" value={cat} onChange={(e) => setCat(e.target.value)}><option value="all">모든 분류</option>{Object.entries(CATEGORY_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select></div>
           {list.length ? <ul className="divide-y">{list.map((n) => (
-            <li key={n.id} className="py-4 first:pt-1"><div className="flex flex-wrap items-center gap-1.5"><Badge tone={STATE[n.state][1]}>{STATE[n.state][0]}</Badge>{n.origin === "demo" && <Badge tone="warn">데모</Badge>}{n.origin === "manual" && <Badge>직접 등록</Badge>}<Badge>{CATEGORY_LABEL[n.category]}</Badge><Badge tone={n.certainty === "confirmed" ? "good" : "neutral"}>{CERTAINTY_LABEL[n.certainty]}</Badge></div>
+            <li key={n.id} className="py-4 first:pt-1"><div className="flex flex-wrap items-center gap-1.5"><Badge tone={STATE[n.state][1]}>{STATE[n.state][0]}</Badge>{n.origin === "demo" && <Badge tone="warn">데모</Badge>}{n.origin === "manual" && <Badge>직접 등록</Badge>}{n.origin === "web" && <Badge tone="warn">AI 웹 검색</Badge>}<Badge>{CATEGORY_LABEL[n.category]}</Badge><Badge tone={n.certainty === "confirmed" ? "good" : "neutral"}>{CERTAINTY_LABEL[n.certainty]}</Badge></div>
               <p className="mt-2 font-medium">{n.title}</p>{n.summary && <p className="mt-0.5 text-sm text-ink-2">{n.summary}</p>}
               {n.changes.length > 0 && <div className="mt-2.5"><DataTable head={["변경 항목", "이전", "이후", "감지일"]} rows={n.changes.slice(0, 5).map((c) => [c.field, c.before || "—", c.after || "—", dayKey(c.at)])} /></div>}
               <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-3"><span>발표일 {n.publishedAt || "미상"}</span><span>{n.agency}</span><span>{n.region}</span>{safeUrl(n.url) ? <a href={safeUrl(n.url)!} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-gold hover:underline">원문 보기<ExternalLink className="size-3" /></a> : <span>원문 주소 없음</span>}

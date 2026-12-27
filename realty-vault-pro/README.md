@@ -100,3 +100,22 @@ tests, scripts   자동 테스트
 ```
 
 PDF에 쓰는 Pretendard 글꼴은 SIL Open Font License를 따릅니다(`public/fonts/LICENSE.txt`).
+
+## claude.ai 아티팩트 버전
+
+서버 없이 링크만 열어 쓰는 버전입니다. 화면과 계산 엔진은 `src/`를 그대로 쓰고, 서버가 필요한 부분만 `artifact/`의 모듈로 바꿉니다.
+
+```bash
+npm run build:artifact   # out-artifact/ 생성
+npm run e2e:artifact     # 샌드박스 프레임에서 모의 저장소·Claude로 조작 검사
+```
+
+`out-artifact/`의 파일을 모두 아티팩트로 올리고 `db`, `user`, `downloads`, `sample({webSearch: true})` 기능을 선언합니다.
+
+| 기능 | 서버 버전 | 아티팩트 버전 |
+|---|---|---|
+| 데이터 저장 | 브라우저, 선택 시 Supabase | 열어 본 사람의 비공개 영역에 자동 저장 |
+| AI 비서 | 서버에 설정한 API 키 | 열어 본 사람의 Claude 사용량. PDF는 글자만 추출(스캔본 불가) |
+| 정책 모니터링 | 나라장터 API | Claude 웹 검색. 모두 미확인으로 표시, 변경 감지는 직접 등록 항목만 |
+| 토지 공공데이터 자동 조회 | VWorld 등 API 키 필요 | 불가(직접 입력) |
+| 오프라인·홈 화면 앱(PWA) | 가능 | 불가 |

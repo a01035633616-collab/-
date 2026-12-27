@@ -4,6 +4,7 @@ import type { Project } from "../projects";
 import { buildReport } from "../report";
 import type { AreaUnit } from "../units";
 import { download, fileName } from "./download";
+import { ARTIFACT } from "../platform";
 
 const INK: [number, number, number] = [24, 32, 48];
 const SUB: [number, number, number] = [95, 105, 122];
@@ -71,6 +72,7 @@ export function buildPdf(p: Project, area: AreaUnit, fonts: { regular: string; b
   return doc;
 }
 
+const FONTS = ARTIFACT ? "fonts/" : "/fonts/";
 let cache: Promise<{ regular: string; bold: string }> | null = null;
 async function fontData(url: string) {
   const res = await fetch(url);
@@ -81,6 +83,8 @@ async function fontData(url: string) {
   return btoa(s);
 }
 export async function exportPdf(p: Project, area: AreaUnit) {
-  cache ??= Promise.all([fontData("/fonts/Pretendard-Regular.ttf"), fontData("/fonts/Pretendard-Bold.ttf")]).then(([regular, bold]) => ({ regular, bold }));
-  try { download(buildPdf(p, area, await cache).output("blob"), fileName(p.name, "pdf")); } catch (e) { cache = null; throw e; }
+  cache ??= Promise.all([fontData(`${FONTS}Pretendard-Regular.ttf`), fontData(`${FONTS}Pretendard-Bold.ttf`)]).then(([regular, bold]) => ({ regular, bold }));
+  let fonts;
+  try { fonts = await cache; } catch (e) { cache = null; throw e; }
+  await download(buildPdf(p, area, fonts).output("blob"), fileName(p.name, "pdf"));
 }

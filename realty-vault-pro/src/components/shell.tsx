@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { ARTIFACT } from "@/lib/platform";
 import { dueReviews, useVault } from "@/lib/store";
+import { useSync } from "@/lib/sync-status";
 import { Dialog } from "./ui";
 
 const NAV = [
@@ -28,15 +30,16 @@ export function Shell({ children }: { children: ReactNode }) {
   const [full, setFull] = useState(false);
   const due = useVault((s) => dueReviews(s).length);
   const fresh = useVault((s) => s.notices.filter((n) => n.state !== "existing").length);
+  const sync = useSync((s) => s.state);
   const areaUnit = useVault((s) => s.settings.areaUnit);
   const setSettings = useVault((s) => s.setSettings);
   useEffect(() => {
     void Promise.resolve(useVault.persist.rehydrate()).then(() => setReady(true));
     const f = () => setFull(true);
     window.addEventListener("vault:storage-error", f);
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+    if (!ARTIFACT && process.env.NODE_ENV === "production" && "serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
     // 설치한 앱에서는 내보내기 모듈과 글꼴(약 6MB)을 미리 받아 오프라인에서도 PDF·Excel을 만들 수 있게 합니다.
-    const t = window.matchMedia("(display-mode: standalone)").matches ? setTimeout(() => {
+    const t = !ARTIFACT && window.matchMedia("(display-mode: standalone)").matches ? setTimeout(() => {
       void Promise.allSettled([import("@/lib/export/pdf"), import("@/lib/export/xlsx"), fetch("/fonts/Pretendard-Regular.ttf"), fetch("/fonts/Pretendard-Bold.ttf")]);
     }, 5000) : undefined;
     return () => { clearTimeout(t); window.removeEventListener("vault:storage-error", f); };
@@ -64,7 +67,8 @@ export function Shell({ children }: { children: ReactNode }) {
           {(["평", "㎡"] as const).map((u) => <button key={u} type="button" aria-pressed={areaUnit === u} onClick={() => setSettings({ areaUnit: u })} className={cn("h-8 min-w-10 rounded px-2 text-ink-3", areaUnit === u && "bg-raised font-semibold text-gold")}>{u}</button>)}
         </div>
       </header>
-      {full && <div role="alert" className="border-b border-bad/40 bg-bad/15 px-4 py-2 text-sm">브라우저 저장 공간이 부족해 최근 변경사항이 저장되지 않았습니다. 설정에서 백업한 뒤 오래된 프로젝트나 AI 대화를 삭제하세요.</div>}
+      {ARTIFACT && (sync === "error" || sync === "full") && <div role="alert" className="border-b border-warn/40 bg-warn/15 px-4 py-2 text-sm">{sync === "full" ? "저장 공간이 가득 차 최근 변경사항이 계정에 저장되지 않았습니다. 설정에서 백업한 뒤 오래된 항목을 삭제하세요." : "최근 변경사항을 계정에 저장하지 못했습니다. 다시 변경하거나 화면을 새로 열면 다시 시도합니다."}</div>}
+      {full && !(ARTIFACT && ["loading", "saving", "saved"].includes(sync)) && <div role="alert" className="border-b border-bad/40 bg-bad/15 px-4 py-2 text-sm">브라우저 저장 공간이 부족해 최근 변경사항이 저장되지 않았습니다. 설정에서 백업한 뒤 오래된 프로젝트나 AI 대화를 삭제하세요.</div>}
       <main id="main" className="mx-auto max-w-[1280px] px-4 pb-28 pt-5 lg:px-8 lg:pb-12 lg:pt-7">
         {ready ? <Suspense fallback={null}>{children}</Suspense> : <p className="py-10 text-sm text-ink-3">저장된 데이터를 불러오는 중입니다.</p>}
       </main>

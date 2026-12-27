@@ -173,5 +173,5 @@ export function buildWorkbook(p: Project, area: AreaUnit): ExcelJS.Workbook {
 }
 export async function exportXlsx(p: Project, area: AreaUnit) {
   const buf = await buildWorkbook(p, area).xlsx.writeBuffer();
-  download(new Blob([buf as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), fileName(p.name, "xlsx"));
+  await download(new Blob([buf as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), fileName(p.name, "xlsx"));
 }

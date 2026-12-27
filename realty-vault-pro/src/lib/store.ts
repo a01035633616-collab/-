@@ -47,7 +47,7 @@ export type Vault = VaultData & Actions;
 
 /** 저장 공간이 꽉 찼을 때 조용히 유실되지 않도록 이벤트로 알립니다. */
 const storage = createJSONStorage<VaultData>(() => ({
-  getItem: (k) => localStorage.getItem(k),
+  getItem: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
   removeItem: (k) => localStorage.removeItem(k),
   setItem: (k, v) => {
     try { localStorage.setItem(k, v); } catch { window.dispatchEvent(new CustomEvent("vault:storage-error")); }
