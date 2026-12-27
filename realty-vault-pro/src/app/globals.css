@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  --color-bg: #070c16;
+  --color-surface: #0d1626;
+  --color-raised: #14213a;
+  --color-line: #21304c;
+  --color-line-strong: #34486d;
+  --color-ink: #eaeef6;
+  --color-ink-2: #b3bdd0;
+  --color-ink-3: #8a97b0;
+  --color-gold: #dcbb7c;
+  --color-gold-deep: #c0912f;
+  --color-good: #4cc38a;
+  --color-warn: #e8b04b;
+  --color-bad: #f0787a;
+}
+:root {
+  color-scheme: dark;
+  /* 차트 범주색: 어두운 표면 #0d1626 기준 색각이상·대비 검증을 통과한 순서 */
+  --c1: #c0912f; --c2: #4a8fe6; --c3: #2fa866; --c4: #9887ef;
+}
+@layer base {
+  * { border-color: var(--color-line); }
+  html { -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 15px; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  button, [role="button"], select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  /* iOS에서 입력 시 화면 확대를 막기 위해 모바일 입력 글자를 16px로 둡니다. */
+  @media (max-width: 767px) { input, select, textarea { font-size: 16px !important; } }
+  ::selection { background: #c0912f55; }
+  summary { cursor: pointer; }
+}
+@utility num { font-variant-numeric: tabular-nums; }
+.prose-ai { line-height: 1.75; }
+.prose-ai > * + * { margin-top: 0.75em; }
+.prose-ai h1, .prose-ai h2, .prose-ai h3 { font-weight: 650; margin-top: 1.25em; line-height: 1.4; }
+.prose-ai h1 { font-size: 1.2em; } .prose-ai h2 { font-size: 1.1em; }
+.prose-ai ul { list-style: disc; padding-left: 1.25em; } .prose-ai ol { list-style: decimal; padding-left: 1.4em; }
+.prose-ai li + li { margin-top: 0.25em; }
+.prose-ai table { width: 100%; border-collapse: collapse; font-size: 0.93em; display: block; overflow-x: auto; }
+.prose-ai th, .prose-ai td { border-bottom: 1px solid var(--color-line); padding: 0.45em 0.7em; text-align: left; white-space: nowrap; }
+.prose-ai code { background: var(--color-raised); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.92em; }
+.prose-ai pre { overflow-x: auto; background: var(--color-raised); padding: 0.8em; border-radius: 6px; }
+.prose-ai a { color: var(--color-gold); text-decoration: underline; }
+.recharts-surface:focus, .recharts-wrapper *:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; animation: none !important; } }
