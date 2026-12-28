@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 3D — 12월 31일 전에 확인하세요: 연금저축·IRP 세액공제</title>
+<!--
+  3D cinematic reel (no character), three.js. A Seoul apartment on a winter night, 28 Dec 2026:
+  snow falling outside the window over the city, warm interior with a small Christmas tree, sofa, floor lamp,
+  tear-off wall calendar and a wall clock, phone, payslip, laptop, tea with steam; glass/brushed-metal account objects
+  (연금저축 · IRP) that merge into 900만 원; a dark data space with gold columns (16.5% / 13.2%) and a stair graph;
+  a padlock for the withdrawal caveat. PBR, ACES, soft shadows. Pure function of t: seek(t). ?thumb renders the cover.
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--gold:#e3c88f;--gold2:#f6ead0;--gold3:#b9975a;--red:#d65b55;--navy:#0a1226}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:#f6f3ec;flex:none;transform-origin:center;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 1}
+  #gl{position:absolute;inset:0;width:1080px;height:1920px}
+  #topfade{position:absolute;left:0;right:0;top:0;height:900px;background:linear-gradient(180deg,rgba(4,7,15,.88) 0%,rgba(4,7,15,.6) 52%,rgba(4,7,15,0) 100%)}
+  #botfade{position:absolute;left:0;right:0;bottom:0;height:620px;background:linear-gradient(0deg,rgba(4,7,15,.92) 0%,rgba(4,7,15,.55) 50%,rgba(4,7,15,0) 100%)}
+  #vig{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+  #dip{position:absolute;inset:0;background:#04070f;opacity:0}
+  #navy{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#13204a 0%,#0a1226 55%,#050914 100%);opacity:0}
+  #brand{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+  .mask{overflow:hidden;padding:0 10px}.mask>span{display:inline-block}
+  .t1{font-size:62px;font-weight:700;letter-spacing:-1.5px;line-height:1.25;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+  .t2{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1.12;white-space:nowrap}
+  .gold{color:var(--gold)} .red{color:var(--red)}
+  .gg{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}
+  .note{font-size:25px;font-weight:500;color:#c3c8d2;line-height:1.5;text-shadow:0 2px 8px #000}
+  .lbl{font-size:26px;font-weight:600;letter-spacing:7px;color:var(--gold)}
+  .eq{font-size:52px;font-weight:700;letter-spacing:-1px;white-space:nowrap;line-height:1.45}
+  .eq .op{color:#9aa1b0;font-weight:500;margin:0 12px}
+  .chk{display:inline-block;text-align:left;font-size:40px;font-weight:700;line-height:1.8}
+  .chk div{opacity:0}
+  .chk b{display:inline-block;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);font-size:28px;text-align:center;line-height:48px;margin-right:20px;vertical-align:4px}
+  .pill{display:inline-block;padding:16px 34px;border-radius:50px;border:2px solid var(--red);color:#f3d6d3;background:rgba(80,20,22,.55);font-size:38px;font-weight:700}
+  #sub{position:absolute;left:80px;right:80px;top:1500px;text-align:center;font-size:48px;font-weight:600;line-height:1.38;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 2px #000}
+  #sub b{color:var(--gold);font-weight:700} #sub em{font-style:normal;color:var(--red);font-weight:700}
+  /* cover */
+  #cover{position:absolute;inset:0;display:none}
+  #cover .top{position:absolute;left:0;right:0;top:230px;text-align:center}
+  #cover .l1{font-size:92px;font-weight:800;letter-spacing:-3px;line-height:1.1;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+  #cover .amt{font-size:138px;font-weight:800;letter-spacing:-6px;line-height:1.05;margin-top:26px;white-space:nowrap}
+  #cover .small{font-size:40px;font-weight:700;color:#f6f3ec;margin-top:4px}
+  #cover .cond{position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:26px;color:#b9c0cc;font-weight:500}
+  #cover .tag{position:absolute;left:0;right:0;bottom:180px;text-align:center;font-size:34px;letter-spacing:10px;color:var(--gold);font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="vig"></div><div id="topfade"></div><div id="botfade"></div><div id="navy"></div>
+  <div id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <!-- S1 hook -->
+  <div class="ov" id="o1" style="top:262px">
+    <div class="t1 mask" style="font-size:66px"><span><span class="red">12월 31일</span> 전에 확인하세요.</span></div>
+    <div id="o1b" style="margin-top:14px"><div class="t1" style="font-size:40px;font-weight:600">최대</div>
+      <div class="t2" style="font-size:150px;margin-top:-6px"><span class="gg">148만 5천 원</span></div>
+      <div class="t1" style="font-size:44px;font-weight:600;margin-top:2px">연금계좌 절세 혜택</div></div>
+  </div>
+  <!-- S2 -->
+  <div class="ov" id="o2" style="top:290px"><div class="t1 mask"><span>열심히 일한 1년,</span></div><div class="t1 mask"><span>세금은 <span class="gold">얼마나</span> 냈을까?</span></div></div>
+  <!-- S3 -->
+  <div class="ov" id="o3" style="top:262px">
+    <div class="lbl">세액공제 대상 납입한도</div>
+    <div class="t1" id="o3a" style="margin-top:14px;font-size:58px">연금저축 <span class="gold">600만 원</span></div>
+    <div id="o3b" style="opacity:0"><div class="t1" style="font-size:44px;font-weight:600;margin-top:8px">+ IRP 등 퇴직연금계좌 합산</div>
+      <div class="t2" style="font-size:130px;margin-top:4px"><span class="gg">900만 원</span></div></div>
+  </div>
+  <div class="ov note" id="o3n" style="top:1385px">계좌에 넣을 수 있는 납입한도(연 1,800만 원)와는 다릅니다 · 소득세법 제59조의3</div>
+  <!-- S4 -->
+  <div class="ov" id="o4" style="top:236px">
+    <div class="lbl">근로소득만 있는 경우 · 지방소득세 포함</div>
+    <div class="eq" id="e1" style="margin-top:14px">900만 원<span class="op">×</span><span class="gold">16.5%</span><span class="op">=</span>148만 5천 원</div>
+    <div class="eq" id="e2">900만 원<span class="op">×</span>13.2%<span class="op">=</span>118만 8천 원</div>
+    <div id="e4" style="position:absolute;left:0;right:0;top:56px;opacity:0"><div class="t2" style="font-size:132px"><span class="t1" style="font-size:46px;font-weight:600;vertical-align:28px;margin-right:14px">최대</span><span class="gg">148만 5천 원</span></div></div>
+  </div>
+  <div class="ov note" id="o4n" style="top:1385px">실제 환급액은 결정세액·다른 공제 등 개인 상황에 따라 달라집니다<br>종합소득이 있으면 종합소득금액 4,500만 원 기준</div>
+  <!-- S5 -->
+  <div class="ov" id="o5" style="top:270px">
+    <div class="t1 mask"><span>꼭 <span class="gold">900만 원</span>을 넣어야 할까?</span></div>
+    <div class="t2" id="o5no" style="margin-top:12px;opacity:0"><span class="gg">아닙니다.</span></div>
+  </div>
+  <div class="ov note" id="o5n" style="top:1385px">16.5% 적용 및 공제받을 세액이 충분하다고 가정한 사례 (최대 기준)</div>
+  <!-- S6 -->
+  <div class="ov" id="o6" style="top:270px">
+    <div class="t1 mask"><span>연금은 <span class="gold">장기 노후자금</span>입니다.</span></div>
+    <div id="o6w" style="margin-top:28px;opacity:0"><span class="pill">중도인출·해지 시 불이익 주의</span></div>
+    <div class="note" id="o6x" style="margin-top:22px;opacity:0">세액공제받은 납입액·운용수익을 연금 외로 받으면 기타소득세(16.5%) 등 과세<br>IRP는 법정 사유 외 중도인출 제한 · 생활비·비상금은 따로 두세요</div>
+  </div>
+  <!-- S7 -->
+  <div class="ov" id="o7" style="top:262px">
+    <div class="lbl">올해가 끝나기 전에 확인할 것</div>
+    <div class="chk" style="margin-top:16px">
+      <div id="c1"><b>1</b>올해 연금계좌 납입액</div>
+      <div id="c2"><b>2</b>예상 세액공제 가능 금액</div>
+      <div id="c3"><b>3</b>금융회사별 연말 <span class="red">납입 마감시간</span></div>
+    </div>
+  </div>
+  <div class="ov note" id="o7n" style="top:1385px">2026년 세액공제는 2026년 중 납입분 기준 · 마감시간은 금융회사마다 다를 수 있습니다</div>
+  <!-- S8 -->
+  <div class="ov" id="o8" style="top:640px">
+    <div class="t1 mask" style="font-size:72px"><span>돈을 버는 것만큼</span></div>
+    <div class="t2 mask" style="font-size:96px;margin-top:8px"><span class="gg">세금을 아는 것도</span></div>
+    <div class="t1 mask" style="font-size:72px;margin-top:4px"><span>중요합니다.</span></div>
+    <div class="t1" id="o8b" style="font-size:42px;font-weight:600;margin-top:56px;opacity:0">올해가 끝나기 전에 저장하고 공유하세요.</div>
+    <div class="lbl" id="o8c" style="margin-top:76px;letter-spacing:14px;font-size:32px;opacity:0">REALTY VAULT</div>
+    <div class="note" id="o8d" style="margin-top:30px;font-size:22px;opacity:0">2026년 귀속 일반 정보이며 세무 자문이 아닙니다 · ISA 만기자금 추가 공제 등 특례 제외<br>출처: 소득세법 제59조의3, 국세청 연말정산 안내, 금융감독원</div>
+  </div>
+  <div id="sub"></div>
+  <div id="cover">
+    <div class="top">
+      <div class="l1"><span class="red">12월 31일</span> 전에</div>
+      <div class="l1">이거 확인하세요!</div>
+      <div class="amt"><span class="gg" style="font-size:86px;letter-spacing:-2px;margin-right:16px;vertical-align:22px">최대</span><span class="gg">148만 5천 원</span></div>
+    </div>
+    <div class="tag">연금계좌 절세 혜택</div>
+    <div class="cond">총급여 5,500만 원 이하·900만 원 납입·결정세액 충분 시 최대 기준</div>
+  </div>
+  <div id="dip"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+const TL = window.TL, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const eoB = x => 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2);
+const mix = (a, b, p) => a + (b - a) * p;
+let seed = 12; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px P`);
+
+const IN = {}; ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].forEach(s => IN[s] = TL.lines.find(l => l.scene === s).start - .35); IN.s1 = 0;
+const HOOK = C('n1b') + .25, REV = C('n4c') + 1.55, NO = E('n5a') - .6;
+const STEPS = [0, 1, 2, 3].map(i => C('n5b') + .2 + i * (E('n5b') - C('n5b') + .2) / 4);
+const LOCK = C('n6a') + 1.4, MERGE = C('n3b') + 1.9, SAL = C('n2a') + 1.0;
+const FLIPS = [IN.s7 + .8, IN.s7 + 1.4, IN.s7 + 2.0];
+const PHONE7 = C('n7a') + 2.2;
+// frozen moment in the hook: snow and the second hand stop for a beat
+const wt = t => t < 2.9 ? t : t < 4.3 ? 2.9 + (t - 2.9) * .06 : t - 1.316;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0a1226, 9, 30); scene.background = new THREE.Color(0x0a1226);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, .01, 60);
+
+// ---------- textures ----------
+function ctex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, g, w, h }; return t; }
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const wood = ctex(1024, 1024, (g, w, h) => {
+  for (let i = 0; i < 8; i++) { const x = i * w / 8, b = 110 + rnd() * 24;
+    g.fillStyle = `rgb(${b + 48},${b + 20},${b - 20})`; g.fillRect(x, 0, w / 8, h);
+    for (let k = 0; k < 70; k++) { g.strokeStyle = `rgba(${70 + rnd() * 30},${40 + rnd() * 15},10,${.06 + rnd() * .1})`; g.lineWidth = 1 + rnd() * 2.5;
+      const xx = x + rnd() * w / 8; g.beginPath(); g.moveTo(xx, 0); g.bezierCurveTo(xx + rnd() * 8 - 4, h * .3, xx + rnd() * 8 - 4, h * .6, xx + rnd() * 6 - 3, h); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 2, h); g.fillRect(x, rnd() * h, w / 8, 2); } });
+wood.wrapS = wood.wrapT = THREE.RepeatWrapping;
+const plaster = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe9df'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 255 : 120},${rnd() < .5 ? 250 : 110},${rnd() < .5 ? 240 : 100},.03)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+plaster.wrapS = plaster.wrapT = THREE.RepeatWrapping; plaster.repeat.set(3, 2);
+const fabric = ctex(512, 512, (g, w, h) => { g.fillStyle = '#b9b0a2'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) { const v = rnd() * 22 - 11; g.fillStyle = `rgba(${v > 0 ? 255 : 0},${v > 0 ? 250 : 0},${v > 0 ? 240 : 0},${Math.abs(v) / 200})`; g.fillRect(x, y, 3, 3); } });
+fabric.wrapS = fabric.wrapT = THREE.RepeatWrapping; fabric.repeat.set(3, 3);
+const rug = ctex(512, 512, (g, w, h) => { g.fillStyle = '#26324a'; g.fillRect(0, 0, w, h); g.strokeStyle = 'rgba(227,200,143,.35)'; g.lineWidth = 6; g.strokeRect(30, 30, w - 60, h - 60);
+  for (let i = 0; i < 20000; i++) { g.fillStyle = `rgba(255,255,255,${rnd() * .03})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+const SKY = ctex(2048, 1024, (g, w, h) => {
+  let gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#050a1c'); gr.addColorStop(.5, '#14244c'); gr.addColorStop(.78, '#3a3a5e'); gr.addColorStop(1, '#4a4060');
+  g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  const r2 = (() => { let s = 91; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; })();
+  // distant mountain + tower silhouette
+  g.fillStyle = '#0b1430'; g.beginPath(); g.moveTo(0, h * .7); for (let x = 0; x <= w; x += 32) g.lineTo(x, h * .7 - 90 * Math.sin(x / 300) - 40 * Math.sin(x / 97)); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+  g.fillStyle = '#0a1228'; g.fillRect(1300, 360, 16, 330); g.fillRect(1284, 430, 48, 30); g.fillStyle = '#fff'; g.fillRect(1305, 320, 6, 50);
+  gr = g.createRadialGradient(1308, 446, 0, 1308, 446, 80); gr.addColorStop(0, 'rgba(255,190,120,.9)'); gr.addColorStop(1, 'rgba(255,190,120,0)'); g.fillStyle = gr; g.fillRect(1220, 360, 180, 180);
+  for (let layer = 0; layer < 2; layer++) for (let i = 0; i < 70; i++) {
+    const bw = 30 + r2() * 90, bh = (layer ? 160 : 90) + r2() * (layer ? 380 : 220), x = r2() * w, y = h - bh;
+    g.fillStyle = layer ? `rgb(${8 + r2() * 8},${12 + r2() * 8},${26 + r2() * 14})` : `rgb(${20 + r2() * 8},${24 + r2() * 8},${46 + r2() * 12})`; g.fillRect(x, y, bw, bh);
+    g.fillStyle = 'rgba(235,240,250,.55)'; g.fillRect(x, y, bw, 3);       // snow on roofs
+    for (let yy = y + 10; yy < h - 6; yy += 14) for (let xx = x + 5; xx < x + bw - 6; xx += 11) { if (r2() < (layer ? .35 : .22)) {
+      const c = r2(); g.fillStyle = c < .7 ? `rgba(255,${190 + r2() * 50},${110 + r2() * 60},${layer ? .9 : .6})` : `rgba(170,210,255,${layer ? .85 : .55})`; g.fillRect(xx, yy, 5, 7); } } }
+  gr = g.createLinearGradient(0, h * .55, 0, h); gr.addColorStop(0, 'rgba(160,170,200,0)'); gr.addColorStop(1, 'rgba(160,170,200,.22)'); g.fillStyle = gr; g.fillRect(0, h * .55, w, h * .45);
+});
+const FLAKE = ctex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 30); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.4, 'rgba(255,255,255,.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const SOFT = ctex(128, 128, (g, w, h) => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 62); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const PAYSLIP = ctex(700, 990); function drawPayslip(hi) { const { g, w, h } = PAYSLIP.userData;
+  g.fillStyle = '#f6f3ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1f2a'; g.textAlign = 'center'; g.font = '800 46px P'; g.fillText('급 여 명 세 서', w / 2, 100);
+  g.font = '600 26px P'; g.fillStyle = '#5a6070'; g.fillText('2026년 12월분 · 예시', w / 2, 144); g.fillStyle = '#c9b27c'; g.fillRect(60, 170, w - 120, 3);
+  g.textAlign = 'left'; g.font = '700 28px P'; g.fillStyle = '#2b3040'; g.fillText('지급 내역', 70, 230);
+  [['기본급', '○,○○○,○○○'], ['식대', '○○○,○○○'], ['지급 합계', '○,○○○,○○○']].forEach(([k, v], i) => { g.font = '500 26px P'; g.fillStyle = '#4a4f5c'; g.fillText(k, 90, 280 + i * 48); g.textAlign = 'right'; g.fillText(v, w - 80, 280 + i * 48); g.textAlign = 'left'; });
+  g.font = '700 28px P'; g.fillStyle = '#2b3040'; g.fillText('공제 내역', 70, 460);
+  const rows = [['소득세', '○○○,○○○'], ['지방소득세', '○○,○○○'], ['국민연금', '○○○,○○○'], ['건강보험', '○○○,○○○'], ['고용보험', '○○,○○○']];
+  rows.forEach(([k, v], i) => { const y = 510 + i * 52;
+    if (i < 2 && hi > 0) { g.fillStyle = `rgba(214,91,85,${.16 * hi})`; rr(g, 70, y - 36, w - 140, 48, 10); g.fill(); g.strokeStyle = `rgba(214,91,85,${.9 * hi})`; g.lineWidth = 3; g.stroke(); }
+    g.font = (i < 2 ? '700 ' : '500 ') + '26px P'; g.fillStyle = i < 2 && hi > 0 ? '#a33f3a' : '#4a4f5c'; g.fillText(k, 90, y); g.textAlign = 'right'; g.fillText(v, w - 80, y); g.textAlign = 'left'; });
+  g.fillStyle = '#d9d3c6'; g.fillRect(70, 800, w - 140, 2); g.font = '800 32px P'; g.fillStyle = '#1b1f2a'; g.fillText('실 지급액', 90, 860); g.textAlign = 'right'; g.fillText('○,○○○,○○○', w - 80, 860);
+  PAYSLIP.needsUpdate = true; }
+function slabTex(lines, accent) { return ctex(520, 680, (g, w, h) => { g.clearRect(0, 0, w, h);
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(255,255,255,.02)'); g.fillStyle = gr; rr(g, 0, 0, w, h, 30); g.fill();
+  g.textAlign = 'center'; lines.forEach(([txt, font, col, y]) => { g.font = font; g.fillStyle = col; g.fillText(txt, w / 2, y); });
+  g.fillStyle = accent; g.fillRect(w / 2 - 60, 300, 120, 3); }); }
+const TX_PEN = slabTex([['PENSION SAVINGS', '600 26px P', '#b9bfcc', 150], ['연금저축', '800 76px P', '#f6f3ec', 250], ['세액공제 대상', '600 32px P', '#c3c8d2', 400], ['600만 원', '800 86px P', '#e3c88f', 500]], '#e3c88f');
+const TX_IRP = slabTex([['RETIREMENT', '600 26px P', '#b9bfcc', 150], ['IRP', '800 86px P', '#f6f3ec', 250], ['퇴직연금계좌', '600 32px P', '#c3c8d2', 400], ['합산 한도', '700 52px P', '#e3c88f', 495]], '#e3c88f');
+const TX_SUM = slabTex([['연금저축 + IRP', '700 40px P', '#f6f3ec', 170], ['세액공제 대상', '600 34px P', '#c3c8d2', 250], ['900만 원', '800 112px P', '#f2dca8', 440], ['일반 공제한도 기준', '500 26px P', '#b9bfcc', 560]], '#e3c88f');
+function labelTex(lines, w = 900, h = 220) { return ctex(w, h, (g) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; lines.forEach(([txt, font, col, y]) => { g.font = font; g.fillStyle = col; g.fillText(txt, w / 2, y); }); }); }
+const LAPTEX = ctex(1024, 640), PHTEX = ctex(540, 1120), CAL = ctex(512, 640), CALF = ctex(512, 640);
+const CLOCKF = ctex(512, 512, (g, w, h) => { g.fillStyle = '#f3efe6'; g.beginPath(); g.arc(256, 256, 250, 0, 7); g.fill();
+  for (let i = 0; i < 60; i++) { const a = i / 60 * Math.PI * 2, r1 = i % 5 ? 222 : 200; g.strokeStyle = i % 5 ? '#8a8f99' : '#1b1f2a'; g.lineWidth = i % 5 ? 3 : 9;
+    g.beginPath(); g.moveTo(256 + Math.sin(a) * r1, 256 - Math.cos(a) * r1); g.lineTo(256 + Math.sin(a) * 236, 256 - Math.cos(a) * 236); g.stroke(); }
+  g.fillStyle = '#9a7a3c'; g.font = '600 22px P'; g.textAlign = 'center'; g.fillText('REALTY VAULT', 256, 340); });
+
+// ---------- materials & helpers ----------
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map: wood, roughness: .45 }),
+  wall: new THREE.MeshStandardMaterial({ map: plaster, roughness: .95, color: 0xd9d1c4 }),
+  desk: new THREE.MeshStandardMaterial({ map: wood, roughness: .38, color: 0xc89c70 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0xb2b8c2, roughness: .28, metalness: .95 }),
+  brushed: new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: .35, metalness: 1, envMapIntensity: 1.4 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd2b072, roughness: .25, metalness: 1, envMapIntensity: 1.6 }),
+  gold: new THREE.MeshStandardMaterial({ color: 0xd9bb7c, roughness: .22, metalness: 1, envMapIntensity: 1.8, emissive: 0x000000 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: .5, metalness: .3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: .3, metalness: .3 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xeeebe4, roughness: .4 }),
+  sofa: new THREE.MeshStandardMaterial({ map: fabric, roughness: .95, color: 0xd8d0c2 }),
+  navyM: new THREE.MeshStandardMaterial({ color: 0x0f1830, roughness: .3, metalness: .5 }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x1f4a33, roughness: .75 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xcfe0ff, roughness: .06, metalness: 0, transparent: true, opacity: .16, clearcoat: 1, envMapIntensity: 2.2, depthWrite: false }),
+};
+const add = (o, x, y, z, cast = true) => { o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; scene.add(o); return o; };
+const box = (w, h, d, m, x, y, z, cast = true) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, cast);
+const plane = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+const basic = (tx, extra = {}) => new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, ...extra });
+
+// ---------- room ----------
+const fG = new THREE.PlaneGeometry(6, 9); const uv = fG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 3, uv.getY(i) * 4.5);
+const floor = add(new THREE.Mesh(fG, M.floor), 0, 0, 1, false); floor.rotation.x = -Math.PI / 2;
+add(plane(6, 2.8, M.wall), 0, 1.4, -2.5, false);
+const ceil = add(plane(6, 9, M.white), 0, 2.8, 1, false); ceil.rotation.x = Math.PI / 2;
+const rw = add(plane(9, 2.8, M.wall), 2.2, 1.4, 1, false); rw.rotation.y = -Math.PI / 2;
+const LW = (w, h, y, z) => { const o = add(plane(w, h, M.wall), -2.2, y, z, false); o.rotation.y = Math.PI / 2; };
+LW(9, .6, .3, 1); LW(9, .3, 2.65, 1); LW(.5, 1.9, 1.55, -2.25); LW(4.5, 1.9, 1.55, 3.25);
+const sky = plane(26, 13, new THREE.MeshBasicMaterial({ map: SKY, toneMapped: false, color: 0xc8cfe6, fog: false })); sky.rotation.y = Math.PI / 2; sky.position.set(-14, 1.0, -.5); scene.add(sky);
+const glassPane = plane(3.0, 1.9, M.glass); glassPane.rotation.y = Math.PI / 2; glassPane.position.set(-2.205, 1.55, -.5); scene.add(glassPane);
+[-2.0, -.5, 1.0].forEach(z => box(.07, 1.95, .06, M.black, -2.2, 1.55, z)); box(.07, .06, 3.06, M.black, -2.2, .6, -.5); box(.07, .06, 3.06, M.black, -2.2, 2.5, -.5);
+box(.24, .04, 3.1, M.white, -2.1, .58, -.5);
+box(6, .08, .02, M.white, 0, .04, -2.49, false);
+// desk + laptop + lamp
+const DY = .76;
+box(1.6, .045, .72, M.desk, .3, DY, -2.08); [[-.45, -2.4], [1.05, -2.4], [-.45, -1.76], [1.05, -1.76]].forEach(([x, z]) => box(.04, DY, .04, M.metal, x, DY / 2, z));
+const lap = new THREE.Group(); lap.position.set(.55, DY + .0225, -2.1); scene.add(lap);
+const lb = new THREE.Mesh(new THREE.BoxGeometry(.34, .014, .24), M.metal); lb.position.y = .007; lb.castShadow = lb.receiveShadow = true; lap.add(lb);
+const kb = plane(.3, .11, M.dark); kb.rotation.x = -Math.PI / 2; kb.position.set(0, .0145, -.02); lap.add(kb);
+const hinge = new THREE.Group(); hinge.position.set(0, .014, -.12); lap.add(hinge); hinge.rotation.x = -.3;
+const lid = new THREE.Mesh(new THREE.BoxGeometry(.34, .22, .008), M.metal); lid.position.set(0, .11, -.004); lid.castShadow = true; hinge.add(lid);
+const lapScr = plane(.318, .199, new THREE.MeshBasicMaterial({ map: LAPTEX, toneMapped: false })); lapScr.position.set(0, .112, .0005); hinge.add(lapScr);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.07, .08, .02, 32), M.black), .95, DY + .03, -2.3);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .46, 12), M.black), .95, DY + .25, -2.3, false);
+const shade = add(new THREE.Mesh(new THREE.ConeGeometry(.09, .13, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x14161b, roughness: .4, metalness: .6, side: THREE.DoubleSide })), .88, DY + .47, -2.25, false); shade.rotation.z = .5;
+add(new THREE.Mesh(new THREE.SphereGeometry(.03, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffe3b0 })), .86, DY + .43, -2.24, false);
+const payslip = add(plane(.21, .297, new THREE.MeshStandardMaterial({ map: PAYSLIP, roughness: .85 })), -.12, DY + .024, -1.92); payslip.rotation.set(-Math.PI / 2, 0, .05);
+const pen = add(new THREE.Mesh(new THREE.CylinderGeometry(.005, .005, .14, 12), M.black), .06, DY + .03, -1.86); pen.rotation.set(Math.PI / 2, 0, .4);
+const chairM = new THREE.MeshStandardMaterial({ color: 0x2a2d35, roughness: .7 });
+box(.46, .05, .44, chairM, .45, .47, -1.45); box(.46, .52, .05, chairM, .45, .76, -1.22); box(.04, .45, .04, M.metal, .45, .23, -1.45);
+// wall calendar (tear-off) + clock
+const calX = -.85, calY = 1.5;
+box(.42, .54, .012, M.dark, calX, calY - .02, -2.49, false);
+add(plane(.4, .5, new THREE.MeshStandardMaterial({ map: CAL, roughness: .85 })), calX, calY - .02, -2.48, false);
+const calFlipG = new THREE.Group(); calFlipG.position.set(calX, calY + .23, -2.477); scene.add(calFlipG);
+const calFlip = plane(.4, .5, new THREE.MeshStandardMaterial({ map: CALF, roughness: .85 })); calFlip.position.y = -.25; calFlipG.add(calFlip);
+const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+function drawCal(tex, d) { const { g, w, h } = tex.userData; g.fillStyle = '#f5f2eb'; g.fillRect(0, 0, w, h); g.fillStyle = '#16213f'; g.fillRect(0, 0, w, 110);
+  g.fillStyle = '#e3c88f'; g.font = '700 34px P'; g.textAlign = 'center'; g.fillText('2026 · 12월', w / 2, 70);
+  g.fillStyle = d === 31 ? '#b8403b' : '#1b1f2a'; g.font = '800 250px P'; g.fillText(String(d), w / 2, 370);
+  const dow = new Date(2026, 11, d).getDay(); g.fillStyle = '#5a6070'; g.font = '700 42px P'; g.fillText(DOW[dow] + '요일', w / 2, 450);
+  g.fillStyle = d === 31 ? '#b8403b' : '#9a7a3c'; rr(g, w / 2 - 120, 500, 240, 76, 38); g.fill(); g.fillStyle = '#fff'; g.font = '800 40px P'; g.fillText(d === 31 ? 'D-DAY' : `D-${31 - d}`, w / 2, 552); tex.needsUpdate = true; }
+const clockG = new THREE.Group(); clockG.position.set(-.37, 1.6, -2.47); scene.add(clockG);
+const rim = new THREE.Mesh(new THREE.TorusGeometry(.15, .012, 12, 64), M.brass); clockG.add(rim);
+const face = new THREE.Mesh(new THREE.CircleGeometry(.15, 64), new THREE.MeshStandardMaterial({ map: CLOCKF, roughness: .6 })); face.position.z = -.004; clockG.add(face);
+const hand = (len, wd, m, z) => { const p = new THREE.Group(); const b = new THREE.Mesh(new THREE.BoxGeometry(wd, len, .003), m); b.position.y = len / 2 - .015; p.add(b); p.position.z = z; b.castShadow = true; clockG.add(p); return p; };
+const hH = hand(.08, .009, M.black, .004), hM = hand(.12, .006, M.black, .008), hS = hand(.13, .002, new THREE.MeshStandardMaterial({ color: 0xb8403b }), .012);
+add(new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .02, 16), M.brass), -.37, 1.6, -2.455, false).rotation.x = Math.PI / 2;
+// sofa, coffee table, rug, floor lamp
+const sofa = new THREE.Group(); sofa.position.set(.25, 0, 1.55); scene.add(sofa);
+[[0, .24, 0, 2.0, .3, .9], [0, .45, .05, 1.8, .14, .8], [0, .66, .38, 2.0, .54, .2], [-.95, .42, 0, .16, .4, .9], [.95, .42, 0, .16, .4, .9]].forEach(([x, y, z, w, h, d]) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M.sofa); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; sofa.add(m); });
+[-.45, .45].forEach(x => { const c = new THREE.Mesh(new THREE.SphereGeometry(.2, 24, 16), M.sofa); c.scale.set(1.6, .9, .45); c.position.set(x, .7, .22); c.castShadow = true; sofa.add(c); });
+const throwB = new THREE.Mesh(new THREE.BoxGeometry(.5, .03, .7), new THREE.MeshStandardMaterial({ color: 0x8c2f2c, roughness: .95 })); throwB.position.set(.6, .54, .0); throwB.rotation.z = .05; throwB.castShadow = true; sofa.add(throwB);
+const rugM = add(plane(2.2, 1.5, new THREE.MeshStandardMaterial({ map: rug, roughness: 1 })), .2, .003, .5, false); rugM.rotation.x = -Math.PI / 2;
+const TY = .42;
+box(1.0, .04, .55, new THREE.MeshStandardMaterial({ color: 0x2b2520, roughness: .3, metalness: .2 }), .2, TY, .45);
+[[-.25, .25], [.65, .25], [-.25, .65], [.65, .65]].forEach(([x, z]) => box(.03, TY - .02, .03, M.brass, x, (TY - .02) / 2, z));
+box(.02, 1.5, .02, M.black, 1.55, .75, 1.2); const fl = add(new THREE.Mesh(new THREE.CylinderGeometry(.13, .17, .26, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0xf2e6cc, emissive: 0xffd8a0, emissiveIntensity: .9, side: THREE.DoubleSide })), 1.55, 1.55, 1.2, false);
+// tea mug + steam
+const mug = add(new THREE.Mesh(new THREE.CylinderGeometry(.042, .038, .095, 40), M.white), .42, TY + .068, .42);
+add(new THREE.Mesh(new THREE.TorusGeometry(.026, .007, 10, 24), M.white), .465, TY + .07, .42, false).rotation.y = 0;
+add(new THREE.Mesh(new THREE.CircleGeometry(.037, 32), new THREE.MeshStandardMaterial({ color: 0x6b3a1a, roughness: .15 })), .42, TY + .108, .42, false).rotation.x = -Math.PI / 2;
+const steam = []; for (let i = 0; i < 16; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: SOFT, transparent: true, depthWrite: false, color: 0xfff1de, opacity: 0 })); scene.add(s); steam.push([s, rnd(), rnd() * 6.28]); }
+// Christmas tree
+const tree = new THREE.Group(); tree.position.set(-1.65, 0, -1.9); scene.add(tree);
+const basket = new THREE.Mesh(new THREE.CylinderGeometry(.2, .16, .26, 32), new THREE.MeshStandardMaterial({ color: 0xcdb48a, roughness: .9 })); basket.position.y = .13; basket.castShadow = true; tree.add(basket);
+[[.42, .6, .5], [.34, .55, .82], [.25, .48, 1.1], [.15, .36, 1.35]].forEach(([r, h, y]) => { const c = new THREE.Mesh(new THREE.ConeGeometry(r, h, 40, 6), M.leaf); c.position.y = y; c.castShadow = true; tree.add(c);
+  const p = c.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const f = 1 + (rnd() - .5) * .14; p.setX(i, p.getX(i) * f); p.setZ(i, p.getZ(i) * f); } c.geometry.computeVertexNormals(); });
+const star = new THREE.Mesh(new THREE.OctahedronGeometry(.045), M.brass); star.position.y = 1.56; tree.add(star);
+const bulbMs = [0, 1, 2].map(() => new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
+for (let i = 0; i < 60; i++) { const y = .3 + rnd() * 1.15, r = (1.52 - y) * .38 + .02, a = rnd() * 6.28; const b = new THREE.Mesh(new THREE.SphereGeometry(.012, 8, 6), bulbMs[i % 3]); b.position.set(Math.cos(a) * r, y, Math.sin(a) * r); tree.add(b); }
+for (let i = 0; i < 14; i++) { const y = .35 + rnd() * 1.0, r = (1.52 - y) * .36, a = rnd() * 6.28; const o = new THREE.Mesh(new THREE.SphereGeometry(.026, 16, 12), i % 2 ? M.gold : new THREE.MeshStandardMaterial({ color: 0x8c2f2c, roughness: .25, metalness: .6 })); o.position.set(Math.cos(a) * r, y, Math.sin(a) * r); o.castShadow = true; tree.add(o); }
+// phone
+const phone = new THREE.Group(); scene.add(phone);
+const phBody = new THREE.Mesh(new THREE.BoxGeometry(.076, .008, .158), M.black); phBody.castShadow = phBody.receiveShadow = true; phone.add(phBody);
+const phScr = plane(.07, .152, new THREE.MeshBasicMaterial({ map: PHTEX, toneMapped: false })); phScr.rotation.x = -Math.PI / 2; phScr.position.y = .0042; phone.add(phScr);
+// account objects: glass slab + brushed metal frame
+function slab(tx) { const g = new THREE.Group(); const W = .26, H = .34, D = .035;
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, D), new THREE.MeshPhysicalMaterial({ color: 0x1a2748, roughness: .08, metalness: .2, transparent: true, opacity: .72, clearcoat: 1, envMapIntensity: 2.5, depthWrite: false })); g.add(body);
+  [[0, H / 2, W + .012, .012], [0, -H / 2, W + .012, .012]].forEach(([x, y, w, h]) => { const e = new THREE.Mesh(new THREE.BoxGeometry(w, h, D + .006), M.brushed); e.position.set(x, y, 0); g.add(e); });
+  [[-W / 2, 0], [W / 2, 0]].forEach(([x]) => { const e = new THREE.Mesh(new THREE.BoxGeometry(.012, H, D + .006), M.brushed); e.position.set(x, 0, 0); g.add(e); });
+  const lab = plane(W * .92, H * .92, basic(tx)); lab.position.z = D / 2 + .002; g.add(lab); g.userData.lab = lab; g.userData.body = body;
+  scene.add(g); return g; }
+const sPen = slab(TX_PEN), sIrp = slab(TX_IRP), sSum = slab(TX_SUM);
+// padlock
+const lock = new THREE.Group(); scene.add(lock);
+const lockBody = new THREE.Mesh(new THREE.BoxGeometry(.1, .085, .035), M.brass); lockBody.castShadow = true; lock.add(lockBody);
+const keyhole = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .036, 16), M.black); keyhole.rotation.x = Math.PI / 2; keyhole.position.y = .005; lock.add(keyhole);
+const shackle = new THREE.Mesh(new THREE.TorusGeometry(.032, .007, 12, 32, Math.PI), M.brushed); shackle.position.y = .042; lock.add(shackle);
+const shL = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .03, 12), M.brushed); shL.position.set(-.032, .045, 0); lock.add(shL);
+const shR = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .03, 12), M.brushed); shR.position.set(.032, .045, 0); lock.add(shR);
+// data space: pedestals + gold columns (S4), stair graph (S5)
+const data = new THREE.Group(); data.position.set(0, 0, .3); scene.add(data);
+const base = new THREE.Mesh(new THREE.BoxGeometry(1.3, .05, .5), M.navyM); base.position.y = .72; base.receiveShadow = true; data.add(base);
+const baseEdge = new THREE.Mesh(new THREE.BoxGeometry(1.3, .006, .006), M.gold); baseEdge.position.set(0, .747, .25); data.add(baseEdge);
+const PED = [[-.3, 16.5, '총급여 5,500만 원 이하', '16.5%', '148만 5천 원'], [.3, 13.2, '5,500만 원 초과', '13.2%', '118만 8천 원']].map(([x, r, a, b, c]) => {
+  const col = new THREE.Mesh(new THREE.BoxGeometry(.3, 1, .3), M.gold.clone()); col.position.set(x, .745, 0); col.castShadow = true; data.add(col);
+  const lab = plane(.5, .2, basic(labelTex([[a, '700 50px P', '#c3c8d2', 62], [b, '800 118px P', '#e3c88f', 195]], 560, 224))); data.add(lab);
+  const val = plane(.5, .1, basic(labelTex([[c, '800 78px P', '#f6ead0', 82]], 560, 112))); data.add(val);
+  return { x, r, col, lab, val }; });
+const STAIR = [[100, 16.5], [300, 49.5], [600, 99], [900, 148.5]].map(([p, v], i) => {
+  const x = -.45 + i * .3, col = new THREE.Mesh(new THREE.BoxGeometry(.24, 1, .24), M.gold.clone()); col.position.set(x, .745, 0); col.castShadow = true; data.add(col);
+  const lab = plane(.3, .075, basic(labelTex([[`${p}만 원 납입`, '700 64px P', '#c3c8d2', 74]], 420, 105))); data.add(lab);
+  const val = plane(.3, .075, basic(labelTex([[['16만 5천 원', '49만 5천 원', '99만 원', '148만 5천 원'][i], '800 70px P', '#f6ead0', 78]], 420, 105))); data.add(val);
+  return { x, v, col, lab, val }; });
+// lights
+const hemi = new THREE.HemisphereLight(0x9fb4e8, 0x3a2a1c, .35); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0xa9c2ff, .55); moon.position.set(-6, 3, -.6); moon.target.position.set(.4, .4, .2); scene.add(moon, moon.target);
+const lamp = new THREE.SpotLight(0xffc98a, 6, 4, .95, .6, 1.6); lamp.position.set(.85, DY + .42, -2.23); lamp.target.position.set(.1, DY, -1.85);
+lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0006; lamp.shadow.radius = 6; scene.add(lamp, lamp.target);
+const roomL = new THREE.PointLight(0xffcf98, 2.4, 7, 1.6); roomL.position.set(1.4, 1.65, 1.1); roomL.castShadow = true; roomL.shadow.mapSize.set(512, 512); roomL.shadow.radius = 8; roomL.shadow.bias = -.002; scene.add(roomL);
+const treeL = new THREE.PointLight(0xffb870, 1.2, 2.5, 2); treeL.position.set(-1.45, 1.0, -1.6); scene.add(treeL);
+const goldL = new THREE.PointLight(0xffcf7a, 0, 3, 2); goldL.position.set(0, 1.4, 1.2); scene.add(goldL);
+const redL = new THREE.PointLight(0xff5a4a, 0, 2.2, 2); redL.position.set(.7, 1.5, -1.3); scene.add(redL);
+const rimL = new THREE.PointLight(0xbcd2ff, 0, 2, 2); rimL.position.set(.3, 1.6, -1.2); scene.add(rimL);
+// snow: outside the window, in front of the skyline
+const SN = 2200, sp = new Float32Array(SN * 3), ss = []; for (let i = 0; i < SN; i++) ss.push([-12 + rnd() * 9.6, rnd() * 5, -6 + rnd() * 11, rnd() * 6.28, .25 + rnd() * .35]);
+const snowG = new THREE.BufferGeometry(); snowG.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+const snow = new THREE.Points(snowG, new THREE.PointsMaterial({ map: FLAKE, color: 0xe9eefa, size: .045, transparent: true, opacity: .9, depthWrite: false, fog: false })); scene.add(snow);
+const DN = 300, dp = new Float32Array(DN * 3), dseed = []; for (let i = 0; i < DN; i++) dseed.push([-2 + rnd() * 4, .2 + rnd() * 2.4, -2.4 + rnd() * 4, rnd() * 6.28]);
+const dustG = new THREE.BufferGeometry(); dustG.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+scene.add(new THREE.Points(dustG, new THREE.PointsMaterial({ color: 0xffe9c0, size: .005, transparent: true, opacity: .45, depthWrite: false })));
+
+// ---------- screens ----------
+function drawPhone(mode, t) {
+  const { g, w, h } = PHTEX.userData;
+  const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0f1a38'); gr.addColorStop(1, '#070b18'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#f2f2f2'; g.font = '600 26px P'; g.textAlign = 'left'; g.fillText(mode === 'pension' ? '23:12' : '21:47', 40, 50); g.textAlign = 'right'; g.fillText('●●●  ▮', w - 40, 50); g.textAlign = 'center';
+  if (mode === 'lock' || mode === 'salary') {
+    g.font = '600 34px P'; g.fillStyle = '#d6dbe6'; g.fillText(mode === 'lock' ? '12월 28일 월요일' : '12월 25일 금요일', w / 2, 170);
+    g.font = '300 150px P'; g.fillStyle = '#fff'; g.font = '700 150px P'; g.fillText(mode === 'lock' ? '21:47' : '09:00', w / 2, 320);
+    if (mode === 'salary') { const p = eo(clamp((t - SAL) / .35)); g.globalAlpha = p; rr(g, 26, 400 + (1 - p) * -40, w - 52, 150, 28); g.fillStyle = 'rgba(240,240,244,.96)'; g.fill();
+      g.textAlign = 'left'; g.fillStyle = '#1b1f2a'; g.font = '700 28px P'; g.fillText('입출금 알림', 56, 450 + (1 - p) * -40); g.font = '600 30px P'; g.fillText('[급여] 12월 급여가 입금되었습니다', 56, 500 + (1 - p) * -40); g.globalAlpha = 1; }
+    else { rr(g, 26, 400, w - 52, 130, 28); g.fillStyle = 'rgba(240,240,244,.14)'; g.fill(); g.fillStyle = '#e6e9f0'; g.font = '600 28px P'; g.fillText('올해 남은 날  3일', w / 2, 478); }
+  } else {
+    g.fillStyle = '#e3c88f'; g.font = '700 26px P'; g.fillText('연금계좌 납입 현황 · 예시', w / 2, 150);
+    g.fillStyle = '#fff'; g.font = '800 40px P'; g.fillText('2026년 납입액', w / 2, 220);
+    const rows = [['연금저축', .55, '○○○만 원'], ['IRP', .25, '○○○만 원']];
+    rows.forEach(([k, f, v], i) => { const y = 300 + i * 130; g.textAlign = 'left'; g.font = '700 30px P'; g.fillStyle = '#d6dbe6'; g.fillText(k, 50, y); g.textAlign = 'right'; g.fillText(v, w - 50, y);
+      rr(g, 50, y + 24, w - 100, 22, 11); g.fillStyle = 'rgba(255,255,255,.12)'; g.fill(); rr(g, 50, y + 24, (w - 100) * f * eo(lin(t, PHONE7, PHONE7 + .9)), 22, 11); g.fillStyle = '#e3c88f'; g.fill(); });
+    g.textAlign = 'center'; g.font = '600 26px P'; g.fillStyle = '#9aa3b5'; g.fillText('세액공제 대상 한도 900만 원 (합산)', w / 2, 600);
+    rr(g, 50, 660, w - 100, 120, 22); g.fillStyle = 'rgba(214,91,85,.16)'; g.fill(); g.strokeStyle = 'rgba(214,91,85,.8)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#f3d6d3'; g.font = '700 30px P'; g.fillText('연말 납입 마감시간 확인', w / 2, 715); g.font = '500 24px P'; g.fillText('금융회사마다 다를 수 있음', w / 2, 755);
+  }
+  PHTEX.needsUpdate = true;
+}
+const SEARCH = '연금저축 IRP 세액공제 한도';
+function drawLaptop(t) {
+  const { g, w, h } = LAPTEX.userData; g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#e6e8ec'; g.fillRect(0, 0, w, 50); g.fillStyle = '#9aa1ad'; g.beginPath(); [24, 48, 72].forEach(x => { g.moveTo(x + 7, 25); g.arc(x, 25, 7, 0, 7); }); g.fill();
+  const typed = SEARCH.slice(0, Math.floor(clamp((t - IN.s3 - .15) / 1.3) * SEARCH.length));
+  rr(g, 120, 90, w - 240, 70, 35); g.fillStyle = '#fff'; g.fill(); g.strokeStyle = '#c9cdd5'; g.lineWidth = 2; g.stroke();
+  g.fillStyle = '#1b1f2a'; g.font = '600 32px P'; g.textAlign = 'left'; g.fillText(typed + (Math.floor(t * 3) % 2 ? '|' : ''), 160, 136);
+  if (t > IN.s3 + 1.6) { const p = eo(clamp((t - IN.s3 - 1.6) / .5)); g.globalAlpha = p;
+    rr(g, 120, 200, w - 240, 190, 18); g.fillStyle = '#fff'; g.fill(); g.fillStyle = '#9a7a3c'; g.font = '700 24px P'; g.fillText('세금 정보', 150, 245);
+    g.fillStyle = '#1b1f2a'; g.font = '800 38px P'; g.fillText('연금계좌 세액공제 대상 한도', 150, 300); g.fillStyle = '#5a6070'; g.font = '500 26px P'; g.fillText('연금저축 600만 원 · 퇴직연금 합산 900만 원', 150, 345);
+    [0, 1].forEach(i => { g.fillStyle = '#e3e6eb'; rr(g, 120, 420 + i * 95, w - 240, 75, 14); g.fill(); }); g.globalAlpha = 1; }
+  LAPTEX.needsUpdate = true;
+}
+
+// ---------- camera keys: [time, pos, look, fov, cut] ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const PH1 = V(.0, TY + .025, .45);                      // phone on the coffee table
+const SL = V(.3, 1.2, -1.62);                           // account objects
+const KEYS = [
+  [0, V(-1.55, 1.62, -.15), V(-8, 1.95, -.9), 46],
+  [1.2, V(-1.5, 1.62, -.2), V(-8, 1.85, -1.0), 46],
+  [3.2, V(-.55, 1.62, -.3), V(-.6, 1.6, -2.48), 42],
+  [IN.s2, V(-.6, 1.62, -.45), V(-.6, 1.61, -2.48), 42],
+  [IN.s2 + .01, V(.07, TY + .26, .64), PH1, 40, 1],
+  [C('n2b') - .2, V(.03, TY + .2, .56), PH1, 40],
+  [C('n2b') - .19, V(-.08, 1.2, -1.6), V(-.12, DY, -1.93), 44, 1],
+  [IN.s3, V(-.1, 1.08, -1.72), V(-.12, DY, -1.94), 44],
+  [IN.s3 + .01, V(.32, 1.32, -1.04), V(.56, .93, -2.14), 40, 1],
+  [C('n3a') + .35, V(.4, 1.2, -1.42), V(.56, .95, -2.15), 38],
+  [C('n3a') + 1.1, V(.36, 1.34, -.05), V(.3, 1.3, -1.62), 44],
+  [IN.s4, V(.3, 1.32, -.2), V(.3, 1.3, -1.62), 44],
+  [IN.s4 + .01, V(.15, 1.34, 3.6), V(0, 1.23, .3), 44, 1],
+  [IN.s5, V(-.05, 1.28, 3.45), V(0, 1.23, .3), 44],
+  [IN.s5 + .01, V(-.12, 1.3, 3.55), V(0, 1.23, .3), 44, 1],
+  [IN.s6, V(.08, 1.27, 3.45), V(0, 1.23, .3), 44],
+  [IN.s6 + .01, V(.55, 1.36, -.1), V(.3, 1.3, -1.62), 44, 1],
+  [IN.s7, V(.3, 1.33, -.25), V(.3, 1.3, -1.62), 44],
+  [IN.s7 + .01, V(-.5, 1.6, -.3), V(-.6, 1.6, -2.48), 42, 1],
+  [PHONE7 - .01, V(-.62, 1.62, -.5), V(-.6, 1.61, -2.48), 42],
+  [PHONE7, V(.12, TY + .3, .66), PH1, 40, 1],
+  [IN.s8, V(.06, TY + .24, .58), PH1, 40],
+  [IN.s8 + .01, V(.75, .78, .7), V(-2.2, 1.5, -.7), 44, 1],
+  [DURATION, V(-.6, 1.25, -.1), V(-6, 1.8, -.9), 42],
+];
+const cp = new THREE.Vector3(), cl = new THREE.Vector3();
+function cam(t) {
+  let k = 0; while (k < KEYS.length - 1 && t >= KEYS[k + 1][0]) k++;
+  const a = KEYS[k], b = KEYS[Math.min(k + 1, KEYS.length - 1)];
+  const p = b === a ? 0 : (b[4] ? 0 : eio(lin(t, a[0], b[0])));
+  cp.lerpVectors(a[1], b[1], p); cl.lerpVectors(a[2], b[2], p);
+  cp.x += Math.sin(t * .63) * .003; cp.y += Math.sin(t * .81 + 1) * .003;
+  const shake = Math.max(t > HOOK ? Math.exp(-(t - HOOK) * 7) : 0, t > REV ? Math.exp(-(t - REV) * 7) : 0) * .012;
+  cp.y += Math.sin(t * 90) * shake; cp.x += Math.cos(t * 77) * shake;
+  camera.position.copy(cp); camera.fov = mix(a[3], b[3], p); camera.updateProjectionMatrix(); camera.lookAt(cl);
+  let dip = 0; for (const q of KEYS) if (q[4] && t >= q[0]) dip = Math.max(dip, 1 - lin(t, q[0], q[0] + .3));
+  return dip;
+}
+
+// ---------- seek ----------
+let curSub = null, lastPhone = '', lastCal = -1, lastPay = -1;
+function seek(t) {
+  const dip = cam(t), w = wt(t);
+  // mood: S4/S5 data space dims the room; S6 cool & dark with red accent
+  const dataM = t >= IN.s4 && t < IN.s6 ? 1 : 0;
+  const dim = Math.max(dataM, t >= IN.s6 && t < IN.s7 ? .55 : 0);
+  roomL.intensity = 2.4 * (1 - .85 * dim); treeL.intensity = 1.2 * (1 - .8 * dim); lamp.intensity = 6 * (1 - .7 * dim);
+  hemi.intensity = .35 * (1 - .6 * dim); moon.intensity = .55 * (1 - .5 * dim);
+  scene.fog.near = mix(9, 2.2, dataM); scene.fog.far = mix(30, 7, dataM);
+  scene.environmentIntensity = .4 * (1 - .4 * dim);
+  renderer.toneMappingExposure = 1.15 - .15 * dim;
+  // tree twinkle
+  bulbMs.forEach((m, i) => { const v = .55 + .45 * Math.sin(t * (1.3 + i * .4) + i * 2); m.color.setRGB(1 * v + .2, .85 * v + .1, .55 * v); });
+  // clock: 21:47 + time (frozen during the hook beat), second hand ticks
+  const secs = 21 * 3600 + 47 * 60 + 12 + w + (t >= IN.s7 ? 3600 * 1.4 : 0); const sf = secs % 1, sAng = (Math.floor(secs) % 60 + (sf < .14 ? eoB(sf / .14) - 1 : 0)) / 60 * Math.PI * 2;
+  hS.rotation.z = -sAng; hM.rotation.z = -((secs / 60) % 60) / 60 * Math.PI * 2; hH.rotation.z = -((secs / 3600) % 12) / 12 * Math.PI * 2;
+  // calendar 28 → 31 in S7
+  const day = 28 + FLIPS.filter(f => t > f).length;
+  if (day !== lastCal) { drawCal(CAL, day); drawCal(CALF, day - 1); lastCal = day; }
+  const lastF = FLIPS.filter(f => t > f).pop(); const fr = lastF ? lin(t, lastF, lastF + .45) : 1;
+  calFlipG.visible = !!lastF && fr < 1; calFlipG.rotation.x = -eio(fr) * 2.9;
+  // phone
+  let pm; if (t < IN.s2) pm = 'lock'; else if (t < IN.s3) pm = 'salary'; else pm = 'pension';
+  phone.position.copy(PH1); phone.rotation.set(0, .3, 0);
+  if (pm === 'salary' && t > SAL - .05 && t < SAL + .45) phone.position.x += Math.sin(t * 160) * .0015;
+  const pkey = pm + (pm === 'salary' ? Math.round(clamp((t - SAL) / .35) * 12) : pm === 'pension' ? Math.round(lin(t, PHONE7, PHONE7 + .9) * 20) : '');
+  if (pkey !== lastPhone) { drawPhone(pm, t); lastPhone = pkey; }
+  // payslip highlight
+  const hp = Math.round(eo(lin(t, C('n2b') + .5, C('n2b') + 1.0)) * 10) / 10; if (hp !== lastPay) { drawPayslip(hp); lastPay = hp; }
+  if (t > IN.s3 - .5 && t < IN.s4) drawLaptop(t);
+  // account objects (S3 rise, merge; S6 locked)
+  const s3a = eo(lin(t, C('n3a') + .3, C('n3a') + 1.1)), s3b = eo(lin(t, C('n3b') + .2, C('n3b') + 1.0)), mg = eio(lin(t, MERGE, MERGE + .7));
+  const inS3 = t > IN.s3 && t < IN.s4, inS6 = t >= IN.s6 && t < IN.s7;
+  const fl = Math.sin(t * 1.2) * .006;
+  sPen.visible = inS3 && s3a > 0 && mg < 1; sPen.position.set(mix(SL.x - .17, SL.x, mg), SL.y - .1 * (1 - s3a) + fl, SL.z); sPen.rotation.y = mix(.18, 0, mg) + Math.sin(t * .7) * .04;
+  sPen.userData.lab.material.opacity = s3a * (1 - mg); sPen.scale.setScalar(.85 + .15 * s3a);
+  sIrp.visible = inS3 && s3b > 0 && mg < 1; sIrp.position.set(mix(SL.x + .17, SL.x, mg), SL.y - .1 * (1 - s3b) - fl, SL.z + .002); sIrp.rotation.y = mix(-.18, 0, mg) - Math.sin(t * .7) * .04;
+  sIrp.userData.lab.material.opacity = s3b * (1 - mg); sIrp.scale.setScalar(.85 + .15 * s3b);
+  const sumV = (inS3 && mg > 0) || inS6; sSum.visible = sumV; sSum.position.set(SL.x, SL.y + fl, SL.z); sSum.rotation.y = Math.sin(t * .6) * .05;
+  sSum.userData.lab.material.opacity = inS6 ? 1 - .35 * lin(t, LOCK, LOCK + .4) : mg; sSum.scale.setScalar(inS6 ? 1 : 1 + .08 * Math.sin(Math.PI * mg));
+  rimL.intensity = inS3 ? 1.2 : inS6 ? .5 : 0; goldL.intensity = inS3 ? 1.5 * mg : 0;
+  // padlock drops and clicks shut
+  lock.visible = inS6; const ld = eoE(lin(t, LOCK - .6, LOCK - .05)); lock.position.set(SL.x, SL.y - .2 + .5 * (1 - ld), SL.z + .05); lock.rotation.set(0, Math.sin(t * .8) * .2, 0);
+  const sh = 1 - eo(lin(t, LOCK - .05, LOCK + .05)); shackle.position.y = .042 + .025 * sh; shL.position.y = shR.position.y = .045 + .025 * sh;
+  redL.intensity = inS6 ? 1.6 * lin(t, LOCK - .1, LOCK + .3) : 0; redL.position.set(SL.x + .35, SL.y + .3, SL.z + .4);
+  // data space
+  data.visible = t > IN.s4 - .1 && t < IN.s6 + .05;
+  const inS4 = t < IN.s5;
+  base.scale.x = 1; data.rotation.y = Math.sin(t * .35) * .05;
+  PED.forEach((P, i) => { const ap = eo(lin(t, (i ? C('n4b') : C('n4a')) + .2, (i ? C('n4b') : C('n4a')) + .8));
+    const g = eoE(lin(t, C('n4c') + .3 + i * .25, REV + i * .6)); const H = .7 * P.r / 16.5 * g + .002;
+    P.col.visible = P.lab.visible = P.val.visible = inS4; P.col.scale.y = H; P.col.position.y = .745 + H / 2;
+    P.lab.material.opacity = ap; P.col.material.emissive.setRGB(.5, .35, .1).multiplyScalar(t > REV + i * .6 ? Math.exp(-(t - REV - i * .6) * 2.5) * .8 : 0);
+    P.val.position.set(P.x, .8 + H + .05, .05); P.lab.position.set(P.x, .8 + H + .2, .05); P.val.material.opacity = lin(t, REV + i * .6 - .1, REV + i * .6 + .3); });
+  STAIR.forEach((S, i) => { const g = eoB(lin(t, STEPS[i] - .1, STEPS[i] + .45)); const H = .7 * S.v / 148.5 * g + .002;
+    S.col.visible = S.lab.visible = S.val.visible = !inS4; S.col.scale.y = H; S.col.position.y = .745 + H / 2;
+    S.lab.material.opacity = lin(t, IN.s5 + .3 + i * .1, IN.s5 + .8 + i * .1); S.val.material.opacity = lin(t, STEPS[i] + .2, STEPS[i] + .5); S.val.position.set(S.x, .8 + H + .05, .05); S.lab.position.set(S.x, .8 + H + .13, .05);
+    S.col.material.emissive.setRGB(.5, .35, .1).multiplyScalar(t > STEPS[i] ? Math.exp(-(t - STEPS[i]) * 3) * .7 : 0); });
+  if (data.visible) { goldL.intensity = .9 + (t > REV && inS4 ? 4 * Math.exp(-(t - REV) * 1.8) : 0); goldL.position.set(0, 1.5, 1.3); } else goldL.position.set(SL.x, SL.y + .2, SL.z + .5);
+  // steam
+  steam.forEach(([s, ph, a], i) => { const u = (w * .16 + ph) % 1; s.position.set(.42 + Math.sin(w * .9 + a + u * 4) * .015 * (1 + u * 3), TY + .12 + u * .32, .42 + Math.cos(w * .7 + a) * .012 * (1 + u * 2));
+    s.scale.setScalar(.03 + u * .11); s.material.opacity = .32 * Math.sin(Math.PI * u) * (t < IN.s4 || t >= IN.s7 ? 1 : 0); });
+  // snow
+  for (let k = 0; k < SN; k++) { const d = ss[k]; sp[k * 3] = d[0] + Math.sin(w * .4 + d[3]) * .15; sp[k * 3 + 1] = 4.6 - ((d[1] + w * d[4]) % 5); sp[k * 3 + 2] = d[2] + Math.cos(w * .3 + d[3]) * .2 + w * .05; }
+  snowG.attributes.position.needsUpdate = true;
+  for (let k = 0; k < DN; k++) { const d = dseed[k]; dp[k * 3] = d[0] + Math.sin(w * .3 + d[3]) * .05; dp[k * 3 + 1] = ((d[1] + w * .02 * (1 + d[3] % 1)) % 2.5) + .1; dp[k * 3 + 2] = d[2] + Math.cos(w * .25 + d[3]) * .05; }
+  dustG.attributes.position.needsUpdate = true;
+
+  renderer.render(scene, camera);
+
+  // ---------- overlay ----------
+  const show = (id, a, b, fi = .35, fo = .3) => { const el = $(id); const o = Math.min(lin(t, a, a + fi), 1 - lin(t, b - fo, b)); el.style.opacity = o; return el; };
+  const rv = (el, at, dur = .7) => el.querySelectorAll('.mask>span').forEach((sp, j) => { const p = eoE(lin(t, at + j * .16, at + j * .16 + dur)); sp.style.transform = `translateY(${(1 - p) * 110}%)`; });
+  rv(show('o1', .15, IN.s2, .25), .15, .6);
+  const ph = eo(lin(t, .5, .95)), pop = t > HOOK ? 1 + .06 * Math.exp(-(t - HOOK) * 5) : 1; $('o1b').style.opacity = ph; $('o1b').style.transform = `scale(${(.94 + .06 * ph) * pop})`;
+  rv(show('o2', C('n2a') + .1, C('n2b') + 1.0), C('n2a') + .1);
+  show('o3', C('n3a') + .15, IN.s4); $('o3a').style.opacity = 1 - .4 * lin(t, MERGE, MERGE + .5);
+  const pb = eo(lin(t, MERGE + .3, MERGE + .9)); $('o3b').style.opacity = pb; $('o3b').style.transform = `scale(${.94 + .06 * pb})`;
+  show('o3n', MERGE + .9, IN.s4);
+  show('o4', IN.s4 + .2, IN.s5);
+  [['e1', C('n4a') + 1.8], ['e2', C('n4b') + .2]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .45)); $(id).style.opacity = p * (1 - lin(t, REV - .25, REV + .1)); $(id).style.transform = `translateY(${(1 - p) * 24}px)`; });
+  const pe = eo(lin(t, REV - .1, REV + .5)); $('e4').style.opacity = pe; $('e4').style.transform = `scale(${.9 + .1 * pe})`;
+  show('o4n', REV + .4, IN.s5);
+  rv(show('o5', IN.s5 + .1, IN.s6), IN.s5 + .1); const pn = eo(lin(t, NO - .05, NO + .35)); $('o5no').style.opacity = pn; $('o5no').style.transform = `scale(${1.08 - .08 * pn})`;
+  show('o5n', STEPS[0], IN.s6);
+  rv(show('o6', C('n6a') + .1, IN.s7), C('n6a') + .1);
+  const pw = eo(lin(t, LOCK, LOCK + .4)); $('o6w').style.opacity = pw; $('o6w').style.transform = `scale(${.94 + .06 * pw})`; $('o6x').style.opacity = lin(t, C('n6b') + .3, C('n6b') + .8);
+  show('o7', IN.s7 + .25, IN.s8); show('o7n', C('n7b') + .2, IN.s8);
+  [['c1', C('n7a') + .2], ['c2', C('n7a') + 1.2], ['c3', C('n7b') + .1]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .45)); $(id).style.opacity = p; $(id).style.transform = `translateX(${(1 - p) * -30}px)`; });
+  const navyAt = C('n8a') + 1.0; $('navy').style.opacity = lin(t, navyAt, navyAt + 1.0) * .94;
+  rv(show('o8', navyAt + .3, DURATION + 1), navyAt + .3);
+  $('o8b').style.opacity = lin(t, E('n8a') - .6, E('n8a') - .1); $('o8c').style.opacity = lin(t, E('n8a') + .1, E('n8a') + .7); $('o8d').style.opacity = lin(t, E('n8a') + .3, E('n8a') + .9);
+  $('brand').style.opacity = (1 - lin(t, navyAt, navyAt + .4)) * lin(t, .05, .4);
+  $('dip').style.opacity = dip * .85;
+
+  let line = null; for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/!(.+?)!/g, '<em>$1</em>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line && t < navyAt + .3 ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+// cover: S7-style calendar + phone, poster typography
+function thumb() {
+  seek(PHONE7 - .3); drawCal(CAL, 28); lastCal = -1; calFlipG.visible = false;
+  camera.position.set(-.35, 1.45, -.2); camera.fov = 46; camera.updateProjectionMatrix(); camera.lookAt(-.75, 1.5, -2.48);
+  phone.position.set(-.56, 1.235, -1.25); phone.rotation.set(1.2, -.1, -.18); drawPhone('lock', 0);
+  renderer.render(scene, camera);
+  document.querySelectorAll('.ov,#sub').forEach(e => e.style.display = 'none'); $('cover').style.display = 'block'; $('dip').style.opacity = 0; $('navy').style.opacity = 0; $('brand').style.opacity = 1;
+  $('topfade').style.height = '1150px';
+}
+window.seek = seek; window.thumb = thumb; window.DURATION = DURATION;
+
+if (location.search.includes('thumb')) thumb();
+else if (location.search.includes('render')) seek(0);
+else {
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
