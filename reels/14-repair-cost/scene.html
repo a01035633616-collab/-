@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 3D — 월세집이 고장 나면 수리비는 누가 낼까?</title>
+<!--
+  3D cinematic quiz reel (no character), three.js. A Korean studio apartment in the evening: wall-mounted AC,
+  front-load washer under the kitchen counter, digital door lock, wallpaper and vinyl floor (장판), sink, bed, table.
+  AC exploded view (grille, filter, evaporator coil, cross-flow fan, motor, PCB); washer cutaway with drum,
+  motor and dampers in a split-screen comparison (worn-out vs overloaded); door lock internals (cover, AA batteries,
+  PCB, motor); wallpaper/floor ageing vs damage in a split screen; dollhouse section with markers.
+  PBR, ACES, soft shadows. Pure function of t: seek(t). ?thumb renders the cover.
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--gold:#e3c88f;--gold2:#f6ead0;--gold3:#b9975a;--red:#d65b55;--blue:#6f9be0;--navy:#0a1226}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:#f6f3ec;flex:none;transform-origin:center;-webkit-font-smoothing:antialiased}
+  #gl{position:absolute;inset:0;width:1080px;height:1920px}
+  #topfade{position:absolute;left:0;right:0;top:0;height:880px;background:linear-gradient(180deg,rgba(4,7,15,.88) 0%,rgba(4,7,15,.6) 52%,rgba(4,7,15,0) 100%)}
+  #botfade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(0deg,rgba(4,7,15,.94) 0%,rgba(4,7,15,.55) 50%,rgba(4,7,15,0) 100%)}
+  #vig{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+  #split{position:absolute;left:538px;top:0;bottom:0;width:4px;background:linear-gradient(180deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent);opacity:0}
+  #dark{position:absolute;inset:0;background:#04070f;opacity:0}
+  #dip{position:absolute;inset:0;background:#04070f;opacity:0}
+  #navy{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#13204a 0%,#0a1226 55%,#050914 100%);opacity:0}
+  #brand{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+  .mask{overflow:hidden;padding:0 10px}.mask>span{display:inline-block}
+  .t1{font-size:60px;font-weight:700;letter-spacing:-1.5px;line-height:1.25;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+  .t2{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1.12;white-space:nowrap}
+  .gold{color:var(--gold)} .red{color:var(--red)} .blue{color:var(--blue)}
+  .gg{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}
+  .note{font-size:25px;font-weight:500;color:#c3c8d2;line-height:1.5;text-shadow:0 2px 8px #000}
+  .lbl{font-size:26px;font-weight:600;letter-spacing:7px;color:var(--gold)}
+  /* quiz */
+  .quiz{display:flex;justify-content:center;align-items:center;gap:26px;margin-top:22px}
+  .qc{width:330px;padding:26px 0 24px;border-radius:28px;font-size:52px;font-weight:800;background:rgba(12,18,36,.78);border:3px solid;transition:none}
+  .qc small{display:block;font-size:24px;font-weight:600;letter-spacing:4px;opacity:.8;margin-bottom:6px}
+  .qc.l{border-color:var(--blue);color:#cfe0ff}.qc.t{border-color:var(--red);color:#ffd9d6}
+  .vs{font-size:46px;font-weight:800;color:var(--gold)}
+  .timer{width:560px;height:8px;border-radius:4px;background:rgba(255,255,255,.15);margin:26px auto 0;overflow:hidden}
+  .timer i{display:block;height:100%;background:var(--gold);transform-origin:left}
+  .ans{display:inline-block;margin-top:24px;padding:18px 40px;border-radius:24px;font-size:52px;font-weight:800;background:rgba(10,16,34,.82)}
+  .ans.lb{border:3px solid var(--blue)} .ans.tr{border:3px solid var(--red)}
+  .cond{font-size:26px;color:#c3c8d2;margin-top:14px;font-weight:500;text-shadow:0 2px 8px #000}
+  .half{position:absolute;top:0;width:540px;text-align:center}
+  .half .tag{display:inline-block;padding:14px 26px;border-radius:22px;font-size:34px;font-weight:800;line-height:1.3;background:rgba(10,16,34,.84)}
+  .tag.lb{border:3px solid var(--blue);color:#dce8ff} .tag.tr{border:3px solid var(--red);color:#ffe0dd}
+  .tag em{font-style:normal;display:block;font-size:42px}
+  .chk{display:inline-block;text-align:left;font-size:42px;font-weight:700;line-height:1.75}
+  .chk div{opacity:0}
+  .chk b{display:inline-block;width:54px;height:54px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);font-size:30px;text-align:center;line-height:50px;margin-right:20px;vertical-align:4px}
+  .chk i{display:inline-block;width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);margin-right:18px;vertical-align:-6px;position:relative}
+  .chk i::after{content:"";position:absolute;left:11px;top:5px;width:10px;height:19px;border:solid var(--gold);border-width:0 3px 3px 0;transform:rotate(45deg)}
+  .bubble{display:inline-block;padding:26px 40px;border-radius:40px;background:#2a3142;font-size:44px;font-weight:600;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:left}
+  .bubble small{display:block;font-size:26px;color:#9fb6e6;margin-bottom:8px}
+  #sub{position:absolute;left:80px;right:80px;top:1500px;text-align:center;font-size:48px;font-weight:600;line-height:1.38;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 2px #000}
+  #sub b{color:var(--gold);font-weight:700} #sub em{font-style:normal;color:var(--red);font-weight:700}
+  #cover{position:absolute;inset:0;display:none}
+  .ctag{position:absolute;padding:10px 22px;border-radius:16px;background:rgba(8,12,26,.82);border:2px solid var(--red);color:#ffd9d6;font-size:30px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="vig"></div><div id="topfade"></div><div id="botfade"></div><div id="split"></div><div id="dark"></div><div id="navy"></div>
+  <div id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <!-- S1 -->
+  <div class="ov" id="o1" style="top:640px">
+    <div class="t1 mask" style="font-size:72px"><span>월세집이 고장 났는데</span></div>
+    <div class="t2 mask" style="font-size:112px;margin-top:10px"><span>수리비를 <span class="gg">내가 내라고?!</span></span></div>
+  </div>
+  <!-- S2 quiz -->
+  <div class="ov" id="o2" style="top:255px">
+    <div class="lbl">QUIZ 1 · 옵션 에어컨 고장</div>
+    <div class="t1" style="margin-top:12px">수리비는 <span class="gold">누가?</span></div>
+    <div class="quiz" id="q2"><div class="qc l"><small>LANDLORD</small>집주인</div><div class="vs">VS</div><div class="qc t"><small>TENANT</small>세입자</div></div>
+    <div class="timer" id="tm2"><i></i></div>
+    <div id="a2" style="opacity:0"><div class="ans lb">원칙적으로 <span class="blue">집주인</span> 부담</div>
+      <div class="cond">기존 옵션 에어컨의 자연적인 고장 · 임대차 목적물에 포함된 설비 · 임차인 과실 없음</div></div>
+  </div>
+  <!-- S3 -->
+  <div class="ov" id="o3" style="top:255px"><div class="lbl">QUIZ 2 · 옵션 세탁기 고장</div><div class="t1" style="margin-top:12px">원인에 따라 <span class="gold">달라집니다</span></div></div>
+  <div class="ov" id="o3s" style="top:560px;height:300px">
+    <div class="half" style="left:0"><div class="tag lb">노후화로 고장<em>→ 원칙적으로 집주인</em></div></div>
+    <div class="half" style="left:540px"><div class="tag tr">세입자 과실로 고장<em>→ 세입자</em></div></div>
+  </div>
+  <div class="ov" id="o3h" style="top:1400px;height:60px"><div class="half note" style="left:0">자연적인 부품 노후</div><div class="half note" style="left:540px">과적재 등 잘못된 사용</div></div>
+  <!-- S4 -->
+  <div class="ov" id="o4" style="top:255px"><div class="lbl">QUIZ 3 · 도어락 경고음</div>
+    <div id="a4a" style="opacity:0"><div class="ans tr" style="font-size:44px">건전지 방전 · 소모품 교체<br><span class="red">→ 일반적으로 세입자</span></div></div>
+    <div id="a4b" style="opacity:0;margin-top:6px"><div class="ans lb" style="font-size:44px">도어락 자체의 노후 고장<br><span class="blue">→ 집주인 부담 가능</span></div></div>
+  </div>
+  <!-- S5 -->
+  <div class="ov" id="o5" style="top:255px">
+    <div class="bubble" id="b5"><small>집주인</small>“벽지 교체비는 보증금에서 빼겠습니다.”</div>
+    <div class="timer" id="tm5"><i></i></div>
+  </div>
+  <div class="ov" id="o5s" style="top:540px;height:300px">
+    <div class="half" style="left:0"><div class="tag lb">정상 사용에 따른 노후화<em>→ 원칙적으로 배상 책임 없음</em></div></div>
+    <div class="half" style="left:540px"><div class="tag tr">세입자 과실로 훼손<em>→ 세입자 부담 가능</em></div></div>
+  </div>
+  <div class="ov note" id="o5n" style="top:1385px">과실이 있어도 새 제품 전체 교체비를 그대로 부담한다고 단정할 수 없습니다 (사용 기간·감가 등 고려)</div>
+  <!-- S6 -->
+  <div class="ov" id="o6" style="top:255px">
+    <div class="lbl">수리비 부담을 결정하는 3가지</div>
+    <div class="chk" style="margin-top:16px">
+      <div id="c1"><b>1</b>자연적인 <span class="gold">노후화</span>인가?</div>
+      <div id="c2"><b>2</b>세입자의 <span class="red">과실</span>인가?</div>
+      <div id="c3"><b>3</b>간단한 <span class="gold">소모품</span> 교체인가?</div>
+    </div>
+  </div>
+  <div class="ov note" id="o6n" style="top:1385px">민법 제623조(임대인의 수선 의무) · 계약 특약과 구체적인 고장 원인에 따라 부담 주체가 달라질 수 있습니다</div>
+  <!-- S7 -->
+  <div class="ov" id="o7" style="top:255px">
+    <div class="lbl">고장 났을 때 이렇게</div>
+    <div class="chk" style="margin-top:14px;font-size:40px">
+      <div id="d1"><i></i>고장 상태 사진·영상 촬영</div>
+      <div id="d2"><i></i>집주인에게 문자로 수리 요청</div>
+      <div id="d3"><i></i>계약서·특약 확인</div>
+      <div id="d4"><i></i>수리 전 비용 부담 협의</div>
+    </div>
+  </div>
+  <div class="ov note" id="o7n" style="top:1385px">임의로 먼저 수리했다고 비용을 무조건 돌려받는 것은 아닙니다 · 필요비 상환은 요건에 따라 판단 (민법 제626조)</div>
+  <!-- S8 -->
+  <div class="ov" id="o8" style="top:620px">
+    <div class="t1 mask" style="font-size:76px"><span>여러분은 수리비를</span></div>
+    <div class="t2 mask" style="font-size:108px;margin-top:8px"><span class="gg">누가 부담하셨나요?</span></div>
+    <div class="t1" id="o8b" style="font-size:44px;font-weight:600;margin-top:56px;opacity:0">💬 댓글로 알려주세요</div>
+    <div class="t1" id="o8e" style="font-size:40px;font-weight:600;margin-top:18px;opacity:0">전세·월세 사는 친구에게 공유하세요.</div>
+    <div class="lbl" id="o8c" style="margin-top:70px;letter-spacing:14px;font-size:32px;opacity:0">REALTY VAULT</div>
+    <div class="note" id="o8d" style="margin-top:30px;font-size:22px;opacity:0">일반 정보이며 법률 자문이 아닙니다 · 특약·고장 원인·사용 기간에 따라 달라질 수 있습니다<br>출처: 민법 제623조·제626조, 대법원 2008. 3. 27. 선고 2007다91336 판결</div>
+  </div>
+  <div id="sub"></div>
+  <div id="cover">
+    <div style="position:absolute;left:0;right:0;top:800px;height:8px;background:#04070f"></div>
+    <div class="ctag" style="left:40px;top:830px">❄ 에어컨 작동 불가</div>
+    <div class="ctag" style="left:40px;top:1310px">세탁기 ERR</div>
+    <div class="ctag" style="left:584px;top:1310px">도어락 경고음</div>
+    <div style="position:absolute;left:0;right:0;top:250px;text-align:center">
+      <div class="t1" style="font-size:76px">월세집 고장 났는데</div>
+      <div class="t1" style="font-size:96px;margin-top:6px">수리비를</div>
+      <div class="t2" style="font-size:150px;margin-top:6px"><span class="gg">내가 내라고?!</span></div>
+    </div>
+  </div>
+  <div id="dip"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+const TL = window.TL, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const mix = (a, b, p) => a + (b - a) * p;
+let seed = 14; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px P`);
+
+const IN = {}; ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].forEach(s => IN[s] = TL.lines.find(l => l.scene === s).start - .35); IN.s1 = 0;
+const MSG = 3.0;                                   // landlord message (matches bgm.py)
+const Q2 = E('n2a') + .05, R2 = C('n2b') - .05;    // quiz wait → reveal
+const Q5 = E('n5a') + .05, R5 = C('n5b') - .05;
+const BAT = C('n4a') + .9, PCB = C('n4b') + .6;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x0a1226, 9, 40); scene.background = new THREE.Color(0x0a1226);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .45;
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, .01, 80);
+const camB = new THREE.PerspectiveCamera(42, 540 / 1920, .01, 80);
+const camA = new THREE.PerspectiveCamera(42, 540 / 1920, .01, 80);
+
+// ---------- textures ----------
+function ctex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, g, w, h }; return t; }
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+function wallpaper(g, w, h, aged) {
+  g.fillStyle = aged ? '#e7dcc2' : '#f1ede4'; g.fillRect(0, 0, w, h);
+  for (let y = 0; y < h; y += 40) for (let x = (y / 40) % 2 ? 20 : 0; x < w; x += 40) { g.fillStyle = aged ? 'rgba(160,130,80,.10)' : 'rgba(150,140,120,.08)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); }
+  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 255 : 120},${rnd() < .5 ? 250 : 110},${rnd() < .5 ? 240 : 100},.03)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  if (aged) { const gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(190,150,80,.25)'); gr.addColorStop(.5, 'rgba(190,150,80,.05)'); gr.addColorStop(1, 'rgba(190,150,80,.2)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  g.strokeStyle = 'rgba(120,110,90,.18)'; for (let x = 0; x < w; x += 170) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } }
+const WP = ctex(512, 512, (g, w, h) => wallpaper(g, w, h, false)); WP.wrapS = WP.wrapT = THREE.RepeatWrapping; WP.repeat.set(3, 2);
+function vinyl(g, w, h, worn) {   // 장판: light wood-print vinyl
+  g.fillStyle = '#d9b98a'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6; i++) { const y = i * h / 6; g.fillStyle = `rgba(${150 + rnd() * 30},${110 + rnd() * 20},${60},.18)`; g.fillRect(0, y, w, h / 6);
+    for (let k = 0; k < 60; k++) { g.strokeStyle = `rgba(120,80,40,${.05 + rnd() * .08})`; g.lineWidth = 1 + rnd() * 2; const yy = y + rnd() * h / 6; g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + rnd() * 6 - 3, w * .6, yy + rnd() * 6 - 3, w, yy + rnd() * 4 - 2); g.stroke(); }
+    g.fillStyle = 'rgba(90,60,30,.25)'; g.fillRect(0, y, w, 2); }
+  g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, 0, w, h);
+  if (worn) { for (let i = 0; i < 8; i++) { const gr = g.createRadialGradient(w * (.2 + rnd() * .6), h * (.2 + rnd() * .6), 0, w * .5, h * .5, 120 + rnd() * 120); gr.addColorStop(0, 'rgba(250,240,220,.22)'); gr.addColorStop(1, 'rgba(250,240,220,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } } }
+const VIN = ctex(1024, 1024, (g, w, h) => vinyl(g, w, h, false)); VIN.wrapS = VIN.wrapT = THREE.RepeatWrapping;
+const SKY = ctex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#1b2c5a'); gr.addColorStop(.6, '#7b6a8e'); gr.addColorStop(1, '#e0a173'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 40; i++) { const bw = 20 + rnd() * 60, bh = 60 + rnd() * 220, x = rnd() * w; g.fillStyle = `rgb(${30 + rnd() * 20},${30 + rnd() * 20},${50 + rnd() * 20})`; g.fillRect(x, h - bh, bw, bh);
+    for (let yy = h - bh + 8; yy < h - 4; yy += 12) for (let xx = x + 4; xx < x + bw - 4; xx += 9) if (rnd() < .3) { g.fillStyle = 'rgba(255,210,140,.85)'; g.fillRect(xx, yy, 4, 6); } } });
+const FIN = ctex(512, 128, (g, w, h) => { g.fillStyle = '#9aa3ad'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 4) { g.fillStyle = x % 8 ? '#c9d0d8' : '#7c858f'; g.fillRect(x, 0, 2, h); } });
+FIN.wrapS = THREE.RepeatWrapping;
+const FILTER = ctex(256, 128, (g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = 'rgba(200,210,220,.9)'; g.lineWidth = 2; for (let x = 0; x <= w; x += 8) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h); g.stroke(); } for (let y = 0; y <= h; y += 8) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
+  g.strokeStyle = '#5a6470'; g.lineWidth = 8; g.strokeRect(0, 0, w, h); });
+const BLADES = ctex(512, 64, (g, w, h) => { g.fillStyle = '#1e2329'; g.fillRect(0, 0, w, h); for (let x = 0; x < w; x += 10) { g.fillStyle = '#8d96a1'; g.fillRect(x, 0, 4, h); } }); BLADES.wrapS = THREE.RepeatWrapping;
+const PCBT = ctex(256, 160, (g, w, h) => { g.fillStyle = '#1e5a3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#c9a24f'; g.lineWidth = 2;
+  for (let i = 0; i < 30; i++) { g.beginPath(); g.moveTo(rnd() * w, rnd() * h); g.lineTo(rnd() * w, rnd() * h); g.stroke(); }
+  g.fillStyle = '#111'; [[30, 30, 60, 40], [130, 50, 50, 50], [40, 100, 30, 20], [190, 110, 40, 30]].forEach(([x, y, a, b]) => g.fillRect(x, y, a, b)); });
+const DRUM = ctex(512, 256, (g, w, h) => { g.fillStyle = '#b9c0c8'; g.fillRect(0, 0, w, h); for (let y = 12; y < h; y += 22) for (let x = (y / 22 % 2) * 11 + 6; x < w; x += 22) { g.fillStyle = '#4a525c'; g.beginPath(); g.arc(x, y, 4, 0, 7); g.fill(); } }); DRUM.wrapS = THREE.RepeatWrapping;
+const DISP = ctex(256, 96); function drawDisp(txt, col) { const { g, w, h } = DISP.userData; g.fillStyle = '#0a0d12'; g.fillRect(0, 0, w, h); g.fillStyle = col; g.font = '800 64px P'; g.textAlign = 'center'; g.fillText(txt, w / 2, 72); DISP.needsUpdate = true; }
+const KEYPAD = ctex(256, 512, (g, w, h) => { g.fillStyle = '#16191f'; rr(g, 0, 0, w, h, 30); g.fill(); g.fillStyle = '#d7dde6'; g.font = '700 44px P'; g.textAlign = 'center';
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].forEach((k, i) => g.fillText(k, 56 + (i % 3) * 72, 150 + Math.floor(i / 3) * 86)); });
+function docTex(title, lines, tag) { return ctex(600, 820, (g, w, h) => {
+  g.fillStyle = '#f5f2ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1f2a'; g.textAlign = 'center'; g.font = '800 40px P'; g.fillText(title, w / 2, 96);
+  g.fillStyle = '#c9b27c'; g.fillRect(60, 126, w - 120, 3); g.textAlign = 'left'; g.font = '500 25px P';
+  lines.forEach((l, i) => { g.fillStyle = '#3e4352'; g.fillText(l, 64, 190 + i * 46); });
+  g.fillStyle = '#dcd6ca'; for (let i = 0; i < 7; i++) g.fillRect(64, 200 + lines.length * 46 + i * 38, w - 128 - (i % 3) * 70, 10);
+  if (tag) { g.fillStyle = 'rgba(227,200,143,.18)'; rr(g, 60, h - 150, w - 120, 90, 14); g.fill(); g.fillStyle = '#7a6230'; g.font = '700 26px P'; g.textAlign = 'center'; g.fillText(tag, w / 2, h - 96); } }); }
+const DOC_C = docTex('주택 임대차계약서', ['임대할 부분: 전부 (옵션 포함)', '옵션: 에어컨 · 세탁기 · 도어락', '특약사항:', '소모품 교체는 임차인 부담 (예시)'], '특약 내용 꼭 확인');
+const DOC_Q = docTex('수 리 견 적 서', ['품목: 벽걸이 에어컨', '증상: 전원 후 작동 불가', '원인: 팬 모터 노후 (예시)', '금액: ○○○,○○○원'], '수리 전 비용 부담 협의');
+function labelTex(txt, col = '#f6ead0', sz = 64) { return ctex(512, 128, (g, w, h) => { g.clearRect(0, 0, w, h); rr(g, 6, 14, w - 12, h - 28, 50); g.fillStyle = 'rgba(10,16,34,.85)'; g.fill(); g.strokeStyle = 'rgba(227,200,143,.8)'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = col; g.font = `800 ${sz}px P`; g.textAlign = 'center'; g.fillText(txt, w / 2, 86); }); }
+const PHTEX = ctex(540, 1120);
+
+// ---------- materials & helpers ----------
+const M = {
+  floor: new THREE.MeshStandardMaterial({ map: VIN, roughness: .35 }),
+  wall: new THREE.MeshStandardMaterial({ map: WP, roughness: .9, color: 0xd6cfc2 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xcfcbc3, roughness: .4 }),
+  gloss: new THREE.MeshPhysicalMaterial({ color: 0xf4f4f2, roughness: .22, clearcoat: .6 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0xb2b8c2, roughness: .28, metalness: .95 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: .3, metalness: 1 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xc27a4a, roughness: .3, metalness: 1 }),
+  brass: new THREE.MeshStandardMaterial({ color: 0xd2b072, roughness: .25, metalness: 1 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: .5, metalness: .3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: .3, metalness: .3 }),
+  door: new THREE.MeshStandardMaterial({ color: 0x8a6a4e, roughness: .45 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0xc59a6c, roughness: .4 }),
+  counter: new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: .25 }),
+  cab: new THREE.MeshStandardMaterial({ color: 0xd9d3c8, roughness: .5 }),
+  fabric: new THREE.MeshStandardMaterial({ color: 0xc9c2b6, roughness: .95 }),
+  glassD: new THREE.MeshPhysicalMaterial({ color: 0x223040, roughness: .05, transparent: true, opacity: .55, clearcoat: 1 }),
+  pcb: new THREE.MeshStandardMaterial({ map: PCBT, roughness: .5 }),
+};
+const add = (o, x, y, z, cast = true, parent = scene) => { o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; parent.add(o); return o; };
+const box = (w, h, d, m, x, y, z, cast = true, parent = scene) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, cast, parent);
+const cyl = (r1, r2, h, m, x, y, z, parent = scene, seg = 32) => add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m), x, y, z, true, parent);
+const plane = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+const basic = (tx, extra = {}) => new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, ...extra });
+
+// ---------- room (x -2.2..2.2, z -2.5..2.2, h 2.6) ----------
+const RH = 2.6;
+const fG = new THREE.PlaneGeometry(4.4, 4.7); { const uv = fG.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2.2, uv.getY(i) * 2.35); }
+const floor = add(new THREE.Mesh(fG, M.floor), 0, 0, -.15, false); floor.rotation.x = -Math.PI / 2;
+const walls = new THREE.Group(); scene.add(walls);
+add(plane(4.4, RH, M.wall), 0, RH / 2, -2.5, false, walls);
+const ceil = add(plane(4.4, 4.7, M.white), 0, RH, -.15, false); ceil.rotation.x = Math.PI / 2;
+const RWp = (w, h, y, z) => { const o = add(plane(w, h, M.wall), 2.2, y, z, false, walls); o.rotation.y = -Math.PI / 2; };
+RWp(3.1, RH, RH / 2, -.95); RWp(.7, RH, RH / 2, 1.85); RWp(.9, .55, 2.325, 1.05);
+const LWp = (w, h, y, z) => { const o = add(plane(w, h, M.wall), -2.2, y, z, false, walls); o.rotation.y = Math.PI / 2; };
+LWp(4.7, .85, .425, -.15); LWp(4.7, .35, 2.425, -.15); LWp(1.0, 1.4, 1.55, -2.0); LWp(2.1, 1.4, 1.55, 1.15);
+const sky = plane(1.6, 1.4, new THREE.MeshBasicMaterial({ map: SKY, toneMapped: false, color: 0xd8d8e8 })); sky.rotation.y = Math.PI / 2; sky.position.set(-2.32, 1.55, -.7); scene.add(sky);
+[-1.5, -.7, .1].forEach(z => box(.06, 1.45, .05, M.white, -2.2, 1.55, z)); box(.06, .05, 1.65, M.white, -2.2, .85, -.7); box(.06, .05, 1.65, M.white, -2.2, 2.25, -.7);
+// wall top caps for the section view
+const caps = new THREE.Group(); scene.add(caps); const capM = new THREE.MeshStandardMaterial({ color: 0x16213f, roughness: .6 });
+box(4.5, .06, .12, capM, 0, RH, -2.56, false, caps); box(.12, .06, 4.8, capM, -2.26, RH, -.15, false, caps); box(.12, .06, 4.8, capM, 2.26, RH, -.15, false, caps); caps.visible = false;
+box(4.4, .08, .02, M.white, 0, .04, -2.49, false);
+// door + digital door lock (inside unit)
+const doorG = new THREE.Group(); doorG.position.set(2.19, 0, .6); scene.add(doorG);
+const doorSlab = new THREE.Mesh(new THREE.BoxGeometry(.05, 2.04, .9), M.door); doorSlab.position.set(0, 1.02, .45); doorSlab.castShadow = doorSlab.receiveShadow = true; doorG.add(doorSlab);
+box(.07, 2.1, .06, M.white, 2.17, 1.05, .57); box(.07, 2.1, .06, M.white, 2.17, 1.05, 1.53); box(.07, .06, 1.0, M.white, 2.17, 2.07, 1.05);
+const lock = new THREE.Group(); lock.position.set(2.15, 1.05, 1.28); scene.add(lock);       // inner unit faces -x
+const lockBody = box(.045, .3, .085, M.dark, 0, 0, 0, true, lock);
+const lockCover = box(.012, .14, .07, new THREE.MeshStandardMaterial({ color: 0x2c3038, roughness: .4, metalness: .4 }), -.028, -.06, 0, true, lock);
+const lockLed = add(new THREE.Mesh(new THREE.SphereGeometry(.006, 12, 8), new THREE.MeshBasicMaterial({ color: 0x33ff88 })), -.025, .1, 0, false, lock);
+const lever = box(.06, .02, .1, M.steel, -.05, .04, -.02, true, lock);
+const keypad = plane(.075, .15, new THREE.MeshBasicMaterial({ map: KEYPAD, toneMapped: false })); keypad.rotation.y = -Math.PI / 2; keypad.position.set(-.024, .06, 0); keypad.visible = false; lock.add(keypad);
+const bats = [0, 1, 2, 3].map(i => { const g = new THREE.Group(); g.position.set(-.012, -.1 + (i % 2) * .028, -.015 + Math.floor(i / 2) * .03); lock.add(g);
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(.007, .007, .05, 20), new THREE.MeshStandardMaterial({ color: i % 2 ? 0x2b2f3a : 0xb8403b, roughness: .3, metalness: .5 })); b.rotation.x = Math.PI / 2; g.add(b);
+  const tip = new THREE.Mesh(new THREE.CylinderGeometry(.003, .003, .004, 12), M.steel); tip.rotation.x = Math.PI / 2; tip.position.z = .027; g.add(tip); return g; });
+const lpcb = box(.004, .1, .065, M.pcb, -.018, .05, 0, true, lock); const lmotor = cyl(.012, .012, .04, M.steel, -.015, -.02, .025, lock); lmotor.rotation.x = Math.PI / 2;
+const lockGlow = new THREE.PointLight(0xff5a3a, 0, .4, 2); lockGlow.position.set(-.08, .05, 0); lock.add(lockGlow);
+// kitchen: counter, sink, upper cabinets
+box(1.3, .04, .62, M.counter, 1.55, .9, -2.19); box(.62, .86, .6, M.cab, 1.1, .43, -2.2);
+const sink = box(.42, .02, .36, M.steel, 1.05, .915, -2.17, false); cyl(.012, .012, .25, M.steel, 1.05, 1.02, -2.42).rotation.x = .4;
+box(1.3, .6, .34, M.cab, 1.55, 1.95, -2.33); box(.04, .9, .6, M.cab, 2.18, .45, -2.2);
+// washer (front-load, under counter at x=1.78)
+const W = new THREE.Group(); W.position.set(1.78, 0, -2.2); scene.add(W);
+const wShellM = new THREE.MeshPhysicalMaterial({ color: 0xf1f1ee, roughness: .25, clearcoat: .5, transparent: true, opacity: 1 });
+const wShell = box(.58, .84, .58, wShellM, 0, .43, 0, true, W);
+const wPanel = box(.58, .1, .02, M.white, 0, .8, .3, true, W);
+const wDisp = plane(.1, .038, new THREE.MeshBasicMaterial({ map: DISP, toneMapped: false })); wDisp.position.set(.12, .8, .312); W.add(wDisp);
+cyl(.025, .025, .02, M.steel, -.16, .8, .315, W).rotation.x = Math.PI / 2;
+const wRing = add(new THREE.Mesh(new THREE.TorusGeometry(.17, .022, 16, 64), M.steel), 0, .42, .3, true, W);
+const wGlass = add(new THREE.Mesh(new THREE.CircleGeometry(.155, 48), M.glassD), 0, .42, .305, false, W);
+const drumG = new THREE.Group(); drumG.position.set(0, .42, .02); W.add(drumG);
+const drum = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .4, 40, 1, true), new THREE.MeshStandardMaterial({ map: DRUM, roughness: .3, metalness: .9, side: THREE.DoubleSide })); drum.rotation.x = Math.PI / 2; drumG.add(drum);
+const drumBack = new THREE.Mesh(new THREE.CircleGeometry(.2, 40), M.steel); drumBack.position.z = -.2; drumG.add(drumBack);
+const lifters = [0, 1, 2].map(i => { const l = new THREE.Mesh(new THREE.BoxGeometry(.03, .04, .36), M.steel); const a = i / 3 * Math.PI * 2; l.position.set(Math.cos(a) * .18, Math.sin(a) * .18, 0); l.rotation.z = a; drumG.add(l); return l; });
+const laundry = new THREE.Group(); drumG.add(laundry);
+[0xb8403b, 0x2f4a7a, 0xe8e2d4, 0x7a8f5a, 0x2b2f3a, 0xc9a24f, 0x5b6b8a, 0xd9c7b0].forEach((c, i) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.09 + rnd() * .05, 16, 12), new THREE.MeshStandardMaterial({ color: c, roughness: 1 }));
+  const a = rnd() * 6.28, r = .05 + rnd() * .09; m.position.set(Math.cos(a) * r, Math.sin(a) * r, -.12 + rnd() * .3); m.scale.set(1, .7 + rnd() * .5, 1.1); laundry.add(m); });
+const wMotor = cyl(.11, .11, .06, M.steel, 0, .42, -.23, W); wMotor.rotation.x = Math.PI / 2;
+const wMotorGlow = new THREE.PointLight(0xff7a2a, 0, .5, 2); wMotorGlow.position.set(0, .42, -.18); W.add(wMotorGlow);
+const dampers = [-.15, .15].map(x => { const d = cyl(.015, .015, .22, M.dark, x, .14, -.02, W); return d; });
+// wall-mounted AC (front faces +z) at x=-.55
+const AC = new THREE.Group(); AC.position.set(-.55, 2.18, -2.37); scene.add(AC);
+const acBody = box(.94, .3, .2, M.gloss, 0, 0, 0, true, AC);
+const acParts = [];
+const part = (mesh, dz, dy = 0, dx = 0) => { AC.add(mesh); mesh.userData.base = mesh.position.clone(); mesh.userData.d = new THREE.Vector3(dx, dy, dz); acParts.push(mesh); return mesh; };
+const acFront = part(add(new THREE.Mesh(new THREE.BoxGeometry(.92, .22, .012), M.gloss), 0, .03, .106, true, AC), .5, -.62);
+const acFilter = part(add(plane(.86, .18, basic(FILTER, { toneMapped: true })), 0, .04, .09, false, AC), .4, -.42);
+const coil = part(add(new THREE.Mesh(new THREE.BoxGeometry(.86, .17, .04), new THREE.MeshStandardMaterial({ map: FIN, roughness: .35, metalness: .8 })), 0, .03, .06, true, AC), .3, -.24);
+[-.44, .44].forEach(x => { const p = new THREE.Mesh(new THREE.TorusGeometry(.03, .006, 8, 16, Math.PI), M.copper); p.position.set(x, .03, .06); p.rotation.y = Math.PI / 2; coil.add(p); p.position.set(x, 0, 0); });
+const fan = part(add(new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, .78, 28), new THREE.MeshStandardMaterial({ map: BLADES, roughness: .5, metalness: .2 })), -.04, -.05, .02, true, AC), .17, -.04);
+fan.rotation.z = Math.PI / 2;
+const motor = part(cyl(.045, .045, .07, M.steel, .43, -.05, .02, AC), .17, -.04, .06); motor.rotation.z = Math.PI / 2;
+const acPcb = part(box(.12, .08, .006, M.pcb, .36, .07, .03, true, AC), .06, .12, .12);
+const flap = new THREE.Group(); flap.position.set(0, -.13, .1); AC.add(flap); const flapM = box(.84, .055, .008, M.gloss, 0, -.025, 0, true, flap);
+const acLed = add(new THREE.Mesh(new THREE.SphereGeometry(.006, 12, 8), new THREE.MeshBasicMaterial({ color: 0x33ff88 })), .38, -.09, .107, false, AC);
+const acGlow = new THREE.PointLight(0xffa040, 0, .6, 2); acGlow.position.set(.43, -.05, .15); AC.add(acGlow);
+const tagOld = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex('노후 부품', '#ffcf8a', 60), transparent: true, depthWrite: false, toneMapped: false })); tagOld.scale.set(.26, .065, 1); scene.add(tagOld);
+// furniture: bed, table, chair, plant
+box(1.0, .3, 1.9, M.wood, -1.65, .15, .95); box(.96, .16, 1.86, new THREE.MeshStandardMaterial({ color: 0xf0ece4, roughness: .95 }), -1.65, .38, .95);
+box(.98, .08, 1.0, new THREE.MeshStandardMaterial({ color: 0x2f4a7a, roughness: .95 }), -1.65, .48, 1.35);
+const pillow = add(new THREE.Mesh(new THREE.SphereGeometry(.2, 20, 14), M.fabric), -1.65, .5, .2); pillow.scale.set(1.9, .5, 1);
+const TY = .72;
+box(.9, .035, .6, M.wood, -1.0, TY, -1.95); [[-1.4, -2.2], [-.6, -2.2], [-1.4, -1.7], [-.6, -1.7]].forEach(([x, z]) => box(.03, TY, .03, M.metal, x, TY / 2, z));
+const contract = add(plane(.2, .273, new THREE.MeshStandardMaterial({ map: DOC_C, roughness: .85 })), -1.22, TY + .019, -1.92); contract.rotation.set(-Math.PI / 2, 0, .06);
+const quote = add(plane(.2, .273, new THREE.MeshStandardMaterial({ map: DOC_Q, roughness: .85 })), -.86, TY + .019, -1.9); quote.rotation.set(-Math.PI / 2, 0, -.05);
+const phone = new THREE.Group(); scene.add(phone);
+const phBody = new THREE.Mesh(new THREE.BoxGeometry(.076, .008, .158), M.black); phBody.castShadow = true; phone.add(phBody);
+const phScr = plane(.07, .152, new THREE.MeshBasicMaterial({ map: PHTEX, toneMapped: false })); phScr.rotation.x = -Math.PI / 2; phScr.position.y = .0042; phone.add(phScr);
+// markers for the section view
+const MK = [['에어컨', AC.position.clone().add(new THREE.Vector3(0, .32, .1))], ['세탁기', new THREE.Vector3(1.78, 1.1, -1.9)], ['도어락', new THREE.Vector3(2.1, 1.45, 1.28)], ['벽지·장판', new THREE.Vector3(-1.2, 1.35, -2.45)]].map(([n, p]) => {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(n, '#f6ead0', 62), transparent: true, depthWrite: false, toneMapped: false, depthTest: false })); s.scale.set(1.1, .275, 1); s.position.copy(p).add(new THREE.Vector3(0, .45, 0)); scene.add(s);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.08, .008, 10, 40), new THREE.MeshBasicMaterial({ color: 0xe3c88f, toneMapped: false })); ring.position.copy(p); ring.rotation.x = Math.PI / 2; scene.add(ring);
+  return { s, ring, p }; });
+
+// ---------- comparison stages (far away, rendered in split screen) ----------
+function stage(x, damaged) {
+  const g = new THREE.Group(); g.position.set(x, 0, 0); scene.add(g);
+  const wpTex = ctex(512, 512, (gg, w, h) => wallpaper(gg, w, h, false)); wpTex.wrapS = wpTex.wrapT = THREE.RepeatWrapping; wpTex.repeat.set(1.6, 1.6);
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.6), new THREE.MeshStandardMaterial({ map: wpTex, roughness: .9, color: 0xffffff })); wall.position.set(0, 1.3, -1); wall.receiveShadow = true; g.add(wall);
+  const vt = ctex(1024, 1024, (gg, w, h) => vinyl(gg, w, h, false)); vt.wrapS = vt.wrapT = THREE.RepeatWrapping; vt.repeat.set(1.2, 1.2);
+  const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshStandardMaterial({ map: vt, roughness: .35, color: 0xffffff })); fl.rotation.x = -Math.PI / 2; fl.position.set(0, 0, .2); fl.receiveShadow = true; g.add(fl);
+  box(2.4, .08, .02, M.white, 0, .04, -.99, false, g);
+  // overlays: sun-fade / wear (left) or tear / scribble / burn (right)
+  const over = ctex(512, 512, (gg, w, h) => { gg.clearRect(0, 0, w, h);
+    if (!damaged) { const gr = gg.createRadialGradient(w * .5, h * .45, 30, w * .5, h * .45, w * .7); gr.addColorStop(0, 'rgba(206,170,96,.55)'); gr.addColorStop(1, 'rgba(206,170,96,.25)'); gg.fillStyle = gr; gg.fillRect(0, 0, w, h);
+      gg.fillStyle = 'rgba(150,120,70,.25)'; gg.fillRect(w * .3, h * .2, w * .22, h * .3); gg.strokeStyle = 'rgba(140,110,60,.35)'; gg.lineWidth = 3; gg.strokeRect(w * .3, h * .2, w * .22, h * .3); }
+    else { gg.fillStyle = '#a7a39b'; gg.beginPath(); gg.moveTo(w * .25, h * .35); for (let i = 0; i <= 14; i++) gg.lineTo(w * (.25 + .3 * i / 14) + (rnd() - .5) * 18, h * .35 + (rnd() - .5) * 26 - (i % 2) * 14); gg.lineTo(w * .52, h * .62); for (let i = 14; i >= 0; i--) gg.lineTo(w * (.25 + .27 * i / 14) + (rnd() - .5) * 18, h * .6 + (rnd() - .5) * 26); gg.fill();
+      gg.fillStyle = 'rgba(240,236,228,.95)'; gg.beginPath(); gg.moveTo(w * .52, h * .36); gg.lineTo(w * .62, h * .44); gg.lineTo(w * .54, h * .58); gg.fill();
+      gg.strokeStyle = 'rgba(60,60,160,.7)'; gg.lineWidth = 6; gg.beginPath(); for (let i = 0; i < 9; i++) { gg.moveTo(w * (.62 + rnd() * .25), h * (.62 + rnd() * .25)); gg.lineTo(w * (.62 + rnd() * .25), h * (.62 + rnd() * .25)); } gg.stroke(); } });
+  const ow = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.6), new THREE.MeshBasicMaterial({ map: over, transparent: true, opacity: 0, depthWrite: false })); ow.position.set(0, 1.3, -.995); g.add(ow);
+  const fo = ctex(512, 512, (gg, w, h) => { gg.clearRect(0, 0, w, h);
+    if (!damaged) { for (let i = 0; i < 6; i++) { const gr = gg.createRadialGradient(w * (.3 + rnd() * .4), h * (.3 + rnd() * .4), 0, w * .5, h * .5, 140); gr.addColorStop(0, 'rgba(245,235,215,.55)'); gr.addColorStop(1, 'rgba(245,235,215,0)'); gg.fillStyle = gr; gg.fillRect(0, 0, w, h); } }
+    else { gg.fillStyle = 'rgba(40,24,14,.85)'; gg.beginPath(); gg.ellipse(w * .45, h * .4, 46, 30, .3, 0, 7); gg.fill(); gg.fillStyle = 'rgba(80,50,25,.5)'; gg.beginPath(); gg.ellipse(w * .45, h * .4, 70, 48, .3, 0, 7); gg.fill();
+      gg.strokeStyle = 'rgba(70,40,20,.7)'; gg.lineWidth = 4; for (let i = 0; i < 8; i++) { gg.beginPath(); const y = h * (.6 + rnd() * .2); gg.moveTo(w * .2, y); gg.lineTo(w * .8, y + (rnd() - .5) * 30); gg.stroke(); }
+      gg.fillStyle = '#7a5a3a'; gg.fillRect(w * .62, h * .2, 90, 60); } });
+  const of = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: fo, transparent: true, opacity: 0, depthWrite: false })); of.rotation.x = -Math.PI / 2; of.position.set(0, .002, .2); g.add(of);
+  const sunS = new THREE.SpotLight(0xffd8a0, 0, 8, .5, .6, 1.2); sunS.position.set(-2.2, 3.2, 2.2); sunS.target.position.set(0, 1, -1); g.add(sunS, sunS.target);
+  const amb = new THREE.PointLight(0xffe6c8, 1.4, 6, 1.6); amb.position.set(0, 2.2, 1.4); g.add(amb);
+  return { g, wall, fl, ow, of, sunS, amb };
+}
+const SA = stage(30, false), SB = stage(40, true);
+SA.g.visible = SB.g.visible = false;
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xbfcfff, 0x3a2a1c, .25); scene.add(hemi);
+const ceilL = new THREE.PointLight(0xfff0dc, 3.2, 8, 1.5); ceilL.position.set(.1, 2.45, -.2); ceilL.castShadow = true; ceilL.shadow.mapSize.set(1024, 1024); ceilL.shadow.radius = 6; ceilL.shadow.bias = -.002; scene.add(ceilL);
+const dusk = new THREE.DirectionalLight(0xffb27a, .9); dusk.position.set(-5, 2.6, -.4); dusk.target.position.set(.6, .5, -.5); dusk.castShadow = true; dusk.shadow.mapSize.set(1024, 1024);
+Object.assign(dusk.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3 }); dusk.shadow.bias = -.0008; dusk.shadow.radius = 4; scene.add(dusk, dusk.target);
+const underL = new THREE.PointLight(0xffd9a0, .8, 2.2, 2); underL.position.set(1.4, 1.55, -1.9); scene.add(underL);
+const keyL = new THREE.PointLight(0xffffff, 0, 2.5, 2); scene.add(keyL);
+const coolP = []; { const g = new THREE.BufferGeometry(), n = 260, p = new Float32Array(n * 3); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xbfe0ff, size: .012, transparent: true, opacity: 0, depthWrite: false })); scene.add(pts); coolP.push(pts, p, n); }
+
+// ---------- phone screens ----------
+function drawPhone(mode, t) {
+  const { g, w, h } = PHTEX.userData;
+  g.fillStyle = '#0f1420'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#f2f2f2'; g.font = '600 26px P'; g.textAlign = 'left'; g.fillText('19:42', 40, 50); g.textAlign = 'right'; g.fillText('●●●  ▮', w - 40, 50);
+  g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(0, 80, w, 110); g.fillStyle = '#ddd'; g.textAlign = 'center'; g.font = '700 34px P'; g.fillText('집주인', w / 2, 148); g.textAlign = 'left';
+  const bubble = (x, y, bw, lines, mine, p = 1, photo = false) => { g.globalAlpha = p; const bh = 40 + lines.length * 44 + (photo ? 170 : 0); rr(g, x, y + (1 - p) * 30, bw, bh, 28); g.fillStyle = mine ? '#e3c88f' : '#2a3142'; g.fill();
+    if (photo) { [0, 1].forEach(k => { const px = x + 22 + k * 150; rr(g, px, y + 22, 136, 136, 14); g.fillStyle = '#d9d6cf'; g.fill(); g.fillStyle = '#f4f4f2'; g.fillRect(px + 14, y + 60, 108, 34); g.fillStyle = '#b8403b'; g.beginPath(); g.arc(px + 108, y + 86, 5, 0, 7); g.fill(); }); }
+    g.fillStyle = mine ? '#1b1f2a' : '#f2f2f2'; g.font = '600 30px P'; lines.forEach((l, i) => g.fillText(l, x + 26, y + (photo ? 170 : 0) + (1 - p) * 30 + 52 + i * 44)); g.globalAlpha = 1; return y + bh + 26; };
+  let y = 230;
+  if (mode === 'msg') {
+    y = bubble(70, y, 440, ['에어컨이랑 세탁기가 안 되고', '도어락도 경고음이 나요.'], true);
+    y = bubble(30, y, 450, ['수리비는 세입자분이', '부담하셔야죠.'], false, eo(clamp((t - MSG) / .35)));
+    if (t > MSG - .35 && t < MSG + .8) { const p = eo(clamp((t - MSG + .35) / .3)) * (1 - clamp((t - MSG - .5) / .3)); g.globalAlpha = p;
+      rr(g, 24, 196 - 40 * (1 - p), w - 48, 120, 26); g.fillStyle = 'rgba(240,240,240,.95)'; g.fill(); g.fillStyle = '#111'; g.font = '700 28px P'; g.fillText('집주인', 50, 246 - 40 * (1 - p)); g.font = '500 26px P'; g.fillText('수리비는 세입자분이 부담하셔야죠.', 50, 288 - 40 * (1 - p)); g.globalAlpha = 1; }
+  } else {
+    y = bubble(70, y, 440, ['에어컨이 작동하지 않습니다.', '사진·영상 첨부합니다.', '수리 요청드립니다.'], true, eo(clamp((t - C('n7a') - 1.0) / .4)), true);
+    g.fillStyle = '#8a92a3'; g.font = '500 22px P'; g.textAlign = 'right'; g.fillText('보낸 날짜·시간 기록 보관', w - 40, y + 6);
+  }
+  PHTEX.needsUpdate = true;
+}
+
+// ---------- camera keys ----------
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const ACP = AC.position, PH1 = V(-1.0, TY + .022, -1.85);
+const KEYS = [
+  [0, V(.35, 1.55, -.1), V(-.55, 2.05, -2.37), 40],
+  [1.1, V(1.25, 1.1, -.55), V(1.78, .55, -2.1), 40, 1],
+  [2.0, V(1.3, 1.18, .95), V(2.15, 1.05, 1.28), 38, 1],
+  [2.8, V(-.95, TY + .27, -1.62), PH1, 40, 1],
+  [IN.s2, V(-.98, TY + .2, -1.7), PH1, 40],
+  [IN.s2 + .01, V(-.05, 1.75, .7), V(-.4, 2.25, -2.3), 42, 1],
+  [C('n2a') + 2.2, V(-.05, 1.9, .3), V(-.38, 2.15, -2.2), 42],
+  [IN.s3, V(-.1, 1.9, .15), V(-.38, 2.15, -2.2), 42],
+  [IN.s3 + .01, V(1.2, 1.15, -.45), V(1.78, .5, -2.1), 40, 1],
+  [C('n3b'), V(1.3, 1.05, -.7), V(1.78, .5, -2.1), 40],
+  [IN.s4 + .01, V(1.1, 1.15, .95), V(2.13, 1.08, 1.28), 36, 1],
+  [BAT, V(1.3, 1.08, 1.12), V(2.13, 1.03, 1.28), 34],
+  [IN.s5, V(1.35, 1.08, 1.14), V(2.13, 1.03, 1.28), 34],
+  [IN.s5 + .01, V(-.1, 1.4, 1.6), V(-.8, 1.2, -2.4), 46, 1],
+  [Q5, V(-.3, 1.35, 1.2), V(-.9, 1.2, -2.4), 44],
+  [IN.s6, V(-.3, 1.35, 1.2), V(-.9, 1.2, -2.4), 44],
+  [IN.s6 + .01, V(3.0, 6.0, 5.4), V(0, 1.7, -.3), 50, 1],
+  [IN.s7, V(-2.8, 5.8, 5.2), V(0, 1.7, -.4), 50],
+  [IN.s7 + .01, V(-1.02, 1.45, -1.55), V(-1.0, TY, -1.92), 46, 1],
+  [C('n7a') + 2.4, V(-1.0, 1.38, -1.6), V(-1.0, TY, -1.92), 46],
+  [IN.s8, V(-.98, 1.36, -1.62), V(-1.0, TY, -1.92), 46],
+  [IN.s8 + .01, V(.6, 1.6, .9), V(-.55, 2.0, -2.37), 46, 1],
+  [DURATION, V(.2, 1.7, .2), V(-.55, 2.05, -2.37), 44],
+];
+const cp = new THREE.Vector3(), cl = new THREE.Vector3();
+function cam(t) {
+  let k = 0; while (k < KEYS.length - 1 && t >= KEYS[k + 1][0]) k++;
+  const a = KEYS[k], b = KEYS[Math.min(k + 1, KEYS.length - 1)];
+  const p = b === a ? 0 : (b[4] ? 0 : eio(lin(t, a[0], b[0])));
+  cp.lerpVectors(a[1], b[1], p); cl.lerpVectors(a[2], b[2], p);
+  cp.x += Math.sin(t * .63) * .003; cp.y += Math.sin(t * .81 + 1) * .003;
+  camera.position.copy(cp); camera.fov = mix(a[3], b[3], p); camera.updateProjectionMatrix(); camera.lookAt(cl);
+  let dip = 0; for (const q of KEYS) if (q[4] && t >= q[0]) dip = Math.max(dip, 1 - lin(t, q[0], q[0] + .3));
+  return dip;
+}
+
+// ---------- states ----------
+function washerState(mode, t) {     // 'idle' | 'aged' | 'over'
+  const spin = mode === 'idle' ? 0 : t * (mode === 'over' ? 2.5 : 5);
+  drumG.rotation.z = spin; laundry.visible = mode === 'over' || mode === 'aged';
+  laundry.scale.setScalar(mode === 'over' ? .95 : .5);
+  const sh = mode === 'over' ? .012 : mode === 'aged' ? .002 : 0;
+  W.position.x = 1.78 + Math.sin(t * 37) * sh; W.rotation.z = Math.sin(t * 29) * sh * 2;
+  wMotorGlow.intensity = mode === 'aged' ? 1.2 + .6 * Math.sin(t * 9) : 0;
+  wMotor.material = mode === 'aged' ? motorHot : M.steel;
+  dampers.forEach(d => d.material = mode === 'over' ? damperHot : M.dark);
+}
+const motorHot = new THREE.MeshStandardMaterial({ color: 0x8a5a3a, roughness: .5, metalness: .7, emissive: 0x6a2200, emissiveIntensity: .6 });
+const damperHot = new THREE.MeshStandardMaterial({ color: 0x6a1f1c, roughness: .5, emissive: 0x501010, emissiveIntensity: .5 });
+
+// ---------- seek ----------
+let curSub = null, lastPhone = '', lastDisp = '';
+function seek(t) {
+  const dip = cam(t);
+  // section view: hide ceiling, show caps & markers
+  const sec = t >= IN.s6 && t < IN.s7; ceil.visible = !sec; caps.visible = sec;
+  MK.forEach((m, i) => { const q = sec ? eo(lin(t, IN.s6 + .4 + i * .35, IN.s6 + .9 + i * .35)) : 0; m.s.visible = m.ring.visible = q > 0; m.s.material.opacity = q; m.ring.scale.setScalar(.6 + .4 * q + .1 * Math.sin(t * 3 + i)); });
+  // AC: idle / broken / exploded
+  const ex = eio(lin(t, C('n2a') + .6, C('n2a') + 2.0)) * (1 - eio(lin(t, IN.s3 - .6, IN.s3)));
+  acParts.forEach(m => m.position.copy(m.userData.base).addScaledVector(m.userData.d, ex));
+  fan.rotation.x = t < IN.s3 ? t * .6 : 0;
+  const acOn = t >= IN.s8; flap.rotation.x = acOn ? -eo(lin(t, IN.s8 + .3, IN.s8 + 1.2)) * .9 : 0;
+  acLed.material.color.setHex(acOn ? 0x33ff88 : (Math.floor(t * 3) % 2 ? 0xff3322 : 0x330a08));
+  acGlow.intensity = ex > .5 ? 1.5 : 0; tagOld.visible = ex > .6 && t > R2 - .2; tagOld.position.copy(motor.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, .12, .06)); tagOld.material.opacity = lin(t, R2 - .2, R2 + .2);
+  // cool air in the ending
+  { const [pts, p, n] = coolP; pts.material.opacity = acOn ? .5 * lin(t, IN.s8 + .8, IN.s8 + 1.6) : 0;
+    for (let i = 0; i < n; i++) { const u = ((t * .35 + i / n) % 1); p[i * 3] = ACP.x - .4 + (i % 20) * .04; p[i * 3 + 1] = ACP.y - .15 - u * .9; p[i * 3 + 2] = ACP.z + .15 + u * .9 + Math.sin(i) * .05; } pts.geometry.attributes.position.needsUpdate = true; }
+  // washer display
+  const dk = t < IN.s3 || (t >= IN.s3 && t < IN.s4) ? (Math.floor(t * 3) % 2 ? 'ERR' : '') : t >= IN.s8 ? 'OK' : '';
+  const dkey = dk; if (dkey !== lastDisp) { drawDisp(dk, dk === 'OK' ? '#55e08a' : '#ff4a3a'); lastDisp = dkey; }
+  // door lock
+  const bt = eo(lin(t, BAT, BAT + .7)), pc = eo(lin(t, PCB, PCB + .7)) * (1 - lin(t, IN.s5 - .3, IN.s5));
+  const cv = t < IN.s5 ? bt : 0; lockCover.position.x = -.028 - .03 * cv; lockCover.position.y = -.06 - .24 * cv; lockCover.rotation.x = .3 * cv;
+  bats.forEach((b, i) => { b.visible = t < IN.s5; b.position.x = -.012 - (.06 + i * .012) * bt * (1 - pc * .3); b.rotation.y = bt * (i - 1.5) * .2; });
+  lpcb.position.x = -.018 - .05 * pc; lpcb.position.y = .05 + .04 * pc; lmotor.position.x = -.015 - .07 * pc; lmotor.position.y = -.02 - .03 * pc;
+  const warn = (t > 2.0 && t < 2.8) || (t > IN.s4 && t < BAT);
+  lockLed.material.color.setHex(warn ? (Math.floor(t * 6) % 2 ? 0xff3322 : 0x330a08) : 0x33ff88);
+  lockGlow.intensity = pc > .3 ? .35 : warn ? .07 : 0; lockGlow.color.setHex(pc > .3 ? 0xffa040 : 0xff3322);
+  // phone
+  const pm = t < IN.s7 ? 'msg' : 'req';
+  phone.position.copy(PH1); phone.rotation.set(0, .25, 0);
+  const pk = pm + (pm === 'msg' ? (t < MSG + 1 ? Math.round(t * 30) : 'x') : Math.round(clamp((t - C('n7a') - 1.0) / .4) * 12));
+  if (pk !== lastPhone) { drawPhone(pm, t); lastPhone = pk; }
+  // section: lift walls slightly darker
+  const dim = t >= IN.s5 + .01 && t < IN.s6 && t > Q5 - .1 ? 1 : 0;
+  ceilL.intensity = 2.2; keyL.intensity = 0;
+  if (t >= IN.s2 && t < IN.s3) { keyL.position.set(-.2, 2.0, -1.6); keyL.intensity = 1.5; }
+  if (t >= IN.s4 && t < IN.s5) { keyL.position.set(1.75, 1.2, 1.2); keyL.intensity = 1.2; }
+  if (t >= IN.s7 && t < IN.s8) { keyL.position.set(-1.0, 1.4, -1.6); keyL.intensity = 1.6; }
+  renderer.toneMappingExposure = .78;
+
+  // ---------- render: split screens in S3 (washer) and S5 (wall stages) ----------
+  const splitW = t >= C('n3b') - .1 && t < IN.s4, splitS = t >= R5 && t < IN.s6;
+  if (splitW) {
+    renderer.setScissorTest(true);
+    const look = V(1.78, .45, -2.1);
+    [[0, 'aged', V(1.25, 1.0, -.6)], [540, 'over', V(2.12, 1.0, -.6)]].forEach(([x, mode, pos], i) => {
+      const c = i ? camB : camA; c.position.copy(pos); c.position.x += Math.sin(t * .4 + i) * .02; c.lookAt(look); c.fov = 66; c.updateProjectionMatrix();
+      washerState(mode, t); wShellM.opacity = .35; wShellM.depthWrite = false;
+      renderer.setViewport(x, 0, 540, 1920); renderer.setScissor(x, 0, 540, 1920); renderer.render(scene, c); });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, 1080, 1920);
+  } else if (splitS) {
+    SA.g.visible = SB.g.visible = true; walls.visible = true;
+    const ag = eio(lin(t, R5 + .1, R5 + 2.6)), dm = eio(lin(t, C('n5c') - .3, C('n5c') + .8));
+    SA.ow.material.opacity = .9 * ag; SA.of.material.opacity = ag; SA.wall.material.color.setRGB(1, 1 - .04 * ag, 1 - .16 * ag); SA.sunS.intensity = 30 * Math.sin(Math.PI * lin(t, R5, R5 + 3)) + 4;
+    SA.sunS.position.set(-2.2 + 3 * lin(t, R5, R5 + 3), 3.2, 2.2);
+    SB.ow.material.opacity = dm; SB.of.material.opacity = dm; SB.sunS.intensity = 4;
+    renderer.setScissorTest(true);
+    [[0, SA, camA], [540, SB, camB]].forEach(([x, S, c], i) => { c.position.set(S.g.position.x - .15 + Math.sin(t * .3) * .05, 1.2, 1.6); c.lookAt(S.g.position.x - .15, .85, -.8); c.fov = 72; c.updateProjectionMatrix();
+      renderer.setViewport(x, 0, 540, 1920); renderer.setScissor(x, 0, 540, 1920); renderer.render(scene, c); });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, 1080, 1920); SA.g.visible = SB.g.visible = false;
+  } else {
+    washerState(t < IN.s3 ? (t > 1.0 && t < 2.0 ? 'aged' : 'idle') : t >= IN.s3 && t < IN.s4 ? 'aged' : 'idle', t); wShellM.opacity = 1; wShellM.depthWrite = true;
+    if (t > 1.1 && t < 2.0) { W.position.x = 1.78 + Math.sin(t * 40) * .004; }
+    renderer.render(scene, camera);
+  }
+
+  // ---------- overlay ----------
+  const show = (id, a, b, fi = .3, fo = .3) => { const el = $(id); const o = Math.min(lin(t, a, a + fi), 1 - lin(t, b - fo, b)); el.style.opacity = o; return el; };
+  const rv = (el, at, dur = .6) => el.querySelectorAll('.mask>span').forEach((sp, j) => { const p = eoE(lin(t, at + j * .15, at + j * .15 + dur)); sp.style.transform = `translateY(${(1 - p) * 110}%)`; });
+  $('dark').style.opacity = .6 * lin(t, MSG + .1, MSG + .4) * (1 - lin(t, IN.s2 - .2, IN.s2));
+  rv(show('o1', MSG + .45, IN.s2), MSG + .45);
+  show('o2', C('n2a') + 1.0, IN.s3);
+  const q2 = lin(t, Q2, R2); $('tm2').firstChild.style.transform = `scaleX(${1 - q2})`; $('tm2').style.opacity = t < R2 ? 1 : 0;
+  const r2 = eo(lin(t, R2, R2 + .35)); $('a2').style.opacity = r2; $('a2').style.transform = `scale(${1.1 - .1 * r2})`;
+  const qc2 = $('q2').children; qc2[0].style.transform = `scale(${1 + .08 * r2})`; qc2[2].style.opacity = 1 - .7 * r2; qc2[1].style.opacity = 1 - .7 * r2;
+  show('o3', IN.s3 + .2, IN.s4); show('o3s', C('n3b') + .5, IN.s4); show('o3h', C('n3b') + .2, IN.s4); $('split').style.opacity = (splitW || splitS) ? 1 : 0;
+  show('o4', IN.s4 + .2, IN.s5); const a4a = eo(lin(t, BAT + .2, BAT + .6)), a4b = eo(lin(t, PCB + .2, PCB + .6));
+  $('a4a').style.opacity = a4a * (1 - .5 * a4b); $('a4b').style.opacity = a4b;
+  show('o5', C('n5a') - .1, R5 + .4); const q5 = lin(t, Q5, R5); $('tm5').firstChild.style.transform = `scaleX(${1 - q5})`;
+  show('o5s', R5 + .3, IN.s6); $('o5s').children[1].style.opacity = lin(t, C('n5c') + .1, C('n5c') + .5); show('o5n', C('n5c') + 1.2, IN.s6);
+  show('o6', IN.s6 + .3, IN.s7); show('o6n', C('n6a') + 1.0, IN.s7);
+  [['c1', C('n6b') + .1], ['c2', C('n6b') + 1.5], ['c3', C('n6b') + 2.9]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .4)); $(id).style.opacity = p; $(id).style.transform = `translateX(${(1 - p) * -30}px)`; });
+  show('o7', IN.s7 + .3, IN.s8); show('o7n', C('n7b'), IN.s8);
+  [['d1', C('n7a') + .2], ['d2', C('n7a') + 1.6], ['d3', C('n7b')], ['d4', C('n7b') + .9]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .4)); $(id).style.opacity = p; $(id).style.transform = `translateX(${(1 - p) * -30}px)`; });
+  const navyAt = IN.s8 + 1.9; $('navy').style.opacity = lin(t, navyAt, navyAt + .9) * .94;
+  rv(show('o8', navyAt + .2, DURATION + 1), navyAt + .2);
+  $('o8b').style.opacity = lin(t, navyAt + 1.2, navyAt + 1.6); $('o8e').style.opacity = lin(t, E('n8a') + .1, E('n8a') + .5); $('o8c').style.opacity = lin(t, E('n8a') + .4, E('n8a') + .9); $('o8d').style.opacity = lin(t, E('n8a') + .6, E('n8a') + 1.1);
+  $('brand').style.opacity = (1 - lin(t, navyAt, navyAt + .4)) * lin(t, .05, .4);
+  $('dip').style.opacity = dip * .8;
+
+  let line = null; for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/!(.+?)!/g, '<em>$1</em>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line && t < navyAt + .3 ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+function thumb() {
+  seek(1.5);
+  acLed.material.color.setHex(0xff3322); lockLed.material.color.setHex(0xff3322); drawDisp('ERR', '#ff4a3a'); lockGlow.intensity = .25; acGlow.intensity = 0;
+  washerState('idle', 0); wShellM.opacity = 1; wShellM.depthWrite = true; renderer.toneMappingExposure = .85;
+  renderer.setClearColor(0x04070f, 1); renderer.clear(); renderer.setScissorTest(true);
+  const shot = (x, y, w, h, pos, look, fov) => { const c = new THREE.PerspectiveCamera(fov, w / h, .01, 80); c.position.copy(pos); c.lookAt(look);
+    renderer.setViewport(x, y, w, h); renderer.setScissor(x, y, w, h); renderer.render(scene, c); };
+  shot(0, 640, 1080, 470, V(-.2, 1.95, -.95), V(-.55, 2.12, -2.37), 38);
+  shot(0, 0, 536, 632, V(1.3, .95, -.95), V(1.78, .45, -2.2), 44);
+  shot(544, 0, 536, 632, V(1.55, 1.1, .95), V(2.15, 1.05, 1.28), 40);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, 1080, 1920);
+  document.querySelectorAll('.ov,#sub').forEach(e => e.style.display = 'none'); $('cover').style.display = 'block'; $('dip').style.opacity = 0; $('dark').style.opacity = 0; $('brand').style.opacity = 1;
+  $('topfade').style.height = '0px'; $('botfade').style.height = '260px'; $('vig').style.display = 'none';
+}
+window.seek = seek; window.thumb = thumb; window.DURATION = DURATION;
+
+if (location.search.includes('thumb')) thumb();
+else if (location.search.includes('render')) seek(0);
+else {
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
