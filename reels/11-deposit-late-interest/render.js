@@ -25,9 +25,9 @@ function mux() {   // narration + score (ducked under the voice) + sfx; plus no-
   const enc = ['-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '256k', '-ar', '48000', '-movflags', '+faststart', '-shortest'];
   const ln = 'loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000[a]';
   ff(['-i', v, '-i', vo, '-i', bgm, '-i', fx, '-filter_complex',
-    '[2]volume=0.40[b];[1]asplit[v][k];[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=15:release=450[bd];' +
-    '[3]volume=0.55[f];[v][bd][f]amix=inputs=3:normalize=0,' + ln, ...enc, path.join(out, NAME + '.mp4')]);
-  ff(['-i', v, '-i', vo, '-i', fx, '-filter_complex', '[2]volume=0.55[f];[1][f]amix=inputs=2:normalize=0,' + ln, ...enc, path.join(out, NAME + '_no_bgm.mp4')]);
+    '[1]acompressor=threshold=-22dB:ratio=3:attack=5:release=150:makeup=2,loudnorm=I=-15:TP=-2:LRA=7,asplit[v][k];[2]volume=0.22[b];[b][k]sidechaincompress=threshold=0.03:ratio=8:attack=10:release=400[bd];' +
+    '[3]volume=0.30[f];[v][bd][f]amix=inputs=3:normalize=0,' + ln, ...enc, path.join(out, NAME + '.mp4')]);
+  ff(['-i', v, '-i', vo, '-i', fx, '-filter_complex', '[1]acompressor=threshold=-22dB:ratio=3:attack=5:release=150:makeup=2,loudnorm=I=-15:TP=-2:LRA=7[v];[2]volume=0.30[f];[v][f]amix=inputs=2:normalize=0,' + ln, ...enc, path.join(out, NAME + '_no_bgm.mp4')]);
   ff(['-i', v, '-i', bgm, '-i', fx, '-filter_complex', '[2]volume=0.55[f];[1][f]amix=inputs=2:normalize=0,' + ln, ...enc, path.join(out, NAME + '_no_narration.mp4')]);
 }
 if (process.argv.includes('--remux')) { mux(); process.exit(0); }
