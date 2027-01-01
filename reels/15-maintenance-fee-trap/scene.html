@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 3D — 월세 50만 원이 60만 원보다 비싸다고?</title>
+<!--
+  3D cinematic reveal reel (no character), three.js. Seoul night street with two small villa buildings (piloti ground floor),
+  each with a fully furnished studio whose facade separates. Phone listing macro, management-fee bill, 24-month banknote-bundle
+  stacks with the 120만 difference lifting out, building section with utilities (electric, water, gas/boiler, internet, elevator,
+  corridor), lease contract vs year-end tax form, phone checklist. PBR + ACES + soft shadows. Pure function of t: seek(t).
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--gold:#d4b783;--gold2:#f3e6c8;--gold3:#a98c55;--red:#d0605a;--green:#4fb38c;--white:#f5f3ef;--navy:#080e1c}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:var(--white);flex:none;transform-origin:center;-webkit-font-smoothing:antialiased}
+  #gl{position:absolute;inset:0;width:1080px;height:1920px}
+  #topfade{position:absolute;left:0;right:0;top:0;height:760px;background:linear-gradient(180deg,rgba(5,7,11,.85) 0%,rgba(5,7,11,.5) 55%,rgba(5,7,11,0) 100%)}
+  #botfade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(0deg,rgba(5,7,11,.94) 0%,rgba(5,7,11,.55) 50%,rgba(5,7,11,0) 100%)}
+  #vig{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+  #split{position:absolute;left:538px;top:0;bottom:0;width:4px;background:linear-gradient(180deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent);opacity:0}
+  #dip{position:absolute;inset:0;background:#05070b;opacity:0}
+  #navy{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#142349 0%,#080e1c 55%,#05070b 100%);opacity:0}
+  #brand{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+  .mask{overflow:hidden;padding:0 10px}.mask>span{display:inline-block}
+  .t1{font-size:60px;font-weight:700;letter-spacing:-1.5px;line-height:1.25;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+  .t2{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1.12;white-space:nowrap}
+  .gold{color:var(--gold)} .red{color:var(--red)} .green{color:var(--green)}
+  .gg{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}
+  .note{font-size:24px;font-weight:500;color:#c3c8d2;line-height:1.5;text-shadow:0 2px 8px #000}
+  .lbl{font-size:26px;font-weight:600;letter-spacing:7px;color:var(--gold)}
+  .card{display:inline-block;padding:26px 40px;border-radius:30px;background:rgba(8,14,28,.82);border:2px solid rgba(212,183,131,.55);text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .row{font-size:46px;font-weight:700;line-height:1.5;white-space:nowrap;opacity:0}
+  .row small{font-size:30px;font-weight:600;color:#aab1bf;margin-right:14px}
+  .row.tot{border-top:2px solid rgba(212,183,131,.5);margin-top:10px;padding-top:8px;font-size:58px;font-weight:800}
+  .half{position:absolute;top:0;width:540px;text-align:center}
+  .half .card{padding:22px 26px}
+  .half .row{font-size:38px} .half .row small{font-size:26px} .half .row.tot{font-size:50px}
+  .badge{display:inline-block;margin-top:16px;padding:10px 26px;border-radius:40px;font-size:32px;font-weight:800;background:rgba(79,179,140,.18);border:2px solid var(--green);color:#bdf0da;opacity:0}
+  .cnt{font-size:62px;font-weight:800;letter-spacing:-1px}
+  .chip{display:inline-block;margin:10px 8px;padding:16px 26px;border-radius:22px;background:rgba(8,14,28,.84);font-size:32px;font-weight:700;line-height:1.35;text-align:center}
+  .chip em{font-style:normal;display:block;font-size:24px;font-weight:600;color:#b9c0cc}
+  .chip.g{border:2px solid var(--gold)} .chip.r{border:2px solid var(--red)}
+  .chk{display:inline-block;text-align:left;font-size:40px;font-weight:700;line-height:1.7}
+  .chk div{opacity:0}
+  .chk b{display:inline-block;width:52px;height:52px;border-radius:50%;border:2px solid var(--gold);color:var(--gold);font-size:28px;text-align:center;line-height:48px;margin-right:20px;vertical-align:4px}
+  #sub{position:absolute;left:80px;right:80px;top:1500px;text-align:center;font-size:48px;font-weight:600;line-height:1.38;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 2px #000}
+  #sub b{color:var(--gold);font-weight:700} #sub em{font-style:normal;color:var(--red);font-weight:700}
+  #cover{position:absolute;inset:0;display:none}
+  .brush{position:relative;display:inline-block;padding:10px 46px 22px}
+  .brush::before{content:"";position:absolute;inset:6px -10px 0 -10px;background:#b8322c;border-radius:14px 40px 18px 46px/40px 16px 44px 14px;transform:rotate(-2.5deg);box-shadow:0 10px 40px rgba(184,50,44,.45);
+    -webkit-mask:radial-gradient(circle at 3% 60%,transparent 10px,#000 11px) , linear-gradient(#000,#000);}
+  .brush span{position:relative;color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="vig"></div><div id="topfade"></div><div id="botfade"></div><div id="split"></div><div id="navy"></div>
+  <div id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <div class="ov" id="o1" style="top:285px"><div class="t1 mask" style="font-size:68px"><span>어느 집이 <span class="gold">더 저렴할까요?</span></span></div></div>
+  <div class="ov" id="o2" style="top:270px">
+    <div class="t1" id="o2a" style="font-size:74px">매달 <span class="green">10만 원</span> 절약?</div>
+    <div class="t1" id="o2b" style="font-size:44px;margin-top:14px;opacity:0;color:#f0c9c6">놓치기 쉬운 비용이 있다면?</div>
+  </div>
+  <div class="ov" id="o3" style="top:250px">
+    <div class="card">
+      <div class="lbl" style="margin-bottom:6px">A 원룸</div>
+      <div class="row" id="r1"><small>월세</small>50만 원</div>
+      <div class="row" id="r2"><small>+ 관리비</small><span class="red">20만 원</span></div>
+      <div class="row tot" id="r3"><small>실제 월 지출</small><span class="red">70만 원</span></div>
+    </div>
+  </div>
+  <div class="ov" id="o3s" style="top:250px;height:560px">
+    <div class="half" style="left:0"><div class="card"><div class="lbl" style="margin-bottom:4px">A 원룸</div>
+      <div class="row" style="opacity:1"><small>월세</small>50만</div><div class="row" style="opacity:1"><small>+관리비</small><span class="red">20만</span></div>
+      <div class="row tot" style="opacity:1"><span class="red">70만 원</span></div></div></div>
+    <div class="half" style="left:540px"><div class="card"><div class="lbl" style="margin-bottom:4px">B 원룸</div>
+      <div class="row" id="s1"><small>월세</small>60만</div><div class="row" id="s2"><small>+관리비</small>5만</div>
+      <div class="row tot" id="s3"><span class="green">65만 원</span></div></div>
+      <div class="badge" id="s4">실제로는 더 저렴</div></div>
+  </div>
+  <div class="ov" id="o4" style="top:250px">
+    <div class="lbl">2년(24개월) 누적 지출</div>
+    <div style="display:flex;justify-content:center;gap:70px;margin-top:20px">
+      <div><div class="note" style="font-size:28px">A · 70만 × 24</div><div class="cnt red" id="cA">0만 원</div></div>
+      <div><div class="note" style="font-size:28px">B · 65만 × 24</div><div class="cnt green" id="cB">0만 원</div></div>
+    </div>
+  </div>
+  <div class="ov" id="o4c" style="top:820px">
+    <div class="t1" style="font-size:54px">2년간</div>
+    <div class="t2" style="font-size:150px;letter-spacing:-5px"><span class="gg">120만 원</span></div>
+    <div class="t1" style="font-size:54px;margin-top:-4px">차이</div>
+  </div>
+  <div class="ov note" id="o4n" style="top:1395px">가상 비교 사례 · 동일 보증금 · 별도 공과금 동일 가정</div>
+  <div class="ov" id="o5" style="top:250px">
+    <div class="t1" style="font-size:58px">관리비 10만 원이라고</div>
+    <div class="t1" style="font-size:58px">전부 <span class="gold">같은 관리비</span>가 아닙니다</div>
+  </div>
+  <div class="ov" id="o5c" style="top:1180px;opacity:0">
+      <div class="chip g">정액 관리비<em>예) 일반관리비·청소·승강기</em></div><div class="chip r">사용량 따라 별도?<em>예) 전기·수도·가스·인터넷</em></div>
+  </div>
+  <div class="ov note" id="o5n" style="top:1395px">포함 항목은 건물·계약마다 다릅니다 · 정액 관리비와 사용량 기준 공과금을 구분해 확인</div>
+  <div class="ov" id="o6" style="top:250px">
+    <div class="lbl">월세 세액공제</div>
+    <div class="card" style="margin-top:16px">
+      <div class="row" id="t1" style="font-size:42px"><span class="gold">월세</span> → 요건 충족 시 공제 가능</div>
+      <div class="row" id="t2" style="font-size:42px;color:#b9bfcb">일반 관리비 → 공제 대상 아님</div>
+    </div>
+  </div>
+  <div class="ov note" id="o6n" style="top:1385px">요건: 무주택 세대주(일정 요건의 세대원 포함) · 총급여 8천만 원 이하(종합소득 7천만 원 이하)<br>국민주택규모 이하 또는 기준시가 4억 원 이하 주택 등 · 2026년 귀속 기준 · 관리비 과다가 곧 세금 손해라는 뜻은 아님</div>
+  <div class="ov" id="o7" style="top:250px">
+    <div class="lbl">계약 전 반드시 물어보세요</div>
+    <div class="chk" style="margin-top:14px">
+      <div id="k1"><b>1</b>월세+관리비 <span class="gold">합계</span>는?</div>
+      <div id="k2"><b>2</b>전기·수도·가스·인터넷 <span class="gold">포함</span>?</div>
+      <div id="k3"><b>3</b><span class="gold">별도</span>로 내는 비용은?</div>
+      <div id="k4"><b>4</b>관리비 세부 항목 <span class="gold">계약서 기재</span>?</div>
+    </div>
+  </div>
+  <div class="ov note" id="o7n" style="top:1395px">월 10만 원 이상 정액관리비는 중개 광고에 세부내역(일반관리비·사용료 등) 표시 대상 (2023.9.21~)</div>
+  <div class="ov" id="o8" style="top:600px">
+    <div class="t1 mask" style="font-size:72px"><span>월세가 싼 집보다</span></div>
+    <div class="t2 mask" style="font-size:96px;margin-top:10px"><span class="gg">실제 지출이 적은 집</span></div>
+    <div class="t1 mask" style="font-size:72px;margin-top:6px"><span>을 고르세요</span></div>
+    <div class="t1" id="o8b" style="font-size:42px;font-weight:600;margin-top:60px;opacity:0">집 구하는 친구에게 꼭 공유하세요.</div>
+    <div class="lbl" id="o8c" style="margin-top:70px;letter-spacing:14px;font-size:32px;opacity:0">REALTY VAULT</div>
+    <div class="note" id="o8d" style="margin-top:30px;font-size:22px;opacity:0">영상 속 월세·관리비는 설명을 위한 가상의 비교 사례입니다 · 일반 정보이며 세무·법률 자문이 아닙니다<br>출처: 국토교통부 중개대상물 표시·광고 명시사항 세부기준, 주택임대차표준계약서, 조세특례제한법 제95조의2</div>
+  </div>
+  <div id="sub"></div>
+  <div id="cover">
+    <div style="position:absolute;left:0;right:0;top:160px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:#fff"><i style="display:inline-block;width:90px;height:1px;background:var(--gold);vertical-align:middle;margin:0 26px"></i>REALTY VAULT<i style="display:inline-block;width:90px;height:1px;background:var(--gold);vertical-align:middle;margin:0 26px"></i></div>
+    <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+      <div class="t2" style="font-size:118px">월세 <span class="gg">50만 원</span>이</div>
+      <div class="t2" style="font-size:118px;margin-top:14px"><span class="gg">60만 원</span>보다</div>
+      <div class="t2" style="font-size:132px;margin-top:30px"><span class="brush"><span>더 비싸다고?!</span></span></div>
+    </div>
+  </div>
+  <div id="dip"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+const TL = window.TL, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const mix = (a, b, p) => a + (b - a) * p;
+let seed = 15; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px P`);
+
+const IN = {}; ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].forEach(s => IN[s] = TL.lines.find(l => l.scene === s).start - .35); IN.s1 = 0;
+const TAP = C('n2a') + 1.3;                       // listing A tapped (matches bgm.py)
+const FEE = C('n3a') + 1.2;                       // 관리비 20만 reveal
+const SPL = C('n3b') - .05;                       // split screen A | B
+const STK0 = C('n4a') + .1, STK1 = C('n4a') + 2.0, LIFT = C('n4a') + 2.3;   // stacks grow, difference lifts (120만 impact)
+const ROWS = C('n6a') + 1.0;
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070c1a); scene.fog = new THREE.Fog(0x0b1226, 24, 90);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .35;
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, .02, 200);
+const camA = new THREE.PerspectiveCamera(60, 540 / 1920, .02, 200), camB = camA.clone();
+
+// ---------- textures ----------
+function ctex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, g, w, h }; return t; }
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const SKY = ctex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#050a18'); gr.addColorStop(.55, '#101d42'); gr.addColorStop(.85, '#3a2f55'); gr.addColorStop(1, '#6b4a5a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${.2 + rnd() * .5})`; g.fillRect(rnd() * w, rnd() * h * .5, 1.5, 1.5); } });
+function winTex(cols, rows, base, lit, frame) { return ctex(256, 512, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
+  const cw = w / cols, rh = h / rows; for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) { const on = rnd() < lit; g.fillStyle = frame; g.fillRect(c * cw + cw * .15, r * rh + rh * .2, cw * .7, rh * .6);
+    if (on) { const warm = rnd() < .7; g.fillStyle = warm ? `rgba(255,${190 + rnd() * 40},${120 + rnd() * 50},.95)` : 'rgba(190,220,255,.9)'; g.fillRect(c * cw + cw * .19, r * rh + rh * .24, cw * .62, rh * .52); } } }); }
+function emisFrom(t) { return ctex(t.userData.w, t.userData.h, (g, w, h) => { g.drawImage(t.userData.c, 0, 0); const d = g.getImageData(0, 0, w, h); for (let i = 0; i < d.data.length; i += 4) { const lum = d.data[i] + d.data[i + 1] + d.data[i + 2]; if (lum < 480) d.data[i] = d.data[i + 1] = d.data[i + 2] = 0; } g.putImageData(d, 0, 0); }); }
+function facade(base, line, win) {   // villa facade (tile lines + windows w/ warm light), 512x1024 for 4 floors
+  return ctex(512, 1024, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) { g.fillStyle = line; g.fillRect(0, y, w, 1.5); } for (let y = 0; y < h; y += 32) for (let x = (y / 32 % 2) * 24; x < w; x += 48) { g.fillStyle = line; g.fillRect(x, y, 1.5, 16); }
+    for (let f = 0; f < 4; f++) { const y0 = f * 256; g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y0 + 250, w, 6);
+      [[60, 200], [300, 150]].forEach(([x, ww], k) => { const on = (f + k) % 3 !== 1; g.fillStyle = '#2b2f36'; g.fillRect(x - 8, y0 + 60, ww + 16, 136);
+        g.fillStyle = on ? win : '#1b2433'; g.fillRect(x, y0 + 68, ww, 120); g.fillStyle = '#2b2f36'; g.fillRect(x + ww / 2 - 3, y0 + 68, 6, 120);
+        g.fillStyle = '#8d939c'; g.fillRect(x - 14, y0 + 196, ww + 28, 8); }); } }); }
+const FAC_A = facade('#c9c6bf', 'rgba(120,115,105,.35)', '#ffd79a'), FAC_B = facade('#9a5a44', 'rgba(60,30,20,.45)', '#ffcf8c');
+const FAC_AE = emisFrom(FAC_A), FAC_BE = emisFrom(FAC_B);
+const WP = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efe9df'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 255 : 140},${rnd() < .5 ? 250 : 130},${rnd() < .5 ? 240 : 120},.04)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+WP.wrapS = WP.wrapT = THREE.RepeatWrapping; WP.repeat.set(2, 1.5);
+const WOOD = ctex(1024, 1024, (g, w, h) => { g.fillStyle = '#b98e62'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 8; i++) { const y = i * h / 8; g.fillStyle = `rgba(${120 + rnd() * 40},${80 + rnd() * 20},40,.18)`; g.fillRect(0, y, w, h / 8);
+    for (let k = 0; k < 50; k++) { g.strokeStyle = `rgba(90,55,25,${.05 + rnd() * .08})`; g.lineWidth = 1 + rnd() * 2; const yy = y + rnd() * h / 8; g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + rnd() * 6 - 3, w * .6, yy + rnd() * 6 - 3, w, yy); g.stroke(); }
+    g.fillStyle = 'rgba(60,35,15,.35)'; g.fillRect(0, y, w, 2); for (let x = (i % 2) * 300; x < w; x += 600) g.fillRect(x, y, 2, h / 8); } });
+WOOD.wrapS = WOOD.wrapT = THREE.RepeatWrapping; WOOD.repeat.set(2, 2);
+const ASPH = ctex(512, 512, (g, w, h) => { g.fillStyle = '#20232a'; g.fillRect(0, 0, w, h); for (let i = 0; i < 20000; i++) { const v = 20 + rnd() * 40; g.fillStyle = `rgb(${v},${v},${v + 4})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+ASPH.wrapS = ASPH.wrapT = THREE.RepeatWrapping; ASPH.repeat.set(30, 30);
+const NIGHT = ctex(512, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0c1633'); gr.addColorStop(1, '#3a2f55'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 26; i++) { const bw = 20 + rnd() * 60, bh = 80 + rnd() * 300, x = rnd() * w; g.fillStyle = '#121828'; g.fillRect(x, h - bh, bw, bh);
+    for (let yy = h - bh + 8; yy < h - 4; yy += 12) for (let xx = x + 4; xx < x + bw - 4; xx += 9) if (rnd() < .35) { g.fillStyle = 'rgba(255,210,140,.9)'; g.fillRect(xx, yy, 4, 6); } } });
+const BANK = ctex(512, 256, (g, w, h) => { g.fillStyle = '#d9d3b8'; g.fillRect(0, 0, w, h);                      // stylized note bundle side (not real currency)
+  for (let y = 0; y < h; y += 3) { g.fillStyle = `rgba(${150 + rnd() * 30},${160 + rnd() * 30},${120 + rnd() * 20},.5)`; g.fillRect(0, y, w, 1); }
+  g.fillStyle = '#efe6cf'; g.fillRect(w * .42, 0, w * .16, h); g.fillStyle = '#a88a52'; g.font = '700 40px P'; g.textAlign = 'center'; g.fillText('₩', w / 2, h / 2 + 14); });
+const BANKT = ctex(512, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#dcd7bf'); gr.addColorStop(1, '#c6c09f'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  g.strokeStyle = 'rgba(120,110,70,.5)'; g.lineWidth = 3; rr(g, 16, 16, w - 32, h - 32, 18); g.stroke(); g.beginPath(); g.arc(w * .72, h / 2, 60, 0, 7); g.stroke();
+  for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(110,120,90,${.08 + rnd() * .1})`; g.beginPath(); g.moveTo(0, rnd() * h); g.bezierCurveTo(w * .3, rnd() * h, w * .6, rnd() * h, w, rnd() * h); g.stroke(); }
+  g.fillStyle = '#efe6cf'; g.fillRect(w * .42, 0, w * .16, h); g.fillStyle = '#8a7040'; g.font = '800 46px P'; g.textAlign = 'center'; g.fillText('₩', w / 2, h / 2 + 16); });
+function docTex(title, rows, foot, tint = '#f5f2ec') { return ctex(600, 820, (g, w, h) => {
+  g.fillStyle = tint; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1f2a'; g.textAlign = 'center'; g.font = '800 38px P'; g.fillText(title, w / 2, 90);
+  g.fillStyle = '#c9b27c'; g.fillRect(60, 120, w - 120, 3); g.textAlign = 'left';
+  rows.forEach(([k, v, col], i) => { const y = 190 + i * 64; g.fillStyle = '#5a6070'; g.font = '600 26px P'; g.fillText(k, 64, y); g.fillStyle = col || '#1b1f2a'; g.font = '700 30px P'; g.textAlign = 'right'; g.fillText(v, w - 64, y); g.textAlign = 'left';
+    g.fillStyle = '#e2ddd2'; g.fillRect(64, y + 20, w - 128, 2); });
+  g.fillStyle = '#dcd6ca'; for (let i = 0; i < 5; i++) g.fillRect(64, 240 + rows.length * 64 + i * 36, w - 128 - (i % 3) * 70, 10);
+  if (foot) { g.fillStyle = '#7a6230'; g.font = '700 26px P'; g.textAlign = 'center'; g.fillText(foot, w / 2, h - 70); } }); }
+const BILL = docTex('관리비 고지서', [['청구월', '○○월분'], ['일반관리비', '포함'], ['청소·승강기', '포함'], ['인터넷', '포함'], ['청구 금액', '200,000원', '#b8322c']], 'A 원룸 · 가상 사례');
+const BILLB = docTex('관리비 고지서', [['청구월', '○○월분'], ['일반관리비', '포함'], ['청소', '포함'], ['청구 금액', '50,000원', '#2f8a66']], 'B 원룸 · 가상 사례');
+const CONTRACT = docTex('주택 임대차계약서', [['보증금', '1,000만 원'], ['차임(월세)', ''], ['관리비', ''], ['관리비 세부내역', '기재 확인'], ['특약사항', '']], '관리비 포함 항목 꼭 기재');
+const TAXF = docTex('월세액 세액공제 명세서', [['임대인', '○○○'], ['계약기간', '○○.○○ ~ ○○.○○'], ['연간 월세액', ''], ['세액공제액', '']], '연말정산 · 예시');
+function rowTex(k, v, col, bg) { return ctex(560, 90, (g, w, h) => { rr(g, 2, 2, w - 4, h - 4, 14); g.fillStyle = bg; g.fill(); g.strokeStyle = col; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#1b1f2a'; g.font = '700 32px P'; g.textAlign = 'left'; g.fillText(k, 28, 58); g.fillStyle = col; g.font = '800 36px P'; g.textAlign = 'right'; g.fillText(v, w - 28, 60); }); }
+const ROW_R = rowTex('차임(월세)', '500,000원', '#a8874a', '#fbf3df'), ROW_M = rowTex('관리비', '200,000원', '#8a8f99', '#eceef1');
+function numTex(lines, col) { return ctex(1024, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.fillStyle = col;
+  lines.forEach(([txt, sz, y]) => { g.font = `800 ${sz}px P`; g.fillText(txt, w / 2, y); }); }); }
+function labelTex(txt, sub, col = '#f3e6c8') { return ctex(512, 160, (g, w, h) => { g.clearRect(0, 0, w, h); rr(g, 6, 10, w - 12, h - 20, 40); g.fillStyle = 'rgba(8,14,28,.88)'; g.fill(); g.strokeStyle = 'rgba(212,183,131,.85)'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = col; g.font = '800 54px P'; g.textAlign = 'center'; g.fillText(txt, w / 2, sub ? 76 : 98); if (sub) { g.fillStyle = '#b9c0cc'; g.font = '600 30px P'; g.fillText(sub, w / 2, 122); } }); }
+const PHTEX = ctex(540, 1120);
+
+// ---------- materials & helpers ----------
+const M = {
+  asph: new THREE.MeshStandardMaterial({ map: ASPH, roughness: .55, metalness: .1, color: 0x9aa0aa }),
+  walk: new THREE.MeshStandardMaterial({ color: 0x5b5f66, roughness: .85 }),
+  conc: new THREE.MeshStandardMaterial({ color: 0x8e8c88, roughness: .85 }),
+  slab: new THREE.MeshStandardMaterial({ color: 0xbdb8b0, roughness: .8 }),
+  wall: new THREE.MeshStandardMaterial({ map: WP, roughness: .9, color: 0xd8d1c6 }),
+  floor: new THREE.MeshStandardMaterial({ map: WOOD, roughness: .42 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xd9d5ce, roughness: .45 }),
+  gloss: new THREE.MeshPhysicalMaterial({ color: 0xeeeeec, roughness: .2, clearcoat: .6 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0xa9afb8, roughness: .3, metalness: .95 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: .28, metalness: 1 }),
+  copper: new THREE.MeshStandardMaterial({ color: 0xc27a4a, roughness: .3, metalness: 1 }),
+  pipeW: new THREE.MeshStandardMaterial({ color: 0xe6e6e2, roughness: .4 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: .5, metalness: .3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: .3, metalness: .3 }),
+  wood: new THREE.MeshStandardMaterial({ color: 0xa57b52, roughness: .45 }),
+  oak: new THREE.MeshStandardMaterial({ color: 0xcfae84, roughness: .4 }),
+  counter: new THREE.MeshStandardMaterial({ color: 0xe8e4dc, roughness: .25 }),
+  cab: new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: .5 }),
+  sheet: new THREE.MeshStandardMaterial({ color: 0xf0ece4, roughness: .95 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0x9fb6cc, roughness: .05, transparent: true, opacity: .25, metalness: .1 }),
+  desk: new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: .35 }),
+};
+const add = (o, x, y, z, cast = true, parent = scene) => { o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; parent.add(o); return o; };
+const box = (w, h, d, m, x, y, z, cast = true, parent = scene) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, cast, parent);
+const cyl = (r1, r2, h, m, x, y, z, parent = scene, seg = 24) => add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m), x, y, z, true, parent);
+const plane = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+const basic = (tx, extra = {}) => new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, ...extra });
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+
+// ---------- street ----------
+const ground = add(plane(240, 240, M.asph), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+box(30, .15, 2.2, M.walk, 0, .075, 1.6, false);
+const skyP = plane(260, 110, new THREE.MeshBasicMaterial({ map: SKY, toneMapped: false, fog: false, color: 0xcfd4e6 })); skyP.position.set(0, 40, -110); scene.add(skyP);
+// skyline
+for (let i = 0; i < 46; i++) { const w = 3 + rnd() * 6, h = 8 + rnd() * 34, d = 3 + rnd() * 5, x = -60 + rnd() * 120, z = -16 - rnd() * 40;
+  if (Math.abs(x) < 6 && z > -22) continue;
+  const tx = winTex(4 + Math.floor(rnd() * 4), 10 + Math.floor(rnd() * 12), '#141a26', .35, '#0e121b'); tx.repeat.set(1, 1);
+  const m = new THREE.MeshStandardMaterial({ map: tx, emissiveMap: tx, emissive: 0xffffff, emissiveIntensity: .8, roughness: .6 });
+  box(w, h, d, m, x, h / 2, z, false); }
+// lamps
+[-6.5, 6.5].forEach(x => { cyl(.06, .08, 5, M.dark, x, 2.5, 2.4); box(.9, .08, .2, M.dark, x + (x < 0 ? .4 : -.4), 5, 2.4);
+  const bulb = add(new THREE.Mesh(new THREE.SphereGeometry(.12, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffe2b0 })), x + (x < 0 ? .75 : -.75), 4.9, 2.4, false);
+  const l = new THREE.PointLight(0xffc98a, 14, 16, 1.6); l.position.copy(bulb.position).add(V(0, -.2, 0)); scene.add(l); });
+
+// ---------- buildings with studio ----------
+const RY0 = 3.0, RH = 2.7, RW = 3.6, RD = 4.0;            // unit floor y, height, width, depth
+function building(X, facT, facE, tint) {
+  const B = { X, g: new THREE.Group() }; B.g.position.x = X; scene.add(B.g); const g = B.g;
+  const W = RW + .2, D = RD + .3;
+  // piloti: columns + ceiling slab + parking lines
+  [[-W / 2 + .15, -.2], [W / 2 - .15, -.2], [-W / 2 + .15, -D + .2], [W / 2 - .15, -D + .2]].forEach(([x, z]) => box(.3, RY0 - .1, .3, M.conc, x, (RY0 - .1) / 2, z, true, g));
+  box(W, .12, D, M.slab, 0, RY0 - .06, -D / 2, true, g); box(W, RY0 - .1, .2, M.conc, 0, (RY0 - .1) / 2, -D + .1, true, g);
+  const pl = new THREE.PointLight(0xdfe8ff, 2.5, 6, 2); pl.position.set(0, RY0 - .4, -D / 2); g.add(pl);
+  // upper floors (3 storeys) shell with lit facade
+  const fm = new THREE.MeshStandardMaterial({ map: facT, emissiveMap: facE, emissive: 0xffffff, emissiveIntensity: .55, roughness: .75 });
+  const sm = new THREE.MeshStandardMaterial({ color: tint, roughness: .8 });
+  const up = RY0 + RH + .15, UH = 3 * 2.8;
+  const shell = new THREE.Mesh(new THREE.BoxGeometry(W, UH, D), [sm, sm, sm, sm, fm, sm]); shell.position.set(0, up + UH / 2, -D / 2); shell.castShadow = shell.receiveShadow = true; g.add(shell);
+  { const t = facT.clone(); t.repeat.set(1, .75); t.offset.set(0, .25); t.needsUpdate = true; const te = facE.clone(); te.repeat.set(1, .75); te.offset.set(0, .25); te.needsUpdate = true; fm.map = t; fm.emissiveMap = te; }
+  box(W + .2, .15, D + .2, M.conc, 0, up + UH + .07, -D / 2, true, g);       // parapet
+  box(W, .15, D, M.slab, 0, RY0 + RH + .075, -D / 2, true, g);               // unit ceiling slab
+  box(W, .12, D, M.slab, 0, RY0 + .06, -D / 2, true, g);                     // unit floor slab
+  // unit walls (inside)
+  const unit = new THREE.Group(); unit.position.set(0, RY0 + .12, -D / 2 - .05); g.add(unit); B.unit = unit;   // local origin: floor center of the room
+  const fl = plane(RW, RD, M.floor); fl.rotation.x = -Math.PI / 2; fl.position.y = .002; fl.receiveShadow = true; unit.add(fl);
+  const back = add(plane(RW, RH, M.wall), 0, RH / 2, -RD / 2, false, unit);
+  const lw = add(plane(RD, RH, M.wall), -RW / 2, RH / 2, 0, false, unit); lw.rotation.y = Math.PI / 2;
+  const rw = add(plane(RD, RH, M.wall), RW / 2, RH / 2, 0, false, unit); rw.rotation.y = -Math.PI / 2;
+  box(.16, RH + .1, RD + .1, sm, -W / 2 + .04, RH / 2, 0, true, unit); box(.16, RH + .1, RD + .1, sm, W / 2 - .04, RH / 2, 0, true, unit);
+  const ceil = add(plane(RW, RD, M.white), 0, RH - .01, 0, false, unit); ceil.rotation.x = Math.PI / 2;
+  // back window with night view
+  const win = add(plane(1.5, 1.1, new THREE.MeshBasicMaterial({ map: NIGHT, toneMapped: false, color: 0xbfc4d8 })), .5, 1.5, -RD / 2 + .01, false, unit);
+  box(1.6, .06, .1, M.white, .5, .92, -RD / 2 + .04, true, unit); box(1.6, .06, .06, M.white, .5, 2.07, -RD / 2 + .03, true, unit); box(.05, 1.1, .06, M.white, .5, 1.5, -RD / 2 + .03, true, unit);
+  // furniture
+  box(1.0, .32, 2.0, M.wood, -1.2, .16, -.9, true, unit); box(.96, .18, 1.96, M.sheet, -1.2, .41, -.9, true, unit);
+  box(.98, .08, 1.05, new THREE.MeshStandardMaterial({ color: tint === 0x5c5f66 ? 0x2f4a7a : 0x7a5a3a, roughness: .95 }), -1.2, .52, -.45, true, unit);
+  const pil = add(new THREE.Mesh(new THREE.SphereGeometry(.2, 18, 12), M.sheet), -1.2, .55, -1.7, true, unit); pil.scale.set(2, .45, 1);
+  box(.9, .04, .55, M.oak, .7, .74, -1.62, true, unit); [[.3, -1.85], [1.1, -1.85], [.3, -1.4], [1.1, -1.4]].forEach(([x, z]) => box(.03, .74, .03, M.metal, x, .37, z, true, unit));
+  box(.42, .04, .42, M.oak, .6, .45, -1.05, true, unit); box(.42, .45, .04, M.oak, .6, .68, -.85, true, unit);
+  const lamp = cyl(.08, .12, .16, M.gloss, 1.0, .84, -1.75, unit); const ll = new THREE.PointLight(0xffd7a0, 1.2, 2.2, 2); ll.position.set(1.0, 1.0, -1.7); unit.add(ll);
+  // kitchenette on right wall + fridge + wardrobe
+  box(.6, .86, 1.3, M.cab, 1.5, .43, .35, true, unit); box(.62, .04, 1.32, M.counter, 1.5, .88, .35, true, unit);
+  box(.4, .02, .4, M.steel, 1.5, .905, .55, false, unit); const faucet = cyl(.012, .012, .22, M.steel, 1.72, 1.0, .55, unit);
+  box(.36, .01, .36, M.black, 1.5, .905, .05, false, unit);
+  box(.6, .55, 1.3, M.cab, 1.58, 2.0, .35, true, unit);
+  box(.6, 1.2, .6, M.gloss, 1.5, .6, 1.35, true, unit);
+  box(.6, 2.1, .9, M.oak, -1.5, 1.05, 1.2, true, unit);
+  // utilities (for S5)
+  const U = {};
+  U.light = add(new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .04, 32), new THREE.MeshBasicMaterial({ color: 0xfff2dc })), 0, RH - .03, -.6, false, unit);
+  B.ceilL = new THREE.PointLight(0xffe4c4, 5, 7, 1.6); B.ceilL.position.set(0, RH - .25, -.5); B.ceilL.castShadow = true; B.ceilL.shadow.mapSize.set(512, 512); B.ceilL.shadow.radius = 5; B.ceilL.shadow.bias = -.003; unit.add(B.ceilL);
+  U.wire = new THREE.Group(); unit.add(U.wire); [[0, RH - .02, -.6, 0, RH - .02, -1.98], [0, RH - .02, -1.98, -1.75, RH - .02, -1.98]].forEach(([a, b, c, d, e, f]) => {
+    const len = Math.hypot(d - a, e - b, f - c), m = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, len), new THREE.MeshStandardMaterial({ color: 0xdedad2, emissive: 0xffa020, emissiveIntensity: 0 })); m.position.set((a + d) / 2, (b + e) / 2, (c + f) / 2); m.lookAt(unit.localToWorld(V(d, e, f))); U.wire.add(m); });
+  U.boiler = box(.36, .5, .24, M.gloss, 1.6, 2.0, -1.4, true, unit); const bdisp = box(.14, .05, .01, new THREE.MeshBasicMaterial({ color: 0x55c8ff }), 1.6, 2.08, -1.27, false, unit);
+  U.pipes = new THREE.Group(); unit.add(U.pipes);
+  const pipeM = new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: .3, metalness: .8, emissive: 0x2a8cff, emissiveIntensity: 0 });
+  const gasM = new THREE.MeshStandardMaterial({ color: 0xe6c54a, roughness: .4, metalness: .3, emissive: 0xffa000, emissiveIntensity: 0 });
+  [[1.75, .45, -1.5, 1.75, 1.75, -1.5, pipeM], [1.75, .45, -1.5, 1.75, .45, .55, pipeM], [1.66, 1.75, -1.42, 1.66, 2.6, -1.42, gasM], [1.55, .45, -1.55, 1.55, 1.75, -1.55, gasM]].forEach(([a, b, c, d, e, f, m]) => {
+    const len = Math.hypot(d - a, e - b, f - c), p = new THREE.Mesh(new THREE.CylinderGeometry(.018, .018, len, 10), m); p.position.set((a + d) / 2, (b + e) / 2, (c + f) / 2);
+    p.quaternion.setFromUnitVectors(V(0, 1, 0), V(d - a, e - b, f - c).normalize()); p.castShadow = true; U.pipes.add(p); });
+  U.pipeM = pipeM; U.gasM = gasM;
+  U.router = box(.22, .04, .14, M.black, 1.5, 1.755, -.35, true, unit); [-.07, 0, .07].forEach(x => { const a = cyl(.006, .006, .16, M.black, 1.5 + x, 1.85, -.4, unit); });
+  U.rled = add(new THREE.Mesh(new THREE.SphereGeometry(.008, 8, 6), new THREE.MeshBasicMaterial({ color: 0x3dff9a })), 1.42, 1.76, -.28, false, unit);
+  box(.5, .03, .22, M.oak, 1.6, 1.73, -.35, true, unit);
+  B.U = U;
+  // corridor door (side wall, right) + elevator shaft outside the left side
+  const door = box(.05, 2.05, .9, new THREE.MeshStandardMaterial({ color: 0x6a5240, roughness: .5 }), -RW / 2 + .03, 1.03, 1.35, true, unit); U.door = door;
+  const sh = new THREE.Group(); sh.position.set(-W / 2 - .55, 0, -D + .6); g.add(sh); U.shaft = sh;
+  const glassS = box(.9, up + UH, .9, M.glass, 0, (up + UH) / 2, 0, false, sh); glassS.castShadow = false;
+  [[-.44, -.44], [.44, -.44], [-.44, .44], [.44, .44]].forEach(([x, z]) => box(.05, up + UH, .05, M.dark, x, (up + UH) / 2, z, true, sh));
+  U.cab = box(.75, 1.2, .75, new THREE.MeshStandardMaterial({ color: 0xd8c7a0, roughness: .3, metalness: .6, emissive: 0xffd08a, emissiveIntensity: .25 }), 0, 1, 0, true, sh);
+  // front facade panel of the unit (separates)
+  const panel = new THREE.Group(); g.add(panel); B.panel = panel;
+  const pt = facT.clone(); pt.repeat.set(1, .25); pt.offset.set(0, 0); pt.needsUpdate = true; const pe = facE.clone(); pe.repeat.set(1, .25); pe.needsUpdate = true;
+  const pm = new THREE.MeshStandardMaterial({ map: pt, emissiveMap: pe, emissive: 0xffffff, emissiveIntensity: .55, roughness: .75, transparent: true });
+  const pmesh = new THREE.Mesh(new THREE.BoxGeometry(W, RH + .15, .14), [sm, sm, sm, sm, pm, sm]); pmesh.position.set(0, RY0 + (RH + .15) / 2 + .05, .02); pmesh.castShadow = true; panel.add(pmesh); B.pmesh = pmesh; B.pm = pm;
+  // entrance sign plate
+  return B;
+}
+const BA = building(-2.15, FAC_A, FAC_AE, 0x5c5f66), BB = building(2.15, FAC_B, FAC_BE, 0x6b3a2c);
+const W2R = (B, x, y, z) => B.unit.localToWorld(V(x, y, z));
+// hover numbers (extruded look: stacked planes)
+function num3d(tex, w, h, col) { const g = new THREE.Group(); scene.add(g); const mats = [];
+  for (let i = 0; i < 7; i++) { const m = basic(tex, { color: i === 0 ? 0xffffff : new THREE.Color(col).multiplyScalar(.35 + .05 * i), opacity: 1 }); mats.push(m); const p = plane(w, h, m); p.position.z = -i * .012; p.renderOrder = 10 - i; g.add(p); }
+  g.userData.mats = mats; return g; }
+const setOp = (g, o) => { g.visible = o > .003; g.userData.mats.forEach(m => m.opacity = o); };
+const T50 = numTex([['월세', 110, 150], ['50만 원', 230, 400]], '#f3e6c8'), T60 = numTex([['월세', 110, 150], ['60만 원', 230, 400]], '#f3e6c8');
+const T70 = numTex([['실제', 110, 150], ['70만 원', 230, 400]], '#ff9d96'), T65 = numTex([['실제', 110, 150], ['65만 원', 230, 400]], '#9ff0c9');
+const NA = num3d(T50, 4.1, 2.05, 0xd4b783), NB = num3d(T60, 4.1, 2.05, 0xd4b783), NA2 = num3d(T70, 4.1, 2.05, 0xd0605a), NB2 = num3d(T65, 4.1, 2.05, 0x4fb38c);
+const TFEE = numTex([['관리비', 120, 160], ['+20만 원', 220, 400]], '#ff8f87'); const NFEE = num3d(TFEE, 1.3, .65, 0xd0605a);
+const TFEEB = numTex([['관리비', 120, 160], ['+5만 원', 220, 400]], '#9ff0c9'); const NFEEB = num3d(TFEEB, 1.3, .65, 0x4fb38c);
+// bills on desks
+const billA = add(plane(.26, .355, new THREE.MeshStandardMaterial({ map: BILL, roughness: .85, side: THREE.DoubleSide })), 0, 0, 0, false, BA.unit);
+const billB = add(plane(.26, .355, new THREE.MeshStandardMaterial({ map: BILLB, roughness: .85, side: THREE.DoubleSide })), .65, .765, -1.6, false, BB.unit); billB.rotation.set(-Math.PI / 2, 0, .08);
+// utility labels (room A)
+const UL = [['전기', '천장 조명·배선', V(-.2, 2.2, -.6)], ['수도', '배관', V(1.15, 1.15, -1.05)], ['가스·난방', '보일러', V(1.0, 2.45, -1.4)], ['인터넷', '공유기', V(.9, 1.95, -.35)],
+  ['승강기', '공용 설비', null], ['공용 복도', '청소', V(-1.35, 2.35, 1.35)]].map(([a, b, p], i) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(a, b), transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); s.scale.set(.7, .22, 1); s.renderOrder = 20; scene.add(s); return { s, p }; });
+// stacks of note bundles (S4)
+const stacks = [BA, BB].map((B, k) => { const g = new THREE.Group(); g.position.set(k ? 1.05 : -1.05, 0, 3.4); scene.add(g);
+  const per = k ? .13 : .14, mats = [new THREE.MeshStandardMaterial({ map: BANK, roughness: .7 }), new THREE.MeshStandardMaterial({ map: BANK, roughness: .7 }), new THREE.MeshStandardMaterial({ map: BANKT, roughness: .6 }), new THREE.MeshStandardMaterial({ color: 0xcfc9b0, roughness: .7 }), new THREE.MeshStandardMaterial({ map: BANK, roughness: .7 }), new THREE.MeshStandardMaterial({ map: BANK, roughness: .7 })];
+  const base = box(1.0, .16, .6, new THREE.MeshStandardMaterial({ color: 0x0f1628, roughness: .3, metalness: .6 }), 0, .08, 0, true, g);
+  const slabs = []; for (let i = 0; i < 24; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.78, per * .94, .4), mats); s.castShadow = s.receiveShadow = true; s.position.set((rnd() - .5) * .02, .16 + per * (i + .5), 0); s.rotation.y = (rnd() - .5) * .05; g.add(s); slabs.push(s); }
+  return { g, slabs, per }; });
+const diffBlock = new THREE.Group(); scene.add(diffBlock);   // = A top 120만 (equivalent 1.714 bundles of A), drawn as 2 highlighted slabs
+const diffM = new THREE.MeshStandardMaterial({ map: BANKT, roughness: .5, emissive: 0x3a7a5a, emissiveIntensity: 0 });
+for (let i = 0; i < 2; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(.78, .12, .4), diffM); s.position.y = i * .12; s.castShadow = true; diffBlock.add(s); }
+const diffGlow = new THREE.PointLight(0x6affc4, 0, 3, 2); diffBlock.add(diffGlow);
+
+// ---------- desk set (phone / documents), far away at X=40 ----------
+const DS = new THREE.Group(); DS.position.set(40, 0, 0); scene.add(DS);
+const deskTop = box(3, .06, 2, M.desk, 0, .75, 0, true, DS);
+box(3, .02, 2, new THREE.MeshStandardMaterial({ color: 0x24314a, roughness: .9 }), 0, .02, 0, false, DS);
+const dbg = add(plane(8, 5, new THREE.MeshStandardMaterial({ color: 0x1a2236, roughness: .9 })), 0, 2, -1.2, false, DS);
+const dl = new THREE.SpotLight(0xffe6c4, 40, 6, .6, .7, 1.5); dl.position.set(-.8, 2.2, .8); dl.target.position.set(0, .75, 0); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); dl.shadow.radius = 4; DS.add(dl, dl.target);
+const dfill = new THREE.PointLight(0x9fb8ff, 1.5, 4, 2); dfill.position.set(1.2, 1.5, .6); DS.add(dfill);
+const mug = cyl(.045, .04, .1, new THREE.MeshStandardMaterial({ color: 0xe9e4da, roughness: .3 }), .55, .83, -.35, DS);
+const plant = cyl(.06, .05, .1, new THREE.MeshStandardMaterial({ color: 0x6a4a35, roughness: .8 }), -.75, .83, -.55, DS); for (let i = 0; i < 7; i++) { const l = new THREE.Mesh(new THREE.SphereGeometry(.05, 10, 8), new THREE.MeshStandardMaterial({ color: 0x3f6b3a, roughness: .7 })); l.position.set(-.75 + (rnd() - .5) * .1, .92 + rnd() * .08, -.55 + (rnd() - .5) * .1); l.scale.set(1, .5, 1.6); l.castShadow = true; DS.add(l); }
+const pen = cyl(.006, .006, .16, new THREE.MeshStandardMaterial({ color: 0xc9a24f, roughness: .2, metalness: 1 }), .22, .787, .15, DS); pen.rotation.z = Math.PI / 2; pen.rotation.y = .5;
+const phone = new THREE.Group(); DS.add(phone); phone.position.set(0, .783, .05);
+const phBody = new THREE.Mesh(new THREE.BoxGeometry(.076, .008, .158), M.black); phBody.castShadow = true; phone.add(phBody);
+const phEdge = new THREE.Mesh(new THREE.BoxGeometry(.078, .006, .16), M.metal); phEdge.position.y = -.001; phone.add(phEdge);
+const phScr = plane(.07, .152, new THREE.MeshBasicMaterial({ map: PHTEX, toneMapped: false })); phScr.rotation.x = -Math.PI / 2; phScr.position.y = .0042; phone.add(phScr);
+const contract = add(plane(.3, .41, new THREE.MeshStandardMaterial({ map: CONTRACT, roughness: .85 })), 0, .781, -.24, false, DS); contract.rotation.set(-Math.PI / 2, 0, .02);
+const taxf = add(plane(.3, .41, new THREE.MeshStandardMaterial({ map: TAXF, roughness: .85 })), 0, .781, .24, false, DS); taxf.rotation.set(-Math.PI / 2, 0, -.02);
+const rowR = add(plane(.28, .045, basic(ROW_R, { toneMapped: true, depthWrite: true })), 0, 0, 0, false, DS), rowM = add(plane(.28, .045, basic(ROW_M, { toneMapped: true, depthWrite: true })), 0, 0, 0, false, DS);
+const xMark = add(plane(.09, .09, basic(ctex(128, 128, (g) => { g.strokeStyle = '#d0605a'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(24, 24); g.lineTo(104, 104); g.moveTo(104, 24); g.lineTo(24, 104); g.stroke(); }))), 0, 0, 0, false, DS);
+const okMark = add(plane(.09, .09, basic(ctex(128, 128, (g) => { g.strokeStyle = '#d4b783'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.moveTo(22, 66); g.lineTo(52, 96); g.lineTo(106, 30); g.stroke(); }))), 0, 0, 0, false, DS);
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0x8fa6e0, 0x1a1410, .35); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0x9fb4ff, .9); moon.position.set(-8, 14, 10); moon.target.position.set(0, 3, -2); moon.castShadow = true; moon.shadow.mapSize.set(2048, 2048);
+Object.assign(moon.shadow.camera, { left: -9, right: 9, top: 14, bottom: -4, far: 40 }); moon.shadow.bias = -.0008; moon.shadow.radius = 3; scene.add(moon, moon.target);
+const keyL = new THREE.PointLight(0xffffff, 0, 4, 2); scene.add(keyL);
+
+// ---------- phone screens ----------
+function photo(g, x, y, w, h, warm) { const gr = g.createLinearGradient(x, y, x, y + h); gr.addColorStop(0, warm ? '#e9d6bd' : '#dcd3c6'); gr.addColorStop(1, warm ? '#a97f59' : '#9a7a5a'); g.fillStyle = gr; g.fillRect(x, y, w, h);
+  g.fillStyle = '#20304f'; g.fillRect(x + w * .55, y + h * .15, w * .3, h * .35); g.fillStyle = '#f0ece4'; g.fillRect(x + w * .08, y + h * .6, w * .4, h * .22); g.fillStyle = '#2f4a7a'; g.fillRect(x + w * .08, y + h * .6, w * .22, h * .22);
+  g.fillStyle = 'rgba(255,236,200,.6)'; g.beginPath(); g.arc(x + w * .4, y + h * .08, w * .1, 0, 7); g.fill(); }
+function drawPhone(mode, t) {
+  const { g, w, h } = PHTEX.userData;
+  g.fillStyle = '#f4f3f0'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#1b1f2a'; g.font = '600 24px P'; g.textAlign = 'left'; g.fillText('21:08', 36, 46); g.textAlign = 'right'; g.fillText('●●●  ▮', w - 36, 46); g.textAlign = 'left';
+  if (mode === 'list') {
+    g.font = '800 36px P'; g.fillText('원룸 매물 비교', 36, 118); g.fillStyle = '#7a808c'; g.font = '500 22px P'; g.fillText('보증금 1,000만 · 비슷한 면적', 36, 154);
+    const sel = clamp((t - TAP) / .3);
+    [['A 원룸', '50', true], ['B 원룸', '60', false]].forEach(([n, p, isA], k) => { const y = 190 + k * 440, on = isA ? sel : 0;
+      rr(g, 24, y, w - 48, 410, 28); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 6; g.strokeStyle = on > 0 ? `rgba(212,183,131,${on})` : 'rgba(0,0,0,.06)'; g.stroke();
+      g.save(); rr(g, 40, y + 16, w - 80, 220, 18); g.clip(); photo(g, 40, y + 16, w - 80, 220, isA); g.restore();
+      g.fillStyle = '#1b1f2a'; g.font = '700 30px P'; g.fillText(n, 48, y + 282); g.font = '800 52px P'; g.fillText(`월세 ${p}만`, 48, y + 346);
+      g.fillStyle = '#a3a8b2'; g.font = '500 20px P'; g.fillText('관리비 별도 · 상세 보기', 48, y + 384);
+      if (on > 0) { g.globalAlpha = on; rr(g, w - 190, y + 300, 140, 56, 28); g.fillStyle = '#d4b783'; g.fill(); g.fillStyle = '#1b1f2a'; g.font = '800 28px P'; g.textAlign = 'center'; g.fillText('선택 ✓', w - 120, y + 338); g.textAlign = 'left'; g.globalAlpha = 1; } });
+    const tp = lin(t, TAP - .05, TAP + .45); if (tp > 0 && tp < 1) { g.fillStyle = `rgba(212,183,131,${.5 * (1 - tp)})`; g.beginPath(); g.arc(w / 2, 390, 30 + 140 * tp, 0, 7); g.fill(); }
+  } else {
+    g.font = '800 34px P'; g.fillText('📝 계약 전 물어볼 것', 36, 118); g.fillStyle = '#c9b27c'; g.fillRect(36, 140, w - 72, 3);
+    const qs = ['1. 월세+관리비 합계는?', '2. 전기·수도·가스·인터넷 포함?', '3. 별도로 내는 비용은?', '4. 관리비 세부 항목 계약서 기재?'];
+    qs.forEach((q, i) => { const at = C('n7a') + .3 + i * 1.15; const n = Math.floor(q.length * clamp((t - at) / .7)); g.fillStyle = '#1b1f2a'; g.font = '600 28px P'; g.fillText(q.slice(0, n), 36, 210 + i * 70); });
+  }
+  PHTEX.needsUpdate = true;
+}
+
+// ---------- camera keys (world); [t, pos, look, fov, cut] ----------
+const ua = (x, y, z) => W2R(BA, x, y, z), ub = (x, y, z) => W2R(BB, x, y, z), ds = (x, y, z) => V(40 + x, y, z);
+const KEYS = [
+  [0, V(0, 9.0, 31), V(0, 11.2, 0), 40],
+  [IN.s2, V(0, 8.6, 27), V(0, 10.6, 0), 40],
+  [IN.s2 + .01, ds(0, 1.02, .28), ds(0, .78, .03), 42, 1],
+  [TAP + .4, ds(0, .95, .2), ds(0, .78, .0), 40],
+  [IN.s3 - .5, ds(0, .88, .1), ds(0, .78, -.02), 36],
+  [IN.s3, ds(0, .86, .08), ds(0, .78, -.02), 34],
+  [IN.s3 + .01, ua(-.2, 1.55, 2.6), ua(.4, .95, -1.3), 52, 1],
+  [SPL, ua(.45, 1.25, 1.2), ua(.6, .85, -1.5), 50],
+  [IN.s4, ua(.45, 1.25, 1.2), ua(.6, .85, -1.5), 50],
+  [IN.s4 + .01, V(0, 3.0, 12.5), V(0, 2.6, 2.6), 42, 1],
+  [LIFT + .5, V(0, 2.8, 11.0), V(0, 2.6, 2.6), 42],
+  [IN.s5, V(0, 2.9, 10.6), V(0, 2.7, 2.6), 42],
+  [IN.s5 + .01, V(-4.2, 6.2, 12), V(-3.0, 5.4, -1.5), 44, 1],
+  [C('n5a') + 1.3, V(-4.0, 6.0, 11.4), V(-3.0, 5.4, -1.5), 44],
+  [C('n5b') + .2, V(-1.9, 4.9, 5.2), ua(.45, 1.7, -1.0), 46],
+  [IN.s6, V(-1.95, 4.75, 4.5), ua(.45, 1.65, -1.0), 46],
+  [IN.s6 + .01, ds(0, 1.95, .45), ds(0, .78, .0), 40, 1],
+  [IN.s7, ds(0, 1.85, .42), ds(0, .78, .0), 40],
+  [IN.s7 + .01, ds(.04, 1.08, .58), ds(0, .78, .3), 42, 1],
+  [IN.s8, ds(0, 1.02, .52), ds(0, .78, .3), 40],
+  [IN.s8 + .01, V(0, 8.6, 27), V(0, 10.6, 0), 40, 1],
+  [DURATION, V(0, 9.0, 31), V(0, 11.2, 0), 40],
+];
+const cp = new THREE.Vector3(), cl = new THREE.Vector3();
+function cam(t) {
+  let k = 0; while (k < KEYS.length - 1 && t >= KEYS[k + 1][0]) k++;
+  const a = KEYS[k], b = KEYS[Math.min(k + 1, KEYS.length - 1)];
+  const p = b === a ? 0 : eio(lin(t, a[0], b[0]));
+  cp.lerpVectors(a[1], b[1], p); cl.lerpVectors(a[2], b[2], p);
+  cp.x += Math.sin(t * .63) * .004; cp.y += Math.sin(t * .81 + 1) * .004;
+  camera.position.copy(cp); camera.fov = mix(a[3], b[3], p); camera.updateProjectionMatrix(); camera.lookAt(cl);
+  let dip = 0; for (const q of KEYS) if (q[4] && t >= q[0]) dip = Math.max(dip, 1 - lin(t, q[0], q[0] + .3));
+  return dip;
+}
+
+// ---------- seek ----------
+let curSub = null, lastPhone = '';
+const fmt = n => n.toLocaleString('ko-KR');
+function seek(t) {
+  const dip = cam(t);
+  // facade panels separate in S1, return in S8
+  const open = t < IN.s8 ? eio(lin(t, .9, 2.6)) : 1 - eio(lin(t, IN.s8 + .2, IN.s8 + 1.6)) * 0;
+  [BA, BB].forEach((B, k) => { B.panel.position.set(0, -.6 * open, 1.6 * open); B.panel.rotation.x = .35 * open; B.pm.opacity = 1 - open; B.pmesh.visible = open < .98;
+    B.pmesh.material.forEach(m => { m.transparent = true; m.opacity = 1 - open; }); });
+  // big numbers
+  const nIn = eo(lin(t, 0, .35)), nOut = 1 - lin(t, IN.s2 - .2, IN.s2);
+  const endSwap = lin(t, C('n8a') - .6, C('n8a') + .2), inEnd = t >= IN.s8;
+  [[NA, NA2, -2.15], [NB, NB2, 2.15]].forEach(([n1, n2, x]) => {
+    n1.position.set(x, 16.0, 0); n2.position.set(x, 16.0, 0); n1.scale.setScalar(.6 + .4 * nIn); n2.scale.setScalar(1);
+    n1.rotation.x = n2.rotation.x = -.05;
+    setOp(n1, t < IN.s2 ? nIn * nOut : inEnd ? (1 - endSwap) * lin(t, IN.s8 + .1, IN.s8 + .5) : 0); n1.rotation.y = inEnd ? endSwap * Math.PI / 2 : 0;
+    setOp(n2, inEnd ? endSwap : 0); n2.rotation.y = inEnd ? (1 - endSwap) * -Math.PI / 2 : 0; });
+  // bills + fee numbers (S3)
+  const fb = eo(lin(t, FEE - .5, FEE + .2));
+  billA.position.set(.62, .77 + .6 * (1 - fb), -1.58); billA.rotation.set(-Math.PI / 2 + (1 - fb) * 1.2, 0, .06 + (1 - fb) * .6); billA.visible = t >= IN.s3 && t < IN.s5 + 100;
+  const fv = t >= IN.s3 && t < IN.s4; const fq = eoE(lin(t, FEE, FEE + .5));
+  NFEE.position.copy(ua(.62, 1.15 + .1 * fq, -1.5)); NFEE.quaternion.copy(camera.quaternion); setOp(NFEE, fv ? fq : 0); NFEE.scale.setScalar(.4 + .6 * fq);
+  NFEEB.position.copy(ub(.62, 1.15, -1.5)); setOp(NFEEB, fv && t > SPL ? lin(t, C('n3b') + 1.0, C('n3b') + 1.5) : 0);
+  // stacks (S4 + S5 start)
+  const sv = t >= IN.s4 && t < IN.s5 + .01; stacks.forEach((S, k) => { S.g.visible = sv; S.slabs.forEach((s, i) => { const at = mix(STK0, STK1, i / 23) ; const p = eo(lin(t, at, at + .25)); s.visible = p > 0; s.position.y = .16 + S.per * (i + .5) + (1 - p) * .6; s.scale.setScalar(.9 + .1 * p); }); });
+  const lf = eio(lin(t, LIFT, LIFT + .8)); diffBlock.visible = sv && t > LIFT - .05;
+  const topA = V(-1.05, .16 + .14 * 24 - .12, 3.4); diffBlock.position.lerpVectors(topA, V(0, 3.15, 3.9), lf); diffBlock.scale.setScalar(1 + .35 * lf); diffBlock.rotation.y = lf * .6 + t * .2 * lf;
+  diffM.emissiveIntensity = .6 * lf; diffGlow.intensity = 3 * lf;
+  { const top = stacks[0].slabs; top[23].visible = top[23].visible && t < LIFT; top[22].scale.y = t < LIFT ? 1 : .3; }
+  // S5 utility highlights
+  const s5 = t >= IN.s5 && t < IN.s6, u5 = C('n5b');
+  const hl = (at) => s5 ? .5 + .5 * Math.sin((t - at) * 6) * (t > at ? 1 : 0) : 0;
+  const U = BA.U; U.wire.children.forEach(m => m.material.emissiveIntensity = t > u5 && s5 ? 1.2 * lin(t, u5, u5 + .3) : 0);
+  U.pipeM.emissiveIntensity = s5 ? .9 * lin(t, u5 + .5, u5 + .8) : 0; U.gasM.emissiveIntensity = s5 ? .9 * lin(t, u5 + 1.0, u5 + 1.3) : 0;
+  U.rled.material.color.setHex(Math.floor(t * 5) % 2 ? 0x3dff9a : 0x0c3a22);
+  [BA, BB].forEach(B => B.U.cab.position.y = 1 + (Math.sin(t * .5) * .5 + .5) * 10);
+  const lab = [[u5, UL[0]], [u5 + .5, UL[1]], [u5 + 1.0, UL[2]], [u5 + 1.6, UL[3]], [IN.s5 + .5, UL[4]], [IN.s5 + .9, UL[5]]];
+  lab.forEach(([at, L], i) => { const vis = s5 && (i < 4 ? true : t < u5 + .2); const q = vis ? eo(lin(t, at, at + .35)) * (i >= 4 ? 1 - lin(t, u5 - .2, u5 + .2) : 1) : 0;
+    L.s.visible = q > .01; L.s.material.opacity = q;
+    if (L.p) L.s.position.copy(W2R(BA, L.p.x, L.p.y, L.p.z)); else L.s.position.copy(BA.U.shaft.localToWorld(V(0, 6.2, .5)));
+    L.s.scale.set((i >= 4 ? 1.6 : .9) * (.8 + .2 * q), (i >= 4 ? .5 : .28) * (.8 + .2 * q), 1); });
+  // desk docs (S6)
+  const s6 = t >= IN.s6 && t < IN.s7; const rp = eio(lin(t, ROWS, ROWS + 1.0)), mp = eio(lin(t, ROWS + 1.2, ROWS + 2.0));
+  rowR.visible = rowM.visible = s6;
+  const rS = V(0, .79, -.318), mS = V(0, .79, -.286);
+  rowR.position.set(rS.x, .79 + .08 * Math.sin(Math.PI * rp), mix(rS.z, .194, rp)); rowR.rotation.set(-Math.PI / 2, 0, 0);
+  rowM.position.set(mix(mS.x, .3, mp), .79 + .05 * Math.sin(Math.PI * mp), mix(mS.z, -.02, mp)); rowM.rotation.set(-Math.PI / 2, 0, .2 * mp);
+  okMark.visible = s6 && rp > .95; okMark.position.set(.19, .8, .194); okMark.rotation.x = -Math.PI / 2; okMark.material.opacity = lin(t, ROWS + 1.0, ROWS + 1.3);
+  xMark.visible = s6 && mp > .95; xMark.position.set(.3, .8, -.02); xMark.rotation.x = -Math.PI / 2; xMark.material.opacity = lin(t, ROWS + 2.0, ROWS + 2.3);
+  contract.visible = t >= IN.s6 && t < IN.s8; taxf.visible = t >= IN.s6 && t < IN.s7; pen.visible = t >= IN.s6;
+  phone.position.set(t >= IN.s6 && t < IN.s7 ? .4 : 0, .783, t >= IN.s6 && t < IN.s7 ? .55 : t >= IN.s7 ? .3 : .05); phone.rotation.y = t >= IN.s7 ? -.12 : 0;
+  // phone screen
+  const pm = t < IN.s7 ? 'list' : 'memo'; const pk = pm + Math.round(t * 20);
+  if (pk !== lastPhone) { drawPhone(pm, t); lastPhone = pk; }
+  // lights
+  keyL.intensity = 0;
+  renderer.toneMappingExposure = .95;
+
+  // ---------- render ----------
+  const split = t >= SPL && t < IN.s4;
+  if (split) {
+    renderer.setScissorTest(true);
+    [[0, BA, camA], [540, BB, camB]].forEach(([x, B, c]) => { c.position.copy(W2R(B, .4 + Math.sin(t * .4) * .03, 1.3, 1.6)); c.lookAt(W2R(B, .55, .85, -1.5)); c.fov = 66; c.updateProjectionMatrix();
+      renderer.setViewport(x, 0, 540, 1920); renderer.setScissor(x, 0, 540, 1920); renderer.render(scene, c); });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, 1080, 1920);
+  } else renderer.render(scene, camera);
+
+  // ---------- overlay ----------
+  const show = (id, a, b, fi = .3, fo = .3) => { const el = $(id); const o = Math.min(lin(t, a, a + fi), 1 - lin(t, b - fo, b)); el.style.opacity = o; return el; };
+  const rv = (el, at, dur = .6) => el.querySelectorAll('.mask>span').forEach((sp, j) => { const p = eoE(lin(t, at + j * .15, at + j * .15 + dur)); sp.style.transform = `translateY(${(1 - p) * 110}%)`; });
+  rv(show('o1', .5, IN.s2), .5);
+  show('o2', TAP + .2, IN.s3); $('o2b').style.opacity = lin(t, C('n2b'), C('n2b') + .3); $('o2a').style.opacity = 1 - .5 * lin(t, C('n2b'), C('n2b') + .3);
+  show('o3', C('n3a') - .1, SPL + .2, .3, .2);
+  [['r1', C('n3a')], ['r2', FEE], ['r3', E('n3a') - .2]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .35)); $(id).style.opacity = p; $(id).style.transform = `translateY(${(1 - p) * 20}px)`; });
+  show('o3s', SPL + .05, IN.s4); $('split').style.opacity = split ? 1 : 0;
+  [['s1', C('n3b') + .2], ['s2', C('n3b') + 1.0], ['s3', C('n3b') + 2.2], ['s4', C('n3b') + 3.0]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .35)); $(id).style.opacity = p; $(id).style.transform = `scale(${1.15 - .15 * p})`; });
+  show('o4', IN.s4 + .2, IN.s5);
+  const cm = lin(t, STK0, STK1); $('cA').textContent = fmt(Math.round(70 * 24 * cm / 10) * 10 >= 1680 ? 1680 : Math.round(70 * Math.round(24 * cm))) + '만 원';
+  $('cB').textContent = fmt(Math.round(65 * Math.round(24 * cm))) + '만 원';
+  const c4 = show('o4c', LIFT + .2, IN.s5); c4.style.transform = `scale(${1.25 - .25 * eo(lin(t, LIFT + .2, LIFT + .7))})`;
+  show('o4n', IN.s4 + .6, IN.s5);
+  show('o5', IN.s5 + .2, IN.s6); show('o5c', C('n5b') + 2.2, IN.s6); show('o5n', C('n5b') + 2.4, IN.s6);
+  show('o6', IN.s6 + .2, IN.s7); $('t1').style.opacity = lin(t, ROWS + .8, ROWS + 1.1); $('t2').style.opacity = lin(t, ROWS + 1.9, ROWS + 2.2); show('o6n', ROWS + 2.2, IN.s7);
+  show('o7', IN.s7 + .2, IN.s8); show('o7n', C('n7a') + 4.4, IN.s8);
+  ['k1', 'k2', 'k3', 'k4'].forEach((id, i) => { const at = C('n7a') + .3 + i * 1.15; const p = eo(lin(t, at, at + .4)); $(id).style.opacity = p; $(id).style.transform = `translateX(${(1 - p) * -30}px)`; });
+  const navyAt = C('n8a') + 1.3; $('navy').style.opacity = lin(t, navyAt, navyAt + .9) * .94;
+  rv(show('o8', navyAt + .3, DURATION + 1), navyAt + .3);
+  $('o8b').style.opacity = lin(t, E('n8a') + .1, E('n8a') + .5); $('o8c').style.opacity = lin(t, E('n8a') + .4, E('n8a') + .9); $('o8d').style.opacity = lin(t, E('n8a') + .6, E('n8a') + 1.1);
+  $('brand').style.opacity = (1 - lin(t, navyAt, navyAt + .4));
+  $('dip').style.opacity = dip * .8;
+
+  let line = null; for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/!(.+?)!/g, '<em>$1</em>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line && t < navyAt + .4 ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+function thumb() {
+  seek(3.0); setOp(NA, 0); setOp(NB, 0); setOp(NA2, 0); setOp(NB2, 0);
+  camera.position.set(0, 4.8, 15.5); camera.fov = 42; camera.updateProjectionMatrix(); camera.lookAt(0, 6.6, 0); renderer.toneMappingExposure = .9; renderer.render(scene, camera);
+  document.querySelectorAll('.ov,#sub,#brand').forEach(e => e.style.display = 'none'); $('cover').style.display = 'block'; $('dip').style.opacity = 0; $('navy').style.opacity = 0;
+  $('topfade').style.height = '1250px'; $('topfade').style.background = 'linear-gradient(180deg,rgba(5,7,11,.96) 0%,rgba(8,14,28,.85) 60%,rgba(8,14,28,0) 100%)';
+}
+window.seek = seek; window.thumb = thumb; window.DURATION = DURATION;
+
+if (location.search.includes('thumb')) thumb();
+else if (location.search.includes('render')) seek(0);
+else {
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
