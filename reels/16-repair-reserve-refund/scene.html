@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>REALTY VAULT · 3D — 이사할 때 돌려받아야 하는 돈, 장기수선충당금</title>
+<!--
+  3D cinematic reel (no character), three.js. Seoul apartment complex (morning / night), moving truck and boxes,
+  empty apartment interior with a left-behind bill, desk macro of a fictional management-fee bill (rewind), apartment tower
+  section (elevator machine + cab, water risers, exterior wall, rooftop waterproofing: ageing → repair) with a glass reserve
+  vault under ground, deed vs bill flow, 48-month bill stack, management office counter with a payment certificate,
+  phone message / call / deposit screens. PBR + ACES + soft shadows. Pure function of t: seek(t).
+-->
+<style>
+  @font-face{font-family:P;src:url(fonts/Pretendard-Medium.woff2) format('woff2');font-weight:500}
+  @font-face{font-family:P;src:url(fonts/Pretendard-SemiBold.woff2) format('woff2');font-weight:600}
+  @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2) format('woff2');font-weight:700}
+  @font-face{font-family:P;src:url(fonts/Pretendard-ExtraBold.woff2) format('woff2');font-weight:800}
+  :root{--gold:#d4b783;--gold2:#f3e6c8;--gold3:#a98c55;--red:#d0605a;--green:#4fb38c;--white:#f5f3ef;--navy:#080e1c}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{background:#000;overflow:hidden}
+  body.preview{background:#222;display:flex;align-items:center;justify-content:center;height:100vh}
+  #stage{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:P,sans-serif;color:var(--white);flex:none;transform-origin:center;-webkit-font-smoothing:antialiased}
+  #gl{position:absolute;inset:0;width:1080px;height:1920px}
+  #topfade{position:absolute;left:0;right:0;top:0;height:760px;background:linear-gradient(180deg,rgba(5,7,11,.85) 0%,rgba(5,7,11,.5) 55%,rgba(5,7,11,0) 100%)}
+  #botfade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(0deg,rgba(5,7,11,.94) 0%,rgba(5,7,11,.55) 50%,rgba(5,7,11,0) 100%)}
+  #vig{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 48%,rgba(0,0,0,0) 55%,rgba(0,0,0,.45) 100%)}
+  #dark{position:absolute;inset:0;background:#05070b;opacity:0}
+  #rew{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 6px);mix-blend-mode:screen}
+  #dip{position:absolute;inset:0;background:#05070b;opacity:0}
+  #navy{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 40%,#142349 0%,#080e1c 55%,#05070b 100%);opacity:0}
+  #brand{position:absolute;left:0;right:0;top:170px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:var(--gold)}
+  #brand i{display:inline-block;width:90px;height:1px;background:linear-gradient(90deg,transparent,var(--gold));vertical-align:middle;margin:0 26px}
+  #brand i:last-child{background:linear-gradient(90deg,var(--gold),transparent)}
+  .ov{position:absolute;left:0;right:0;text-align:center;opacity:0}
+  .mask{overflow:hidden;padding:0 10px}.mask>span{display:inline-block}
+  .t1{font-size:60px;font-weight:700;letter-spacing:-1.5px;line-height:1.25;text-shadow:0 4px 24px rgba(0,0,0,.55)}
+  .t2{font-size:96px;font-weight:800;letter-spacing:-3px;line-height:1.12;white-space:nowrap}
+  .gold{color:var(--gold)} .red{color:var(--red)} .green{color:var(--green)}
+  .gg{background:linear-gradient(180deg,var(--gold2) 0%,var(--gold) 55%,var(--gold3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45))}
+  .note{font-size:24px;font-weight:500;color:#c3c8d2;line-height:1.5;text-shadow:0 2px 8px #000}
+  .lbl{font-size:26px;font-weight:600;letter-spacing:7px;color:var(--gold)}
+  .card{display:inline-block;padding:24px 38px;border-radius:30px;background:rgba(8,14,28,.82);border:2px solid rgba(212,183,131,.55);text-align:left;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+  .yr{display:flex;justify-content:space-between;gap:40px;font-size:40px;font-weight:700;line-height:1.55;opacity:.25}
+  .yr b{color:var(--gold);font-weight:800}
+  .step{display:inline-block;text-align:left;font-size:40px;font-weight:700;line-height:1.75}
+  .step div{opacity:0}
+  .step b{display:inline-block;min-width:150px;margin-right:18px;padding:2px 14px;border-radius:12px;background:rgba(212,183,131,.16);border:1.5px solid var(--gold);color:var(--gold);font-size:26px;letter-spacing:3px;text-align:center;vertical-align:6px}
+  .chip{display:inline-block;margin:10px 8px;padding:16px 24px;border-radius:22px;background:rgba(8,14,28,.86);font-size:34px;font-weight:800;line-height:1.35;text-align:center}
+  .chip em{font-style:normal;display:block;font-size:25px;font-weight:600;color:#c9ced8}
+  .chip.g{border:2px solid var(--gold)} .chip.w{border:2px solid #8d95a3}
+  .tag{display:inline-block;padding:10px 26px;border-radius:40px;font-size:30px;font-weight:800;background:rgba(8,14,28,.8)}
+  #sub{position:absolute;left:80px;right:80px;top:1500px;text-align:center;font-size:48px;font-weight:600;line-height:1.38;text-shadow:0 2px 12px rgba(0,0,0,.9),0 0 2px #000}
+  #sub b{color:var(--gold);font-weight:700} #sub em{font-style:normal;color:var(--red);font-weight:700}
+  #cover{position:absolute;inset:0;display:none}
+  .brush{position:relative;display:inline-block;padding:10px 46px 22px}
+  .brush::before{content:"";position:absolute;inset:6px -10px 0 -10px;background:#b8322c;border-radius:14px 40px 18px 46px/40px 16px 44px 14px;transform:rotate(-2.5deg);box-shadow:0 10px 40px rgba(184,50,44,.45)}
+  .brush span{position:relative;color:#fff}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="1080" height="1920"></canvas>
+  <div id="vig"></div><div id="topfade"></div><div id="botfade"></div><div id="dark"></div><div id="rew"></div><div id="navy"></div>
+  <div id="brand"><i></i>REALTY VAULT<i></i></div>
+
+  <div class="ov" id="o1" style="top:270px"><div class="t1 mask" style="font-size:60px"><span>받아야 할 돈을 <span class="red">두고 갔습니다</span></span></div>
+    <div class="note" style="margin-top:10px">가상 납부 사례 (월 3만 원 × 48개월)</div></div>
+  <div class="ov" id="o2" style="top:270px"><div class="t1" id="o2t" style="font-size:64px;letter-spacing:2px">◀◀ <span id="o2m">48</span>개월 전</div></div>
+  <div class="ov" id="o2b" style="top:270px"><div class="lbl">관리비 고지서 · 가상 예시</div><div class="t1" style="margin-top:10px">장기수선충당금 <span class="gold">30,000원</span></div></div>
+  <div class="ov" id="o3" style="top:250px"><div class="lbl">장기수선충당금이란?</div>
+    <div class="t1" style="font-size:54px;margin-top:10px">건물의 주요 시설을</div><div class="t1" style="font-size:54px"><span class="gold">수리·교체</span>하기 위해 적립하는 돈</div></div>
+  <div class="ov note" id="o3n" style="top:1390px">일상적인 청소비·소모품 교체 비용과는 다릅니다 · 장기수선계획에 따라 적립</div>
+  <div class="ov" id="o4" style="top:250px"><div class="t1 mask" style="font-size:62px"><span>원래 부담해야 하는 사람은?</span></div></div>
+  <div class="ov" id="o4b" style="top:720px"><div class="t2" style="font-size:150px"><span class="gg">집주인</span>입니다.</div>
+    <div class="t1" style="font-size:44px;margin-top:16px">세입자가 대신 냈다면 <span class="green">반환 요청</span> 가능</div></div>
+  <div class="ov note" id="o4n" style="top:1395px">근거: 공동주택관리법 제30조, 같은 법 시행령 제31조 (소유자 부담 · 사용자가 대신 납부 시 반환)</div>
+  <div class="ov" id="o4L" style="top:1110px;height:60px"><div style="position:absolute;left:60px;width:420px"><span class="tag" style="border:2px solid var(--gold);color:var(--gold2)">소유자 · 집주인</span></div>
+    <div style="position:absolute;right:60px;width:420px"><span class="tag" style="border:2px solid var(--red);color:#ffd9d6">사용자 · 세입자</span></div></div>
+  <div class="ov" id="o5" style="top:250px">
+    <div class="lbl">매월 3만 원 납부 가정</div>
+    <div class="card" style="margin-top:16px;min-width:620px">
+      <div class="yr" id="y1"><span>1년 거주</span><b>36만 원</b></div>
+      <div class="yr" id="y2"><span>2년 거주</span><b>72만 원</b></div>
+      <div class="yr" id="y4"><span>4년 거주</span><b>144만 원</b></div>
+      <div class="yr" id="y6"><span>6년 거주</span><b>216만 원</b></div>
+    </div>
+  </div>
+  <div class="ov" id="o5b" style="top:760px"><div class="t1" style="font-size:52px">4년 거주</div><div class="t2" style="font-size:190px;letter-spacing:-6px"><span class="gg">144만 원</span></div></div>
+  <div class="ov note" id="o5n" style="top:1395px">실제 반환액은 납부 내역에 따라 달라집니다 · 3만 원 × 12개월 × 거주 연수</div>
+  <div class="ov" id="o6" style="top:250px">
+    <div class="step">
+      <div id="p1"><b>STEP 1</b>관리비 고지서 확인</div>
+      <div id="p2"><b>STEP 2</b>관리사무소에서 <span class="gold">납부확인서</span> 발급</div>
+      <div id="p3"><b>STEP 3</b><span class="gold">집주인</span>에게 반환 요청</div>
+    </div>
+  </div>
+  <div class="ov note" id="o6n" style="top:1395px">관리사무소는 납부 확인서를 발급할 뿐, 반환은 집주인(소유자)이 합니다</div>
+  <div class="ov" id="o7" style="top:250px"><div class="t1 mask" style="font-size:62px"><span>이미 이사했어도</span></div><div class="t1 mask" style="font-size:62px"><span class="gold">포기하지 마세요.</span></div></div>
+  <div class="ov" id="o7c" style="top:1130px">
+    <div class="chip g">장기수선충당금<em>원칙적으로 소유자 부담</em></div><div class="chip w">수선유지비<em>일반적으로 사용자 부담</em></div>
+  </div>
+  <div class="ov note" id="o7n" style="top:1395px">모든 주택에 부과되는 것은 아님(장기수선계획 수립 대상 공동주택) · 계약 특약·청구권 소멸시효 확인 필요</div>
+  <div class="ov" id="o8" style="top:560px">
+    <div class="t1 mask" style="font-size:66px"><span>내가 낸 관리비 중</span></div>
+    <div class="t2 mask" style="font-size:96px;margin-top:10px"><span class="gg">돌려받을 돈</span>이 있습니다</div>
+    <div class="t1" id="o8a" style="font-size:52px;margin-top:60px;opacity:0">지금 <span class="gold">관리비 고지서</span>를 확인하세요.</div>
+    <div class="t1" id="o8b" style="font-size:40px;font-weight:600;margin-top:26px;opacity:0">전세·월세 사는 친구에게 공유하세요.</div>
+    <div class="lbl" id="o8c" style="margin-top:64px;letter-spacing:14px;font-size:32px;opacity:0">REALTY VAULT</div>
+    <div class="note" id="o8d" style="margin-top:28px;font-size:22px;opacity:0">영상 속 금액·문서는 설명을 위한 가상 사례입니다 · 일반 정보이며 법률 자문이 아닙니다<br>출처: 공동주택관리법 제30조, 같은 법 시행령 제31조, 법제처 법령해석례</div>
+  </div>
+  <div id="sub"></div>
+  <div id="cover">
+    <div style="position:absolute;left:0;right:0;top:160px;text-align:center;font-size:27px;font-weight:600;letter-spacing:12px;color:#fff"><i style="display:inline-block;width:90px;height:1px;background:var(--gold);vertical-align:middle;margin:0 26px"></i>REALTY VAULT<i style="display:inline-block;width:90px;height:1px;background:var(--gold);vertical-align:middle;margin:0 26px"></i></div>
+    <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+      <div class="t2" style="font-size:104px">이사할 때</div>
+      <div class="t2" style="font-size:236px;letter-spacing:-8px;margin-top:6px"><span class="gg">144만 원</span></div>
+      <div class="note" style="font-size:30px;margin-top:-6px;color:#d8dce4">가상 납부 사례 · 월 3만 원 × 48개월</div>
+      <div class="t2" style="font-size:100px;margin-top:40px"><span class="brush"><span>그냥 두고 왔다고?!</span></span></div>
+    </div>
+  </div>
+  <div id="dip"></div>
+</div>
+
+<script src="timeline.js"></script>
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+
+const TL = window.TL, DURATION = TL.duration;
+const Lm = Object.fromEntries(TL.lines.map(l => [l.id, l]));
+const C = id => Lm[id].start, E = id => Lm[id].end, D = id => Lm[id].end - Lm[id].start;
+const $ = id => document.getElementById(id);
+const clamp = x => Math.min(1, Math.max(0, x));
+const lin = (t, a, b) => clamp((t - a) / (b - a));
+const eo = x => 1 - Math.pow(1 - x, 3);
+const eio = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eoE = x => x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+const mix = (a, b, p) => a + (b - a) * p;
+let seed = 16; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+for (const w of [500, 600, 700, 800]) await document.fonts.load(`${w} 40px P`);
+
+const IN = {}; ['s1', 's2', 's3', 's4', 's5', 's6', 's7', 's8'].forEach(s => IN[s] = TL.lines.find(l => l.scene === s).start - .35); IN.s1 = 0;
+// beats (mirrored in bgm.py)
+const SH1 = 2.4;                                   // S1 exterior → empty room
+const REW1 = IN.s2 + 1.3;                          // rewind ends → bill macro
+const HL = C('n2b') - .05;                         // 장기수선충당금 row highlight
+const SPLIT = IN.s3 + .4;                          // facade separates
+const RP = [.9, 2.0, 3.0, 3.8].map(k => C('n3a') + k * D('n3a') / 8.6);   // repairs: elevator, pipes, wall, roof
+const Q4 = E('n4a'), R4 = C('n4b') - .05;         // question → silence → 집주인입니다
+const T72 = C('n5a') + .33 * D('n5a'), T144 = C('n5a') + .56 * D('n5a'), T216 = C('n5a') + .80 * D('n5a');
+const CERT = C('n6a') + 1.6, SMS = C('n6a') + 3.6;
+const DEP = IN.s8 + .4;                            // refund deposit notification
+
+// ---------- renderer ----------
+const renderer = new THREE.WebGLRenderer({ canvas: $('gl'), antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(1080, 1920, false);
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9fb4cf); scene.fog = new THREE.Fog(0xb9c6d8, 60, 220);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .45;
+const camera = new THREE.PerspectiveCamera(42, 1080 / 1920, .02, 400);
+
+// ---------- textures ----------
+function ctex(w, h, draw, srgb = true) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); if (draw) draw(g, w, h);
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.userData = { c, g, w, h }; return t; }
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+const SKYD = ctex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#6f93c4'); gr.addColorStop(.7, '#c9d6e6'); gr.addColorStop(1, '#f3e2c8'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 14; i++) { const x = rnd() * w, y = rnd() * h * .5; const cg = g.createRadialGradient(x, y, 0, x, y, 80 + rnd() * 80); cg.addColorStop(0, 'rgba(255,255,255,.55)'); cg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = cg; g.fillRect(0, 0, w, h); } });
+const SKYN = ctex(1024, 512, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#050a18'); gr.addColorStop(.6, '#101d42'); gr.addColorStop(1, '#4a3a5e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(255,255,255,${.2 + rnd() * .5})`; g.fillRect(rnd() * w, rnd() * h * .5, 1.5, 1.5); } });
+function aptTex(floors, cols, num) {       // Korean apartment facade: white/beige bands, balcony glass, lit windows (emissive in a second canvas)
+  const W = 512, H = 1024, base = ctex(W, H), em = ctex(W, H);
+  const g = base.userData.g, e = em.userData.g; g.fillStyle = '#e9e5dc'; g.fillRect(0, 0, W, H); e.fillStyle = '#000'; e.fillRect(0, 0, W, H);
+  const fh = H / floors, cw = W / cols;
+  for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) { const x = c * cw, y = f * fh;
+    g.fillStyle = '#cfc9bd'; g.fillRect(x, y + fh * .86, cw, fh * .14);
+    g.fillStyle = '#5d6b7a'; g.fillRect(x + cw * .08, y + fh * .14, cw * .84, fh * .66);
+    const gr = g.createLinearGradient(x, y, x + cw, y + fh); gr.addColorStop(0, 'rgba(210,225,240,.55)'); gr.addColorStop(1, 'rgba(90,110,135,.2)'); g.fillStyle = gr; g.fillRect(x + cw * .08, y + fh * .14, cw * .84, fh * .66);
+    g.fillStyle = '#d9d4ca'; for (let k = 1; k < 4; k++) g.fillRect(x + cw * .08 + k * cw * .21, y + fh * .14, 2, fh * .66);
+    g.fillStyle = '#b9b3a7'; g.fillRect(x + cw * .06, y + fh * .62, cw * .88, 3);
+    if (rnd() < .45) { e.fillStyle = `rgba(255,${200 + rnd() * 30},${140 + rnd() * 40},1)`; e.fillRect(x + cw * .1, y + fh * .16, cw * .8, fh * .62); } }
+  g.fillStyle = '#3c6b8f'; g.font = '800 44px P'; g.textAlign = 'center'; if (num) g.fillText(num, W / 2, 40);
+  return [base, em]; }
+const [APT, APTE] = aptTex(15, 4, '101'); const [APT2, APT2E] = aptTex(15, 4, '');
+const SIDE = ctex(256, 1024, (g, w, h) => { g.fillStyle = '#e3ddd2'; g.fillRect(0, 0, w, h); g.fillStyle = '#c9c2b5'; for (let y = 0; y < h; y += h / 15) g.fillRect(0, y, w, 3);
+  g.fillStyle = '#3c6b8f'; g.fillRect(w * .35, 0, w * .3, h * .06); });
+const WP = ctex(512, 512, (g, w, h) => { g.fillStyle = '#efebe4'; g.fillRect(0, 0, w, h); for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${rnd() < .5 ? 255 : 140},${rnd() < .5 ? 250 : 130},${rnd() < .5 ? 240 : 120},.04)`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+WP.wrapS = WP.wrapT = THREE.RepeatWrapping; WP.repeat.set(3, 1.5);
+const WOOD = ctex(1024, 1024, (g, w, h) => { g.fillStyle = '#b48a60'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 8; i++) { const y = i * h / 8; g.fillStyle = `rgba(${120 + rnd() * 40},${80 + rnd() * 20},40,.18)`; g.fillRect(0, y, w, h / 8);
+    for (let k = 0; k < 50; k++) { g.strokeStyle = `rgba(90,55,25,${.05 + rnd() * .08})`; g.lineWidth = 1 + rnd() * 2; const yy = y + rnd() * h / 8; g.beginPath(); g.moveTo(0, yy); g.bezierCurveTo(w * .3, yy + rnd() * 6 - 3, w * .6, yy + rnd() * 6 - 3, w, yy); g.stroke(); }
+    g.fillStyle = 'rgba(60,35,15,.35)'; g.fillRect(0, y, w, 2); for (let x = (i % 2) * 300; x < w; x += 600) g.fillRect(x, y, 2, h / 8); } });
+WOOD.wrapS = WOOD.wrapT = THREE.RepeatWrapping; WOOD.repeat.set(3, 3);
+const ASPH = ctex(512, 512, (g, w, h) => { g.fillStyle = '#4a4d54'; g.fillRect(0, 0, w, h); for (let i = 0; i < 20000; i++) { const v = 60 + rnd() * 40; g.fillStyle = `rgb(${v},${v},${v + 4})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); } });
+ASPH.wrapS = ASPH.wrapT = THREE.RepeatWrapping; ASPH.repeat.set(40, 40);
+const BOXT = ctex(256, 256, (g, w, h) => { g.fillStyle = '#c49a66'; g.fillRect(0, 0, w, h); for (let i = 0; i < 3000; i++) { g.fillStyle = `rgba(120,80,40,${rnd() * .08})`; g.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  g.fillStyle = 'rgba(230,225,210,.75)'; g.fillRect(w * .44, 0, w * .12, h); g.fillStyle = '#5a4228'; g.font = '700 26px P'; g.textAlign = 'center'; g.fillText('이사', w * .25, h * .6); });
+const TRUCKT = ctex(512, 256, (g, w, h) => { g.fillStyle = '#eef0f2'; g.fillRect(0, 0, w, h); g.fillStyle = '#1f4f8a'; g.fillRect(0, h * .72, w, h * .1); g.fillStyle = '#1f4f8a'; g.font = '800 60px P'; g.textAlign = 'center'; g.fillText('포장이사', w / 2, h * .5); });
+function docTex(title, rows, foot, opt = {}) { return ctex(600, opt.h || 840, (g, w, h) => {
+  g.fillStyle = opt.tint || '#f5f2ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1f2a'; g.textAlign = 'center'; g.font = '800 36px P'; g.fillText(title, w / 2, 84);
+  if (opt.sub) { g.fillStyle = '#7a808c'; g.font = '500 22px P'; g.fillText(opt.sub, w / 2, 118); }
+  g.fillStyle = '#c9b27c'; g.fillRect(56, 136, w - 112, 3); g.textAlign = 'left';
+  rows.forEach(([k, v, col], i) => { const y = 196 + i * (opt.rh || 58); g.fillStyle = '#5a6070'; g.font = '600 25px P'; g.fillText(k, 60, y); g.fillStyle = col || '#1b1f2a'; g.font = '700 27px P'; g.textAlign = 'right'; g.fillText(v, w - 60, y); g.textAlign = 'left';
+    g.fillStyle = '#e2ddd2'; g.fillRect(60, y + 18, w - 120, 2); });
+  if (foot) { g.fillStyle = '#7a6230'; g.font = '700 24px P'; g.textAlign = 'center'; g.fillText(foot, w / 2, h - 50); }
+  if (opt.stamp) { g.strokeStyle = 'rgba(184,50,44,.8)'; g.lineWidth = 5; g.beginPath(); g.arc(w - 120, h - 150, 52, 0, 7); g.stroke(); g.fillStyle = 'rgba(184,50,44,.85)'; g.font = '800 24px P'; g.textAlign = 'center'; g.fillText('관리', w - 120, h - 156); g.fillText('사무소', w - 120, h - 128); } }); }
+const BILL_ROWS = [['일반관리비', '48,200원'], ['청소비', '12,400원'], ['경비비', '21,600원'], ['승강기 유지비', '4,300원'], ['장기수선충당금', '30,000원', '#1b1f2a'], ['전기료(세대)', '38,900원'], ['수도료(세대)', '14,700원'], ['난방비', '22,100원']];
+const BILL = docTex('관리비 고지서', BILL_ROWS, '가상 예시 · 개인정보 없음', { sub: '○○아파트 101동 ○○○호 · ○○월분', h: 840 });
+const DEED = docTex('등기사항증명서', [['표시', '○○아파트 101동'], ['소유자', '○○○ (집주인)'], ['', ''], ['', '']], '소유권 · 가상 예시', { sub: '건물 · 소유권에 관한 사항', tint: '#f1f3f6' });
+const CERTT = docTex('장기수선충당금 납부확인서', [['동·호', '101동 ○○○호'], ['납부 기간', '48개월'], ['월 부과액', '30,000원'], ['총 납부액', '1,440,000원', '#2f8a66']], '가상 예시', { sub: '○○아파트 관리사무소', stamp: true, rh: 66 });
+const OLDB = docTex('관리비 고지서', BILL_ROWS.slice(0, 6), '이전 아파트 · 가상 예시', { sub: '○○아파트 · 지난 고지서', tint: '#efe9dc' });
+function labelTex(txt, sub, col = '#f3e6c8') { return ctex(512, 160, (g, w, h) => { g.clearRect(0, 0, w, h); rr(g, 6, 10, w - 12, h - 20, 40); g.fillStyle = 'rgba(8,14,28,.88)'; g.fill(); g.strokeStyle = 'rgba(212,183,131,.85)'; g.lineWidth = 4; g.stroke();
+  g.fillStyle = col; g.font = '800 52px P'; g.textAlign = 'center'; g.fillText(txt, w / 2, sub ? 76 : 98); if (sub) { g.fillStyle = '#b9c0cc'; g.font = '600 28px P'; g.fillText(sub, w / 2, 122); } }); }
+function numTex(lines, col) { return ctex(1024, 512, (g, w, h) => { g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.fillStyle = col; lines.forEach(([txt, sz, y]) => { g.font = `800 ${sz}px P`; g.fillText(txt, w / 2, y); }); }); }
+const PHTEX = ctex(540, 1120);
+
+// ---------- materials & helpers ----------
+const M = {
+  asph: new THREE.MeshStandardMaterial({ map: ASPH, roughness: .8, color: 0xb0b4ba }),
+  walk: new THREE.MeshStandardMaterial({ color: 0x9a968e, roughness: .9 }),
+  grass: new THREE.MeshStandardMaterial({ color: 0x5d7a45, roughness: 1 }),
+  conc: new THREE.MeshStandardMaterial({ color: 0xbdb8b0, roughness: .85 }),
+  wall: new THREE.MeshStandardMaterial({ map: WP, roughness: .9, color: 0xdcd6cc }),
+  floor: new THREE.MeshStandardMaterial({ map: WOOD, roughness: .42 }),
+  white: new THREE.MeshStandardMaterial({ color: 0xdedad2, roughness: .45 }),
+  metal: new THREE.MeshStandardMaterial({ color: 0xa9afb8, roughness: .3, metalness: .95 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xc9ccd2, roughness: .28, metalness: 1 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1c1f26, roughness: .5, metalness: .3 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x0c0d11, roughness: .3, metalness: .3 }),
+  box: new THREE.MeshStandardMaterial({ map: BOXT, roughness: .85 }),
+  desk: new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: .35 }),
+  oak: new THREE.MeshStandardMaterial({ color: 0xcfae84, roughness: .4 }),
+  glass: new THREE.MeshPhysicalMaterial({ color: 0xbfd4e6, roughness: .05, transparent: true, opacity: .22, metalness: .1, depthWrite: false }),
+  leaf: new THREE.MeshStandardMaterial({ color: 0x4f7a3e, roughness: .9 }),
+  trunk: new THREE.MeshStandardMaterial({ color: 0x5a4030, roughness: .9 }),
+};
+const add = (o, x, y, z, cast = true, parent = scene) => { o.position.set(x, y, z); o.castShadow = cast; o.receiveShadow = true; parent.add(o); return o; };
+const box = (w, h, d, m, x, y, z, cast = true, parent = scene) => add(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m), x, y, z, cast, parent);
+const cyl = (r1, r2, h, m, x, y, z, parent = scene, seg = 24) => add(new THREE.Mesh(new THREE.CylinderGeometry(r1, r2, h, seg), m), x, y, z, true, parent);
+const plane = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
+const basic = (tx, extra = {}) => new THREE.MeshBasicMaterial({ map: tx, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, ...extra });
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const sprite = (tex, w, h) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false })); s.scale.set(w, h, 1); s.renderOrder = 20; scene.add(s); return s; };
+function num3d(tex, w, h, col, parent = scene) { const g = new THREE.Group(); parent.add(g); const mats = [];
+  for (let i = 0; i < 7; i++) { const m = basic(tex, { color: i === 0 ? 0xffffff : new THREE.Color(col).multiplyScalar(.35 + .05 * i), opacity: 1 }); mats.push(m); const p = plane(w, h, m); p.position.z = -i * .012 * w; p.renderOrder = 10 - i; g.add(p); }
+  g.userData.mats = mats; return g; }
+const setOp = (g, o) => { g.visible = o > .003; g.userData.mats.forEach(m => m.opacity = o); };
+
+// ---------- apartment complex (origin) ----------
+const ground = add(plane(600, 600, M.asph), 0, 0, 0, false); ground.rotation.x = -Math.PI / 2;
+const skyP = plane(700, 260, new THREE.MeshBasicMaterial({ map: SKYD, toneMapped: false, fog: false })); skyP.position.set(0, 90, -260); scene.add(skyP);
+const strips = [box(60, .18, 4, M.walk, 0, .09, 6, false), box(60, .2, 3, M.grass, 0, .1, 2.5, false)];
+const TW = 14, TD = 9, FH = 2.9, NF = 15, TH = NF * FH;
+function tower(x, z, ry, tex, em, scale = 1) { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; g.scale.setScalar(scale); scene.add(g);
+  const fm = new THREE.MeshStandardMaterial({ map: tex, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0, roughness: .7 });
+  const sm = new THREE.MeshStandardMaterial({ map: SIDE, roughness: .8 });
+  const top = new THREE.MeshStandardMaterial({ color: 0x8f9a96, roughness: .9 });
+  const m = new THREE.Mesh(new THREE.BoxGeometry(TW, TH, TD), [sm, sm, top, sm, fm, fm]); m.position.y = TH / 2; m.castShadow = m.receiveShadow = true; g.add(m);
+  box(TW * .3, 2.2, TD * .4, M.conc, 0, TH + 1.1, 0, true, g); g.userData.fm = fm; return g; }
+const bg = [[-26, -30, .2, APT2, APT2E], [24, -34, -.25, APT2, APT2E], [-48, -60, .3, APT2, APT2E], [46, -64, -.3, APT2, APT2E], [0, -80, 0, APT2, APT2E], [-14, -110, .1, APT2, APT2E], [18, -115, -.1, APT2, APT2E]].map(([x, z, r, a, e]) => tower(x, z, r, a, e));
+const trees = new THREE.Group(); scene.add(trees);
+for (let i = 0; i < 18; i++) { const x = -28 + i * 3.4 + rnd(), z = 3 + rnd() * .6; if (Math.abs(x + 3.6) < 2.5) continue; cyl(.12, .16, 2.2, M.trunk, x, 1.2, z, trees); const l = add(new THREE.Mesh(new THREE.SphereGeometry(1.1 + rnd() * .4, 14, 10), M.leaf), x, 3.0, z, true, trees); l.scale.y = 1.2; }
+// main tower (sectionable) at z = -8: front face z = -3.5
+const MT = new THREE.Group(); MT.position.set(0, 0, -8); scene.add(MT);
+const mtF = new THREE.MeshStandardMaterial({ map: APT, emissiveMap: APTE, emissive: 0xffffff, emissiveIntensity: 0, roughness: .7, transparent: true });
+const mtS = new THREE.MeshStandardMaterial({ map: SIDE, roughness: .8, color: 0xffffff });
+const roofM = new THREE.MeshStandardMaterial({ color: 0x8f9a96, roughness: .95 });
+// shell: back + sides + roof (kept), front panel separate (slides)
+const shellBack = box(TW, TH, .3, mtS, 0, TH / 2, -TD / 2 + .15, true, MT);
+const sideL = box(.3, TH, TD, mtS, -TW / 2 + .15, TH / 2, 0, true, MT), sideR = box(.3, TH, TD, mtS, TW / 2 - .15, TH / 2, 0, true, MT);
+const roof = box(TW, .35, TD, roofM, 0, TH + .17, 0, true, MT);
+const front = new THREE.Group(); MT.add(front); const frontM = new THREE.Mesh(new THREE.BoxGeometry(TW, TH, .3), [mtS, mtS, mtS, mtS, mtF, mtS]); frontM.position.set(0, TH / 2, TD / 2 - .15); frontM.castShadow = frontM.receiveShadow = true; front.add(frontM);
+const slabM = new THREE.MeshStandardMaterial({ color: 0xc9c4bb, roughness: .8 });
+const unitWall = new THREE.MeshStandardMaterial({ color: 0xe9e3d8, roughness: .9 });
+const unitFloor = new THREE.MeshStandardMaterial({ color: 0xa98460, roughness: .6 });
+for (let f = 0; f < NF; f++) { const y = f * FH; box(TW - .6, .22, TD - .6, slabM, 0, y + .11, 0, true, MT); box(TW - .6, .02, TD - .8, unitFloor, 0, y + .23, -.1, false, MT);
+  [-4.2, 4.2].forEach(x => box(.15, FH - .22, TD - .8, unitWall, x, y + FH / 2 + .1, -.1, true, MT));
+  [-5.6, 5.6].forEach(x => { const l = new THREE.PointLight(0xffe2bf, 1.6, 5, 2); l.position.set(x, y + FH - .5, 0); if (f % 3 === 0) MT.add(l); });
+  [-6.1, -5.0, 5.0, 6.1].forEach((x, k) => { const sofa = box(1.1, .45, .5, new THREE.MeshStandardMaterial({ color: [0x7a8a9a, 0xb9a68a, 0x5d6f58, 0x9a7a6a][(f + k) % 4], roughness: .9 }), x, y + .45, -2.6 + (k % 2) * .8, true, MT); }); }
+// elevator core (center) with machine room on roof
+const coreM = new THREE.MeshStandardMaterial({ color: 0x9aa2ad, roughness: .6, transparent: true, opacity: .35, depthWrite: false });
+const core = box(2.6, TH, 2.6, coreM, 0, TH / 2, -1.5, false, MT);
+const cabM = new THREE.MeshStandardMaterial({ color: 0xd8c7a0, roughness: .3, metalness: .6, emissive: 0xffd08a, emissiveIntensity: .3 });
+const cab = box(1.8, 2.3, 1.8, cabM, 0, 10, -1.5, true, MT);
+const ropeM = new THREE.MeshStandardMaterial({ color: 0x3a3a3a, roughness: .5, metalness: .6 });
+const ropes = [-.3, 0, .3].map(x => cyl(.025, .025, 1, ropeM, x, 0, -1.5, MT, 6));
+const machineRoom = box(3.2, 2.4, 3.2, new THREE.MeshStandardMaterial({ color: 0xcfc8bb, roughness: .8, transparent: true, opacity: .5, depthWrite: false }), 0, TH + 1.55, -1.5, false, MT);
+const motorM = new THREE.MeshStandardMaterial({ color: 0x7a4a30, roughness: .8, metalness: .4 });
+const motor = cyl(.5, .5, 1.1, motorM, -.4, TH + 1.0, -1.5, MT); motor.rotation.z = Math.PI / 2;
+const sheave = cyl(.55, .55, .25, motorM, .5, TH + 1.0, -1.5, MT); sheave.rotation.z = Math.PI / 2;
+// water risers (right of core) + branch pipes
+const pipeM = new THREE.MeshStandardMaterial({ color: 0x8a4e2c, roughness: .85, metalness: .3, emissive: 0x2a8cff, emissiveIntensity: 0 });
+const risers = [1.8, 2.2].map(x => cyl(.14, .14, TH, pipeM, x, TH / 2, -2.4, MT, 12));
+for (let f = 0; f < NF; f++) { const b = cyl(.07, .07, 3.6, pipeM, 3.9, f * FH + .6, -2.4, MT, 8); b.rotation.z = Math.PI / 2; }
+// exterior wall ageing layer (over side walls) and roof waterproofing layer
+const stain = ctex(256, 1024, (g, w, h) => { g.clearRect(0, 0, w, h); for (let i = 0; i < 40; i++) { const x = rnd() * w, y = rnd() * h; const gr = g.createLinearGradient(x, y, x, y + 160); gr.addColorStop(0, 'rgba(70,60,45,.55)'); gr.addColorStop(1, 'rgba(70,60,45,0)'); g.fillStyle = gr; g.fillRect(x, y, 6 + rnd() * 12, 160); }
+  for (let i = 0; i < 20; i++) { g.strokeStyle = 'rgba(60,50,40,.6)'; g.lineWidth = 2; g.beginPath(); let x = rnd() * w, y = rnd() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (rnd() - .5) * 30; y += 20 + rnd() * 20; g.lineTo(x, y); } g.stroke(); } });
+const stainM = new THREE.MeshStandardMaterial({ map: stain, transparent: true, opacity: 1, depthWrite: false, roughness: .9 });
+const stL = add(plane(TD, TH, stainM), -TW / 2 - .01, TH / 2, 0, false, MT); stL.rotation.y = -Math.PI / 2;
+const stR = add(plane(TD, TH, stainM), TW / 2 + .01, TH / 2, 0, false, MT); stR.rotation.y = Math.PI / 2;
+const stF = add(plane(TW, TH, stainM), 0, TH / 2, TD / 2 + .02, false, front);
+const paintM = new THREE.MeshStandardMaterial({ color: 0xf1ede5, roughness: .6, transparent: true, opacity: 0, depthWrite: false });
+const pL = add(plane(TD, TH, paintM), -TW / 2 - .02, TH / 2, 0, false, MT); pL.rotation.y = -Math.PI / 2; pL.scale.y = 0;
+const roofCrack = ctex(512, 512, (g, w, h) => { g.fillStyle = '#7f8482'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3e3f3c'; g.lineWidth = 3; for (let i = 0; i < 18; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 8; k++) { x += (rnd() - .5) * 60; y += (rnd() - .5) * 60; g.lineTo(x, y); } g.stroke(); } });
+const roofOld = add(plane(TW - .2, TD - .2, new THREE.MeshStandardMaterial({ map: roofCrack, roughness: .95 })), 0, TH + .36, 0, false, MT); roofOld.rotation.x = -Math.PI / 2;
+const roofNewM = new THREE.MeshStandardMaterial({ color: 0x3f8a62, roughness: .35, metalness: .05 });
+const roofNew = add(plane(TW - .2, TD - .2, roofNewM), 0, TH + .37, 0, false, MT); roofNew.rotation.x = -Math.PI / 2; roofNew.scale.set(.001, 1, 1);
+// ground section + reserve vault (S3)
+const earth = box(120, 10, 60, new THREE.MeshStandardMaterial({ color: 0x5a4a3c, roughness: 1 }), 0, -5.01, -33.3, false);
+const earthTop = box(120, .4, 60, new THREE.MeshStandardMaterial({ color: 0x7a7468, roughness: .9 }), 0, -.2, -33.3, false);
+const vault = new THREE.Group(); vault.position.set(0, -4.6, -2.6); scene.add(vault);
+box(10, .2, 2.2, new THREE.MeshStandardMaterial({ color: 0x1c2438, roughness: .4, metalness: .6 }), 0, 0, 0, true, vault);
+const vglass = box(10, 4.2, 2.2, M.glass, 0, 2.2, 0, false, vault);
+const vframe = new THREE.MeshStandardMaterial({ color: 0xb89a62, roughness: .3, metalness: 1 });
+[[-5, -1.1], [5, -1.1], [-5, 1.1], [5, 1.1]].forEach(([x, z]) => box(.08, 4.2, .08, vframe, x, 2.2, z, true, vault));
+const ingotM = new THREE.MeshStandardMaterial({ color: 0xd4b783, roughness: .25, metalness: 1 });
+const ingots = []; for (let i = 0; i < 48; i++) { const col = i % 12, row = Math.floor(i / 12); const b = box(.68, .34, .9, ingotM, -4.1 + col * .745, .28 + row * .38, 0, true, vault); b.userData.i = i; ingots.push(b); }
+const vaultGlow = new THREE.PointLight(0xffd38a, 0, 10, 2); vaultGlow.position.set(0, 2.5, 1.6); vault.add(vaultGlow);
+const vtex = numTex([['장기수선충당금 적립', 110, 300]], '#f3e6c8'); const vlabel = add(plane(3.6, 1.8, basic(vtex)), 0, 3.3, 1.15, false, vault);
+// labels for S3
+const LB = [['엘리베이터', '주요 부품 교체', V(-3.2, TH + 6.0, 0)], ['공용 배관', '노후 배관 교체', V(4.2, TH * .55, 2)], ['외벽', '보수·도장', V(-3.8, TH * .3, 4)], ['옥상', '방수공사', V(4.2, TH + 3.0, 2)]].map(([a, b, p]) => ({ s: sprite(labelTex(a, b), 8.5, 2.65), p }));
+// moving truck + boxes (in front of main tower)
+const TR = new THREE.Group(); TR.position.set(-3.6, 0, 7.2); TR.rotation.y = Math.PI / 2; scene.add(TR);
+box(2.2, 2.4, 4.4, new THREE.MeshStandardMaterial({ map: TRUCKT, roughness: .5 }), 0, 1.9, -.8, true, TR);
+box(2.2, 1.7, 1.6, new THREE.MeshStandardMaterial({ color: 0xf4f4f2, roughness: .3, metalness: .2 }), 0, 1.35, 2.2, true, TR);
+box(2.0, .8, .05, new THREE.MeshPhysicalMaterial({ color: 0x223040, roughness: .05, clearcoat: 1 }), 0, 1.75, 3.01, false, TR);
+[[-1.0, 2.0], [1.0, 2.0], [-1.0, -1.6], [1.0, -1.6], [-1.0, -.4], [1.0, -.4]].forEach(([x, z]) => { const w = cyl(.42, .42, .3, M.black, x, .42, z, TR); w.rotation.z = Math.PI / 2; });
+const ladder = box(.5, .08, 7, M.metal, 1.2, 3.4, -2, true, TR); ladder.rotation.x = -.5;
+const boxes = []; [[-.2, 7.2, .0], [.5, 7.3, .3], [.15, 7.0, .4], [1.2, 7.1, 0], [.9, 7.5, .6]].forEach(([x, z, y], i) => boxes.push(box(.7, .55, .55, M.box, x + 1, .28 + (i > 2 ? .55 : 0) * (i % 2), z + .3, true)));
+const N144 = num3d(numTex([['144만 원', 280, 330]], '#ff8f87'), 14, 7, 0xd0605a); N144.position.set(0, 16, -2);
+
+// ---------- empty apartment interior (X=70) ----------
+const RM = new THREE.Group(); RM.position.set(70, 0, 0); scene.add(RM);
+{ const fl = plane(6, 6, M.floor); fl.rotation.x = -Math.PI / 2; fl.position.y = .01; fl.receiveShadow = true; RM.add(fl);
+  add(plane(6, 2.6, M.wall), 0, 1.3, -3, false, RM); const lw = add(plane(6, 2.6, M.wall), -3, 1.3, 0, false, RM); lw.rotation.y = Math.PI / 2;
+  const cw = add(plane(6, 6, M.white), 0, 2.6, 0, false, RM); cw.rotation.x = Math.PI / 2;
+  const win = add(plane(2.6, 1.8, new THREE.MeshBasicMaterial({ color: 0xfff3dd, toneMapped: false })), 3, 1.35, -.5, false, RM); win.rotation.y = -Math.PI / 2;
+  box(.1, .08, 2.8, M.white, 2.98, .45, -.5, true, RM); }
+const sunIn = new THREE.DirectionalLight(0xffe4c0, 2.2); sunIn.position.set(8, 3.5, -.2); sunIn.target.position.set(0, 0, -.5); sunIn.castShadow = true; sunIn.shadow.mapSize.set(1024, 1024); Object.assign(sunIn.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 }); RM.add(sunIn, sunIn.target);
+const roomFill = new THREE.PointLight(0xfff0dc, 3, 8, 1.6); roomFill.position.set(0, 2.3, 1); RM.add(roomFill);
+box(.6, .45, .45, M.box, -2.2, .23, -2.3, true, RM); box(.6, .45, .45, M.box, -2.2, .68, -2.3, true, RM);
+const roomBill = add(plane(.42, .59, new THREE.MeshStandardMaterial({ map: BILL, roughness: .85 })), .3, .016, .6, false, RM); roomBill.rotation.set(-Math.PI / 2, 0, .35);
+const keys = new THREE.Group(); RM.add(keys); keys.position.set(-.5, .01, .9); cyl(.05, .05, .01, M.steel, 0, 0, 0, keys); box(.12, .006, .035, M.steel, .09, 0, 0, true, keys);
+const N144r = num3d(numTex([['144만 원', 280, 330]], '#ff8f87'), 1.0, .5, 0xd0605a, RM); N144r.position.set(.3, 1.35, .3);
+
+// ---------- desk set (X=40): bills, deed, model, calendar, phone ----------
+const DS = new THREE.Group(); DS.position.set(40, 0, 0); scene.add(DS);
+box(3, .06, 2, M.desk, 0, .75, 0, true, DS); box(3, .02, 2, new THREE.MeshStandardMaterial({ color: 0x24314a, roughness: .9 }), 0, .02, 0, false, DS);
+add(plane(8, 5, new THREE.MeshStandardMaterial({ color: 0x1a2236, roughness: .9 })), 0, 2, -1.2, false, DS);
+const dl = new THREE.SpotLight(0xffe6c4, 40, 6, .6, .7, 1.5); dl.position.set(-.8, 2.2, .8); dl.target.position.set(0, .75, 0); dl.castShadow = true; dl.shadow.mapSize.set(1024, 1024); dl.shadow.radius = 4; DS.add(dl, dl.target);
+const dfill = new THREE.PointLight(0x9fb8ff, 1.5, 4, 2); dfill.position.set(1.2, 1.5, .6); DS.add(dfill);
+const billMain = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: BILL, roughness: .85 })), 0, .781, 0, false, DS); billMain.rotation.set(-Math.PI / 2, 0, 0);
+const rowY = i => .21 - (196 + i * 58 - 8) / 840 * .42;       // bill row → local z on the desk plane
+const dimM = new THREE.MeshBasicMaterial({ color: 0x05070b, transparent: true, opacity: 0, depthWrite: false });
+const dimTop = add(plane(.3, .2, dimM), 0, .782, 0, false, DS), dimBot = add(plane(.3, .2, dimM), 0, .782, 0, false, DS); dimTop.rotation.x = dimBot.rotation.x = -Math.PI / 2;
+const hlM = new THREE.MeshBasicMaterial({ color: 0xd4b783, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+const hlRow = add(plane(.28, .034, hlM), 0, .7825, 0, false, DS); hlRow.rotation.x = -Math.PI / 2;
+const rewBills = []; for (let i = 0; i < 12; i++) { const b = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: BILL, roughness: .85, side: THREE.DoubleSide })), 0, .79 + i * .004, 0, false, DS); b.rotation.x = -Math.PI / 2; rewBills.push(b); }
+// deed + small model + tokens (S4)
+const deed = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: DEED, roughness: .85 })), -.19, .781, .08, false, DS); deed.rotation.set(-Math.PI / 2, 0, .05);
+const billR = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: BILL, roughness: .85 })), .19, .781, .08, false, DS); billR.rotation.set(-Math.PI / 2, 0, -.05);
+const model = new THREE.Group(); model.position.set(0, .78, -.3); model.scale.setScalar(.6); DS.add(model);
+{ const m = new THREE.Mesh(new THREE.BoxGeometry(.22, .6, .14), [new THREE.MeshStandardMaterial({ map: SIDE, roughness: .8 }), new THREE.MeshStandardMaterial({ map: SIDE, roughness: .8 }), roofM, roofM, new THREE.MeshStandardMaterial({ map: APT, roughness: .7 }), new THREE.MeshStandardMaterial({ map: APT, roughness: .7 })]); m.position.y = .3; m.castShadow = true; model.add(m);
+  box(.36, .02, .26, new THREE.MeshStandardMaterial({ color: 0x1c2438, roughness: .4, metalness: .6 }), 0, .01, 0, true, model); }
+const deedGlow = new THREE.PointLight(0xffd38a, 0, 1, 2); deedGlow.position.set(-.19, .95, .08); DS.add(deedGlow);
+const tokM = new THREE.MeshStandardMaterial({ color: 0xd4b783, roughness: .25, metalness: 1, emissive: 0x7a5a20, emissiveIntensity: .3 });
+const toks = []; for (let i = 0; i < 6; i++) toks.push(box(.05, .012, .03, tokM, 0, 0, 0, true, DS));
+// stack (S5) + calendar
+const stackBills = []; for (let i = 0; i < 72; i++) { const b = box(.3, .003, .42, new THREE.MeshStandardMaterial({ color: i % 12 === 11 ? 0xe9dcc0 : 0xf2efe8, roughness: .9 }), .16, .78 + i * .0042, .08, true, DS); b.rotation.y = (rnd() - .5) * .08; stackBills.push(b); }
+const topBill = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: BILL, roughness: .85 })), 0, 0, 0, false, DS); topBill.rotation.x = -Math.PI / 2;
+const calT = ctex(300, 360); function drawCal(y, m) { const { g, w, h } = calT.userData; g.fillStyle = '#f5f2ec'; g.fillRect(0, 0, w, h); g.fillStyle = '#b8322c'; g.fillRect(0, 0, w, 80);
+  g.fillStyle = '#fff'; g.font = '800 44px P'; g.textAlign = 'center'; g.fillText(`${y}년차`, w / 2, 56); g.fillStyle = '#1b1f2a'; g.font = '800 150px P'; g.fillText(`${m}`, w / 2, 250); g.fillStyle = '#7a808c'; g.font = '600 30px P'; g.fillText('개월 납부', w / 2, 310); calT.needsUpdate = true; }
+const cal = new THREE.Group(); DS.add(cal); cal.position.set(-.16, .78, -.2);
+box(.32, .02, .14, M.dark, 0, .01, 0, true, cal); const calP = add(plane(.26, .312, new THREE.MeshStandardMaterial({ map: calT, roughness: .8 })), 0, .17, 0, false, cal); calP.rotation.x = -.25;
+const GLOW5 = new THREE.PointLight(0xffd38a, 0, 1.2, 2); GLOW5.position.set(.25, 1.2, .1); DS.add(GLOW5);
+// phone (S1 notification, S6 SMS, S7 call, S8 deposit)
+const phone = new THREE.Group(); DS.add(phone); phone.position.set(0, .783, .05);
+const phBody = new THREE.Mesh(new THREE.BoxGeometry(.076, .008, .158), M.black); phBody.castShadow = true; phone.add(phBody);
+const phEdge = new THREE.Mesh(new THREE.BoxGeometry(.078, .006, .16), M.metal); phEdge.position.y = -.001; phone.add(phEdge);
+const phScr = plane(.07, .152, new THREE.MeshBasicMaterial({ map: PHTEX, toneMapped: false })); phScr.rotation.x = -Math.PI / 2; phScr.position.y = .0042; phone.add(phScr);
+const oldBill = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: OLDB, roughness: .85 })), -.07, .781, -.13, false, DS); oldBill.rotation.set(-Math.PI / 2, 0, .12);
+
+// ---------- management office (X=100) ----------
+const OF = new THREE.Group(); OF.position.set(100, 0, 0); scene.add(OF);
+{ const fl = plane(8, 6, new THREE.MeshStandardMaterial({ color: 0xb8b2a6, roughness: .5 })); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; OF.add(fl);
+  add(plane(8, 3, new THREE.MeshStandardMaterial({ color: 0xe6e1d6, roughness: .9 })), 0, 1.5, -2.5, false, OF);
+  const sign = ctex(1024, 200, (g, w, h) => { g.fillStyle = '#1f3b5e'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = '800 96px P'; g.textAlign = 'center'; g.fillText('관리사무소', w / 2, 132); });
+  add(plane(2.4, .47, new THREE.MeshStandardMaterial({ map: sign, roughness: .5 })), 0, 2.3, -2.48, false, OF);
+  [-2.4, -1.2, 1.2, 2.4].forEach(x => { box(1.0, 1.9, .35, new THREE.MeshStandardMaterial({ color: 0x8a6a4e, roughness: .6 }), x, .95, -2.3, true, OF);
+    for (let k = 0; k < 4; k++) box(.9, .3, .3, new THREE.MeshStandardMaterial({ color: [0x3c6b8f, 0xb8322c, 0xd4b783, 0x5d6f58][(k + (x > 0 ? 1 : 0)) % 4], roughness: .8 }), x, .3 + k * .45, -2.25, true, OF); }); }
+const counter = box(3.2, 1.0, .6, new THREE.MeshStandardMaterial({ color: 0xd9d2c4, roughness: .4 }), 0, .5, -.4, true, OF); box(3.3, .05, .7, M.oak, 0, 1.025, -.4, true, OF);
+const monitor = box(.5, .32, .03, M.black, -.8, 1.3, -.55, true, OF); box(.05, .2, .05, M.black, -.8, 1.12, -.55, true, OF);
+const mscr = add(plane(.46, .28, new THREE.MeshBasicMaterial({ color: 0x9fc4ff, toneMapped: false })), -.8, 1.3, -.534, false, OF);
+const certP = add(plane(.3, .42, new THREE.MeshStandardMaterial({ map: CERTT, roughness: .85 })), 0, 1.052, -.4, false, OF); certP.rotation.x = -Math.PI / 2;
+const ofL = new THREE.PointLight(0xfff2dc, 6, 8, 1.6); ofL.position.set(0, 2.6, .8); ofL.castShadow = true; ofL.shadow.mapSize.set(1024, 1024); OF.add(ofL);
+const bell = cyl(.05, .06, .05, M.steel, .9, 1.075, -.3, OF);
+
+// ---------- lights ----------
+const hemi = new THREE.HemisphereLight(0xcfe0ff, 0x6a5a48, .6); scene.add(hemi);
+const sun = new THREE.DirectionalLight(0xfff0d8, 2.2); sun.position.set(-30, 45, 40); sun.target.position.set(0, 10, -6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 40, bottom: -12, far: 160 }); sun.shadow.bias = -.0006; sun.shadow.radius = 3; scene.add(sun, sun.target);
+
+// ---------- phone screens ----------
+function drawPhone(mode, t) {
+  const { g, w, h } = PHTEX.userData; const dark = mode !== 'sms';
+  g.fillStyle = dark ? '#0f1420' : '#f4f3f0'; g.fillRect(0, 0, w, h);
+  g.fillStyle = dark ? '#e8e8e8' : '#1b1f2a'; g.font = '600 24px P'; g.textAlign = 'left'; g.fillText(mode === 'dep' ? '19:20' : '10:42', 36, 46); g.textAlign = 'right'; g.fillText('●●●  ▮', w - 36, 46); g.textAlign = 'left';
+  const notif = (y, title, line1, line2, col, p = 1) => { g.globalAlpha = p; rr(g, 22, y - 30 * (1 - p), w - 44, 190, 28); g.fillStyle = 'rgba(240,240,240,.96)'; g.fill();
+    g.fillStyle = col; rr(g, 44, y + 26 - 30 * (1 - p), 56, 56, 14); g.fill(); g.fillStyle = '#fff'; g.font = '800 30px P'; g.textAlign = 'center'; g.fillText('₩', 72, y + 66 - 30 * (1 - p)); g.textAlign = 'left';
+    g.fillStyle = '#5a6070'; g.font = '600 22px P'; g.fillText(title, 116, y + 44 - 30 * (1 - p)); g.fillStyle = '#111'; g.font = '800 34px P'; g.fillText(line1, 116, y + 92 - 30 * (1 - p)); g.fillStyle = '#5a6070'; g.font = '500 22px P'; g.fillText(line2, 116, y + 132 - 30 * (1 - p)); g.globalAlpha = 1; };
+  if (mode === 'dep1') { g.fillStyle = '#e8e8e8'; g.font = '300 150px P'; g.textAlign = 'center'; g.fillText('10:42', w / 2, 300); g.textAlign = 'left';
+    notif(420, '은행 · 지금', '입금 보증금 반환', '전세보증금 반환 입금 완료 (가상)', '#2f5fa8', eo(clamp((t - .9) / .35))); }
+  if (mode === 'dep') { g.fillStyle = '#e8e8e8'; g.font = '300 150px P'; g.textAlign = 'center'; g.fillText('19:20', w / 2, 300); g.textAlign = 'left';
+    notif(420, '은행 · 지금', '입금 1,440,000원', '장기수선충당금 반환 · 가상 사례', '#2f8a66', eo(clamp((t - DEP) / .35))); }
+  if (mode === 'sms') { g.fillStyle = 'rgba(0,0,0,.05)'; g.fillRect(0, 70, w, 100); g.fillStyle = '#1b1f2a'; g.font = '700 32px P'; g.textAlign = 'center'; g.fillText('집주인', w / 2, 132); g.textAlign = 'left';
+    const p = eo(clamp((t - SMS) / .4)); g.globalAlpha = p; const lines = ['안녕하세요. 거주 기간 동안', '대신 납부한 장기수선충당금', '납부확인서를 보내드립니다.', '확인 후 반환 부탁드립니다.'];
+    rr(g, 60, 250 + 20 * (1 - p), 160, 190, 18); g.fillStyle = '#e9e4da'; g.fill(); g.fillStyle = '#7a6230'; g.font = '700 20px P'; g.fillText('납부확인서', 80, 360 + 20 * (1 - p));
+    rr(g, 60, 460 + 20 * (1 - p), w - 100, 44 + lines.length * 42, 26); g.fillStyle = '#d4b783'; g.fill(); g.fillStyle = '#1b1f2a'; g.font = '600 26px P'; lines.forEach((l, i) => g.fillText(l, 84, 504 + 20 * (1 - p) + i * 42)); g.globalAlpha = 1; }
+  if (mode === 'call') { g.fillStyle = '#e8e8e8'; g.textAlign = 'center'; g.font = '600 30px P'; g.fillText('통화 중 · 00:' + String(Math.floor((t - C('n7a')) % 60)).padStart(2, '0'), w / 2, 260);
+    g.font = '800 44px P'; g.fillText('○○아파트', w / 2, 340); g.fillText('관리사무소', w / 2, 400); g.fillStyle = '#9aa3b2'; g.font = '500 24px P'; g.fillText('이전 거주지 · 납부 내역 문의', w / 2, 450);
+    [[150, '음소거'], [270, '키패드'], [390, '스피커']].forEach(([x, l]) => { g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.arc(x, 620, 52, 0, 7); g.fill(); g.fillStyle = '#ddd'; g.font = '500 22px P'; g.fillText(l, x, 706); });
+    g.fillStyle = '#d0453d'; g.beginPath(); g.arc(w / 2, 880, 60, 0, 7); g.fill(); g.textAlign = 'left'; }
+  PHTEX.needsUpdate = true;
+}
+
+// ---------- camera keys ----------
+const ds = (x, y, z) => V(40 + x, y, z), rm = (x, y, z) => V(70 + x, y, z), of = (x, y, z) => V(100 + x, y, z);
+const KEYS = [
+  [0, V(13, 3.2, 31), V(0, 10.5, -4), 50],
+  [SH1, V(7, 2.6, 24), V(-1.5, 9.5, -4), 50],
+  [SH1 + .01, rm(1.9, 1.75, 3.8), rm(.1, .7, .2), 46, 1],
+  [IN.s2, rm(1.2, 1.6, 3.0), rm(.3, .55, .5), 44],
+  [IN.s2 + .01, ds(0, 2.0, .35), ds(0, .78, 0), 40, 1],
+  [REW1, ds(0, 1.8, .3), ds(0, .78, 0), 40],
+  [HL - .3, ds(0, 1.75, .2), ds(0, .78, -.07), 40],
+  [HL + .5, ds(0, 1.6, .1), ds(0, .78, -.08), 40],
+  [IN.s3, ds(0, 1.56, .09), ds(0, .78, -.08), 40],
+  [IN.s3 + .01, V(0, 17, 74), V(0, 16, -6), 42, 1],
+  [RP[1], V(-11, 20, 64), V(0, 17, -6), 42],
+  [RP[3] + .9, V(6, 18, 62), V(0, 17, -6), 42],
+  [RP[3] + 2.0, V(0, -.6, 10.5), V(0, -2.6, -2.6), 46],
+  [IN.s4, V(1.0, -.9, 9.0), V(0, -2.7, -2.6), 46],
+  [IN.s4 + .01, ds(0, 1.95, .8), ds(0, .8, -.1), 38, 1],
+  [IN.s5, ds(0, 1.88, .74), ds(0, .8, -.1), 38],
+  [IN.s5 + .01, ds(.05, 1.6, 1.3), ds(0, .9, -.05), 38, 1],
+  [IN.s6, ds(.02, 1.55, 1.2), ds(0, .9, -.05), 38],
+  [IN.s6 + .01, of(.6, 1.7, 2.6), of(0, 1.2, -.6), 44, 1],
+  [SMS - .5, of(.1, 1.55, .7), of(0, 1.05, -.4), 40],
+  [SMS - .49, ds(.02, 1.14, .32), ds(0, .78, .05), 40, 1],
+  [IN.s7, ds(0, 1.1, .28), ds(0, .78, .05), 40],
+  [IN.s7 + .01, ds(0, 1.45, .6), ds(0, .78, -.03), 40, 1],
+  [IN.s8, ds(0, 1.4, .55), ds(0, .78, -.03), 40],
+  [IN.s8 + .01, ds(0, 1.12, .3), ds(0, .78, .05), 40, 1],
+  [IN.s8 + 1.8, ds(0, 1.1, .27), ds(0, .78, .05), 40],
+  [IN.s8 + 1.81, V(0, 10, 44), V(0, 18, -6), 42, 1],
+  [DURATION, V(0, 8, 52), V(0, 18, -6), 42],
+];
+const cp = new THREE.Vector3(), cl = new THREE.Vector3();
+function cam(t) {
+  let k = 0; while (k < KEYS.length - 1 && t >= KEYS[k + 1][0]) k++;
+  const a = KEYS[k], b = KEYS[Math.min(k + 1, KEYS.length - 1)];
+  const p = b === a ? 0 : eio(lin(t, a[0], b[0]));
+  cp.lerpVectors(a[1], b[1], p); cl.lerpVectors(a[2], b[2], p);
+  camera.position.copy(cp); camera.fov = mix(a[3], b[3], p); camera.updateProjectionMatrix(); camera.lookAt(cl);
+  let dip = 0; for (const q of KEYS) if (q[4] && t >= q[0]) dip = Math.max(dip, 1 - lin(t, q[0], q[0] + .3));
+  return dip;
+}
+
+// ---------- seek ----------
+let curSub = null, lastPhone = '', lastCal = '';
+function seek(t) {
+  const dip = cam(t);
+  const night = t >= IN.s8 + 1.8; const dayK = night ? 0 : 1;
+  scene.background.setHex(night ? 0x070c1a : 0x9fb4cf); skyP.material.map = night ? SKYN : SKYD; scene.fog.color.setHex(night ? 0x0b1226 : 0xb9c6d8);
+  sun.intensity = night ? .25 : 2.2; hemi.intensity = night ? .25 : .6; sun.color.setHex(night ? 0x9fb4ff : 0xfff0d8);
+  mtF.emissiveIntensity = night ? .9 : 0; bg.forEach(b => b.userData.fm.emissiveIntensity = night ? .8 : 0);
+  // S1: 144 number + truck
+  const s1 = t < SH1; N144.visible = s1; setOp(N144, s1 ? eo(lin(t, 0, .3)) : 0); N144.scale.setScalar(.85 + .15 * eo(lin(t, 0, .4)) + .02 * t);
+  TR.position.x = -3.6 + (t > 1.4 && t < SH1 ? -eio(lin(t, 1.4, SH1)) * 6 : 0);
+  setOp(N144r, t >= SH1 && t < IN.s2 ? eoE(lin(t, SH1 + .9, SH1 + 1.5)) : 0); N144r.position.y = .72 + .2 * eo(lin(t, SH1 + .9, SH1 + 1.5)); N144r.rotation.y = -.35;
+  // S2: rewind stack + highlight
+  rewBills.forEach((b, i) => { const p = lin(t, IN.s2 + i * .09, IN.s2 + i * .09 + .35); b.visible = t >= IN.s2 && t < REW1 + .2 && p < 1;
+    b.position.set(Math.sin(i * 1.7) * .25 * p, .79 + i * .003 + .3 * p, -.2 * p); b.rotation.set(-Math.PI / 2 + 1.2 * p, 0, (i % 2 ? 1 : -1) * p * .8); });
+  const hl = lin(t, HL, HL + .4) * (t < IN.s3 ? 1 : 0);
+  const zr = rowY(4); dimM.opacity = .62 * hl; dimTop.scale.set(1, (.21 - (zr + .02)) / .2, 1); dimTop.position.set(0, .782, -((.21 + zr + .02) / 2)); dimTop.position.z = (-.21 + (zr - .02)) / 2 * -1;
+  // place dims: top part covers z from -.21 to zr-.02 (rows above), bottom covers zr+.02 .. .21 (rows below)
+  { const zt0 = -.21, zt1 = -zr - .018, zb0 = -zr + .018, zb1 = .21; dimTop.scale.y = (zt1 - zt0) / .2; dimTop.position.z = (zt0 + zt1) / 2; dimBot.scale.y = (zb1 - zb0) / .2; dimBot.position.z = (zb0 + zb1) / 2; hlRow.position.z = -zr; }
+  hlM.opacity = .22 * hl; billMain.visible = t >= IN.s2 && t < IN.s3 + .1;
+  // S3: tower section
+  const s3 = t >= IN.s3 && t < IN.s4; const sp = s3 ? eio(lin(t, SPLIT, SPLIT + 1.3)) : 0;
+  front.position.z = 9 * sp; front.position.y = -2 * sp; mtF.opacity = 1 - sp; stainM.opacity = 1; frontM.visible = sp < .99; stF.visible = sp < .99;
+  [mtS].forEach(m => m); frontM.material.forEach(m => { m.transparent = true; m.opacity = 1 - sp; });
+  ground.visible = !s3; trees.visible = TR.visible = !s3; boxes.forEach(b => b.visible = !s3); strips.forEach(b => b.visible = !s3); earth.visible = earthTop.visible = vault.visible = s3;
+  const rep = RP.map(a => s3 ? eio(lin(t, a, a + 1.0)) : 1);
+  motorM.color.setRGB(mix(.48, .78, rep[0]), mix(.29, .8, rep[0]), mix(.19, .84, rep[0])); motorM.metalness = mix(.3, 1, rep[0]); motorM.roughness = mix(.85, .25, rep[0]);
+  ropeM.color.setRGB(mix(.2, .6, rep[0]), mix(.18, .62, rep[0]), mix(.16, .66, rep[0]));
+  pipeM.color.setRGB(mix(.54, .85, rep[1]), mix(.3, .86, rep[1]), mix(.17, .88, rep[1])); pipeM.emissiveIntensity = s3 ? .5 * Math.sin(Math.PI * lin(t, RP[1], RP[1] + 1.0)) : 0;
+  stainM.opacity = s3 ? 1 - rep[2] : 0; paintM.opacity = s3 ? .9 * Math.sin(Math.PI * lin(t, RP[2], RP[2] + 1.0)) : 0; pL.scale.y = lin(t, RP[2], RP[2] + 1.0) || .001; pL.position.y = TH * pL.scale.y / 2;
+  roofNew.scale.x = s3 ? Math.max(.001, rep[3]) : 1; roofNew.position.x = -(TW - .2) / 2 * (1 - roofNew.scale.x);
+  const cy = 1.2 + (Math.sin(t * .6) * .5 + .5) * (TH - 4); cab.position.y = cy;
+  ropes.forEach(r => { const top = TH + .8, len = top - (cy + 1.15); r.scale.y = Math.max(.01, len); r.position.y = cy + 1.15 + len / 2; });
+  motor.rotation.x = t * 3 * rep[0]; sheave.rotation.x = t * 3 * rep[0];
+  const vf = s3 ? lin(t, SPLIT + .6, IN.s4 - .5) : 1; ingots.forEach((b, i) => { const p = eo(clamp(vf * 48 - i)); b.visible = p > 0; b.position.y = .28 + Math.floor(i / 12) * .38 + (1 - p) * 1.2; });
+  vaultGlow.intensity = s3 ? 6 * vf : 0; vlabel.material.opacity = s3 ? lin(t, SPLIT + .8, SPLIT + 1.3) : 0;
+  LB.forEach((L, i) => { const q = s3 ? eo(lin(t, RP[i] - .2, RP[i] + .2)) : 0; L.s.visible = q > .01; L.s.material.opacity = q; L.s.position.copy(MT.localToWorld(L.p.clone())); });
+  // S4: deed vs bill, tokens → model, deed glow
+  const s4 = t >= IN.s4 && t < IN.s5; deed.visible = billR.visible = model.visible = s4;
+  toks.forEach((k, i) => { const p = lin(t, C('n4a') + .3 + i * .22, C('n4a') + 1.1 + i * .22); k.visible = s4 && p > 0 && p < 1; const a = V(.19, .8, .08), b = V(0, .86, -.3);
+    k.position.lerpVectors(a, b, eio(p)); k.position.y += .14 * Math.sin(Math.PI * p); k.rotation.y = p * 3; });
+  deedGlow.intensity = s4 ? 2.5 * lin(t, R4, R4 + .4) : 0;
+  // S5: stack + calendar
+  const s5 = t >= IN.s5 && t < IN.s6; const mk = [[C('n5a') - .2, 0], [C('n5a') + .3, 12], [T72, 24], [T144, 48], [T216 - .25, 48], [T216, 72]]; let mo = 0; for (let j = 0; j < mk.length - 1; j++) if (t >= mk[j][0]) mo = mix(mk[j][1], mk[j + 1][1], eio(lin(t, mk[j][0], mk[j + 1][0]))); const months = s5 ? Math.round(t >= T216 ? 72 : mo) : 0;
+  stackBills.forEach((b, i) => { b.visible = s5 && i < months; }); cal.visible = s5;
+  topBill.visible = s5 && months > 0; topBill.position.set(.16, .782 + months * .0042, .08);
+  const yr = Math.max(1, Math.ceil(months / 12)); const ck = `${yr}-${months}`; if (s5 && ck !== lastCal) { drawCal(yr, months); lastCal = ck; }
+  GLOW5.intensity = s5 ? 3 * lin(t, T144, T144 + .3) * (1 - lin(t, T216 - .2, T216)) : 0;
+  oldBill.visible = t >= IN.s7 && t < IN.s8;
+  // phone modes
+  let pm = 'dep1'; if (t >= IN.s2) pm = 'none'; if (t >= IN.s6) pm = 'sms'; if (t >= IN.s7) pm = 'call'; if (t >= IN.s8) pm = 'dep';
+  phone.visible = pm !== 'none' && (t < SH1 ? false : true);
+  if (t < IN.s2) { phone.parent !== RM && RM.add(phone); phone.position.set(-2.2, .913, -2.3); phone.rotation.set(0, .3, 0); }
+  else { phone.parent !== DS && DS.add(phone); phone.position.set(pm === 'call' ? .09 : 0, .783, pm === 'call' ? .03 : .05); phone.rotation.set(0, pm === 'call' ? -.25 : 0, 0); }
+  const pk = pm + Math.round(t * 20); if (pk !== lastPhone && pm !== 'none') { drawPhone(pm === 'dep1' ? 'dep1' : pm, pm === 'dep1' ? t - SH1 : t); lastPhone = pk; }
+  // S6 office cert slide
+  const cs = eio(lin(t, CERT - .4, CERT + .6)); certP.position.set(0, 1.052, mix(-.7, -.15, cs)); certP.rotation.z = mix(.3, 0, cs);
+  renderer.toneMappingExposure = night ? 1.0 : .9;
+  renderer.render(scene, camera);
+
+  // ---------- overlay ----------
+  const show = (id, a, b, fi = .3, fo = .3) => { const el = $(id); const o = Math.min(lin(t, a, a + fi), 1 - lin(t, b - fo, b)); el.style.opacity = o; return el; };
+  const rv = (el, at, dur = .6) => el.querySelectorAll('.mask>span').forEach((sp, j) => { const p = eoE(lin(t, at + j * .15, at + j * .15 + dur)); sp.style.transform = `translateY(${(1 - p) * 110}%)`; });
+  rv(show('o1', .2, IN.s2), .2);
+  show('o2', IN.s2 + .05, REW1 + .1, .1, .2); $('o2m').textContent = Math.max(1, Math.round(mix(1, 48, lin(t, IN.s2, REW1)))); $('rew').style.opacity = t >= IN.s2 && t < REW1 ? .8 : 0;
+  show('o2b', HL + .1, IN.s3);
+  show('o3', C('n3a') + D('n3a') * .5, IN.s4); show('o3n', C('n3a') + D('n3a') * .6, IN.s4);
+  rv(show('o4', C('n4a') + .1, R4 + .1), C('n4a') + .1);
+  $('dark').style.opacity = t >= Q4 && t < IN.s5 ? .55 - .15 * lin(t, R4, R4 + .4) : (t >= T144 && t < T216) ? .55 * Math.min(lin(t, T144, T144 + .2), 1 - lin(t, T216 - .3, T216)) : 0;
+  const o4b = show('o4b', R4, IN.s5); o4b.style.transform = `scale(${1.15 - .15 * eo(lin(t, R4, R4 + .5))})`;
+  show('o4n', R4 + .6, IN.s5); show('o4L', C('n4a') + .2, R4);
+  show('o5', IN.s5 + .2, IN.s6);
+  [['y1', C('n5a') + .3], ['y2', T72], ['y4', T144], ['y6', T216]].forEach(([id, at]) => { const p = lin(t, at, at + .25); $(id).style.opacity = .25 + .75 * p; });
+  const b5 = show('o5b', T144, T216 - .1, .2, .25); b5.style.transform = `scale(${1.2 - .2 * eo(lin(t, T144, T144 + .4))})`;
+  show('o5n', C('n5a') + .5, IN.s6);
+  show('o6', IN.s6 + .2, IN.s7); show('o6n', CERT, IN.s7);
+  [['p1', C('n6a') + .4], ['p2', CERT - .2], ['p3', SMS - .2]].forEach(([id, at]) => { const p = eo(lin(t, at, at + .4)); $(id).style.opacity = p; $(id).style.transform = `translateX(${(1 - p) * -30}px)`; });
+  rv(show('o7', IN.s7 + .2, IN.s8), IN.s7 + .2); show('o7c', C('n7b'), IN.s8); show('o7n', C('n7b') + .8, IN.s8);
+  const navyAt = IN.s8 + 2.6; $('navy').style.opacity = lin(t, navyAt, navyAt + .9) * .9;
+  rv(show('o8', navyAt + .2, DURATION + 1), navyAt + .2);
+  $('o8a').style.opacity = lin(t, navyAt + 1.3, navyAt + 1.7); $('o8b').style.opacity = lin(t, E('n8a') - .6, E('n8a') - .2); $('o8c').style.opacity = lin(t, E('n8a'), E('n8a') + .5); $('o8d').style.opacity = lin(t, E('n8a') + .3, E('n8a') + .8);
+  $('brand').style.opacity = 1 - lin(t, navyAt, navyAt + .4);
+  $('dip').style.opacity = dip * .8;
+  let line = null; for (const l of TL.lines) if (t >= l.start - .08 && t < l.end + .3) line = l;
+  if (line !== curSub) { curSub = line; $('sub').innerHTML = line ? line.sub.replace(/[<>&]/g, '').replace(/\*(.+?)\*/g, '<b>$1</b>').replace(/!(.+?)!/g, '<em>$1</em>').replace(/ \/ /g, '<br>') : ''; }
+  $('sub').style.opacity = line && t < navyAt + .3 ? Math.min(lin(t, line.start - .08, line.start + .12), 1 - lin(t, line.end + .15, line.end + .3)) : 0;
+}
+function thumb() {
+  seek(IN.s8 + 2.2); setOp(N144, 0);
+  camera.position.set(0, 6, 40); camera.fov = 46; camera.updateProjectionMatrix(); camera.lookAt(0, 20, -6); renderer.render(scene, camera);
+  document.querySelectorAll('.ov,#sub,#brand').forEach(e => e.style.display = 'none'); $('cover').style.display = 'block'; $('dip').style.opacity = 0; $('navy').style.opacity = 0;
+  $('topfade').style.height = '1400px'; $('topfade').style.background = 'linear-gradient(180deg,rgba(5,7,11,.96) 0%,rgba(8,14,28,.8) 60%,rgba(8,14,28,0) 100%)';
+}
+window.seek = seek; window.thumb = thumb; window.DURATION = DURATION;
+
+if (location.search.includes('thumb')) thumb();
+else if (location.search.includes('render')) seek(0);
+else {
+  document.body.classList.add('preview');
+  const fit = () => $('stage').style.transform = `scale(${Math.min(innerWidth / 1080, innerHeight / 1920)})`;
+  fit(); addEventListener('resize', fit);
+  const t0 = performance.now();
+  const loop = now => { seek(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
